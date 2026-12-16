@@ -3,6 +3,14 @@
     <description>Access to JAMS objects, fields and tabs. Grows as objects are added.</description>
     <hasActivationRequired>false</hasActivationRequired>
     <label>JAMS User</label>
+    <applicationVisibilities>
+        <application>JAMS</application>
+        <visible>true</visible>
+    </applicationVisibilities>
+    <classAccesses>
+        <apexClass>DashboardController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
     <fieldPermissions>
         <editable>true</editable>
         <field>Communication_Log__c.Body__c</field>
@@ -407,6 +415,10 @@
     </tabSettings>
     <tabSettings>
         <tab>Integration_Log__c</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
+    <tabSettings>
+        <tab>JAMS_Dashboard</tab>
         <visibility>Visible</visibility>
     </tabSettings>
 </PermissionSet>

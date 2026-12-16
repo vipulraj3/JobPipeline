@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomApplication xmlns="http://soap.sforce.com/2006/04/metadata">
+    <brand>
+        <headerColor>#0176D3</headerColor>
+        <shouldOverrideOrgTheme>false</shouldOverrideOrgTheme>
+    </brand>
+    <description>Job Application Management System</description>
+    <formFactors>Large</formFactors>
+    <isNavAutoTempTabsDisabled>false</isNavAutoTempTabsDisabled>
+    <isNavPersonalizationDisabled>false</isNavPersonalizationDisabled>
+    <label>JAMS</label>
+    <navType>Standard</navType>
+    <tabs>JAMS_Dashboard</tabs>
+    <tabs>Job_Opening__c</tabs>
+    <tabs>Job_Application__c</tabs>
+    <tabs>Recruiter__c</tabs>
+    <tabs>Company__c</tabs>
+    <tabs>Resume_Version__c</tabs>
+    <tabs>Communication_Log__c</tabs>
+    <tabs>Integration_Log__c</tabs>
+    <uiType>Lightning</uiType>
+</CustomApplication>
