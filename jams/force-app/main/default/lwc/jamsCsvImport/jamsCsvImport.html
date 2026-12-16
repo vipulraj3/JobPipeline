@@ -1,0 +1,63 @@
+<template>
+    <lightning-card title="Import openings from CSV" icon-name="standard:upload">
+        <div class="slds-p-horizontal_medium">
+            <p class="slds-text-color_weak">
+                First row = column names. Required: Company, Title. Optional: Location, Min Experience,
+                Max Experience, URL, Skills, Description, Source. Up to 200 rows. Nothing is saved until you click Import.
+            </p>
+
+            <lightning-input
+                class="slds-m-top_small"
+                type="file"
+                label="Upload a .csv file"
+                accept=".csv,text/csv"
+                onchange={handleFile}
+            ></lightning-input>
+
+            <lightning-textarea
+                class="slds-m-top_small csv-box"
+                label="Or paste CSV text"
+                value={csvText}
+                onchange={handleText}
+                rows="8"
+            ></lightning-textarea>
+
+            <div class="slds-m-top_small">
+                <lightning-button label="Preview" variant="neutral" onclick={handlePreview} disabled={cannotPreview}></lightning-button>
+                <lightning-button
+                    class="slds-m-left_x-small"
+                    label={importLabel}
+                    variant="brand"
+                    onclick={handleImport}
+                    disabled={cannotImport}
+                ></lightning-button>
+                <template lwc:if={busy}>
+                    <lightning-spinner alternative-text="Working" size="small"></lightning-spinner>
+                </template>
+            </div>
+
+            <template lwc:if={fileProblem}>
+                <div class="slds-box slds-box_x-small slds-theme_error slds-m-top_small" role="alert">{fileProblem}</div>
+            </template>
+
+            <template lwc:if={hasRows}>
+                <p class="slds-m-top_small slds-text-title_bold">{summaryText}</p>
+                <div class="slds-m-top_x-small" style="height: 320px">
+                    <lightning-datatable
+                        key-field="rowNumber"
+                        data={rows}
+                        columns={columns}
+                        hide-checkbox-column
+                    ></lightning-datatable>
+                </div>
+            </template>
+
+            <template lwc:if={hasResult}>
+                <div class="slds-box slds-theme_success slds-m-top_small" role="status">
+                    <p>{result.message}</p>
+                    <p>Companies created: {result.companiesCreated}. Skipped duplicates: {result.skippedDuplicates}. Skipped with problems: {result.skippedInvalid}. Failed: {result.failed}.</p>
+                </div>
+            </template>
+        </div>
+    </lightning-card>
+</template>
