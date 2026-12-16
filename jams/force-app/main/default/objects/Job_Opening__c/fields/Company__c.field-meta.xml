@@ -2,8 +2,9 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Company__c</fullName>
     <deleteConstraint>SetNull</deleteConstraint>
+    <description>Employer for this opening.</description>
     <label>Company</label>
-    <referenceTo>Account</referenceTo>
+    <referenceTo>Company__c</referenceTo>
     <relationshipLabel>Job Openings</relationshipLabel>
     <relationshipName>Job_Openings</relationshipName>
     <required>false</required>

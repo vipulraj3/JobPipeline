@@ -2,8 +2,9 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Recruiter__c</fullName>
     <deleteConstraint>SetNull</deleteConstraint>
+    <description>Recruiter for this opening, if a real contact is known.</description>
     <label>Recruiter</label>
-    <referenceTo>Contact</referenceTo>
+    <referenceTo>Recruiter__c</referenceTo>
     <relationshipLabel>Job Openings</relationshipLabel>
     <relationshipName>Job_Openings</relationshipName>
     <required>false</required>

@@ -19,3 +19,8 @@ recruiter address is known.
 - New private Developer Edition org (done)
 - Personal gmail.com sending account; design cap of 20 sends per day
 - MVP first, advanced features later
+
+## ADR-001: Custom Company__c and Recruiter__c objects
+Status: Accepted (changed from standard Account/Contact on 2026-12-16).
+Reason: already built, simpler to learn. Recruiter__c carries its own
+Email__c, Phone__c, Company__c and Opt_Out__c fields.
