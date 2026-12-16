@@ -12,6 +12,7 @@
     <navType>Standard</navType>
     <tabs>JAMS_Dashboard</tabs>
     <tabs>JAMS_Pipeline</tabs>
+    <tabs>JAMS_Openings</tabs>
     <tabs>Job_Opening__c</tabs>
     <tabs>Job_Application__c</tabs>
     <tabs>Recruiter__c</tabs>

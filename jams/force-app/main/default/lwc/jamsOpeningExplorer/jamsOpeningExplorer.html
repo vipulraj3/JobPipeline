@@ -1,0 +1,78 @@
+<template>
+    <lightning-card title="Opening Explorer" icon-name="standard:job_position">
+        <div slot="actions">
+            <lightning-button-icon
+                icon-name="utility:refresh"
+                alternative-text="Refresh"
+                title="Refresh"
+                onclick={handleRefresh}
+            ></lightning-button-icon>
+        </div>
+
+        <div class="slds-p-horizontal_medium">
+            <div class="slds-grid slds-wrap slds-gutters_x-small slds-grid_vertical-align-end">
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-4">
+                    <lightning-combobox
+                        label="Status"
+                        value={statusFilter}
+                        options={statusOptions}
+                        onchange={handleStatusChange}
+                    ></lightning-combobox>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                    <lightning-input
+                        type="search"
+                        label="Search"
+                        placeholder="Role, company or location"
+                        onchange={handleSearch}
+                    ></lightning-input>
+                </div>
+                <div class="slds-col slds-p-bottom_x-small slds-text-body_small slds-text-color_weak">
+                    {countText}
+                </div>
+            </div>
+
+            <div class="slds-m-vertical_small">
+                <template for:each={actions} for:item="action">
+                    <lightning-button
+                        key={action.status}
+                        class="slds-m-right_x-small"
+                        label={action.label}
+                        variant={action.variant}
+                        data-status={action.status}
+                        disabled={actionsDisabled}
+                        onclick={handleAction}
+                    ></lightning-button>
+                </template>
+            </div>
+
+            <template lwc:if={truncated}>
+                <div class="slds-text-color_error slds-text-body_small slds-m-bottom_x-small">
+                    Showing the first {limitUsed} matches. Narrow the filter to see the rest.
+                </div>
+            </template>
+        </div>
+
+        <template lwc:if={error}>
+            <div class="slds-p-around_medium slds-text-color_error">{errorMessage}</div>
+        </template>
+        <template lwc:else>
+            <div class="table-wrap">
+                <lightning-datatable
+                    key-field="id"
+                    data={rows}
+                    columns={columns}
+                    selected-rows={selectedIds}
+                    sorted-by={sortedBy}
+                    sorted-direction={sortedDirection}
+                    is-loading={busy}
+                    onrowselection={handleSelection}
+                    onsort={handleSort}
+                ></lightning-datatable>
+            </div>
+            <template lwc:if={showEmpty}>
+                <div class="slds-p-around_medium slds-text-color_weak">No openings match these filters.</div>
+            </template>
+        </template>
+    </lightning-card>
+</template>
