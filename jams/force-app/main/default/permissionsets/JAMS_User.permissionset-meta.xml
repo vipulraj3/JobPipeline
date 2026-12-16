@@ -43,6 +43,10 @@
         <apexClass>RemotiveFeed</apexClass>
         <enabled>true</enabled>
     </classAccesses>
+    <classAccesses>
+        <apexClass>JobDigest</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
     <fieldPermissions>
         <editable>true</editable>
         <field>Communication_Log__c.Body__c</field>
@@ -376,6 +380,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Email_Template__c.Template_Type__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Job_Opening__c.Digest_Sent_On__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <objectPermissions>
