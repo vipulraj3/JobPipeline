@@ -49,6 +49,27 @@ public with sharing class JamsSettings {
         return asInteger(current()?.Max_Follow_Ups__c, 2);
     }
 
+    // Companies you prefer (one per line or comma separated). A blank or missing setting uses the built-in list.
+    public static Set<String> preferredCompanies() {
+        String raw = current()?.Preferred_Companies__c;
+        if (String.isBlank(raw)) {
+            raw = DEFAULT_PREFERRED_COMPANIES;
+        }
+        Set<String> names = new Set<String>();
+        for (String part : raw.split('[,;\\n\\r]+')) {
+            if (String.isNotBlank(part)) {
+                names.add(part.trim());
+            }
+        }
+        return names;
+    }
+
+    @TestVisible
+    private static final String DEFAULT_PREFERRED_COMPANIES =
+        'Accenture, Deloitte, Infosys, Tata Consultancy Services, TCS, Wipro, Cognizant, Capgemini, IBM, '
+        + 'Salesforce, PwC, EY, KPMG, HCL Technologies, HCLTech, Tech Mahindra, Genpact, Oracle, Microsoft, '
+        + 'Google, Amazon, Cisco, SAP, Adobe, Persistent Systems, LTIMindtree, Mphasis, NTT Data, Coforge';
+
     private static Integer asInteger(Decimal value, Integer fallback) {
         return value == null ? fallback : value.intValue();
     }

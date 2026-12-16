@@ -18,6 +18,8 @@ public with sharing class JobOpeningTriggerHandler {
             ]);
         }
 
+        Set<String> preferred = JobScorer.currentPreferred();
+
         for (Job_Opening__c opening : openings) {
             if (String.isBlank(opening.Status__c)) {
                 opening.Status__c = 'Verification Pending';
@@ -30,6 +32,9 @@ public with sharing class JobOpeningTriggerHandler {
             opening.Duplicate_Key__c = DuplicateKeyBuilder.forOpening(
                 companyName, opening.Name, opening.Location__c
             );
+            if (opening.Match_Score__c == null) {
+                opening.Match_Score__c = JobScorer.evaluate(opening, companyName, preferred).score;
+            }
         }
     }
 }

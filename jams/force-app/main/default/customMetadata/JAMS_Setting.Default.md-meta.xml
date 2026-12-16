@@ -23,6 +23,10 @@
         <value xsi:type="xsd:double">2.0</value>
     </values>
     <values>
+        <field>Preferred_Companies__c</field>
+        <value xsi:type="xsd:string">Accenture, Deloitte, Infosys, Tata Consultancy Services, TCS, Wipro, Cognizant, Capgemini, IBM, Salesforce, PwC, EY, KPMG, HCL Technologies, HCLTech, Tech Mahindra, Genpact, Oracle, Microsoft, Google, Amazon, Cisco, SAP, Adobe, Persistent Systems, LTIMindtree, Mphasis, NTT Data, Coforge</value>
+    </values>
+    <values>
         <field>Test_Mode__c</field>
         <value xsi:type="xsd:boolean">true</value>
     </values>
