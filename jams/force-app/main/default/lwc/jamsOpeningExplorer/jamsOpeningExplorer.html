@@ -44,6 +44,13 @@
                         onclick={handleAction}
                     ></lightning-button>
                 </template>
+                <lightning-button
+                    label="Create draft application"
+                    variant="success"
+                    icon-name="utility:add"
+                    disabled={actionsDisabled}
+                    onclick={handleCreateDrafts}
+                ></lightning-button>
             </div>
 
             <template lwc:if={truncated}>

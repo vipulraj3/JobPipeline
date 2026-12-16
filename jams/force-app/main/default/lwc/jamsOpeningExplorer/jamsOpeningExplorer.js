@@ -2,6 +2,7 @@ import { LightningElement } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getOpenings from '@salesforce/apex/OpeningExplorerController.getOpenings';
 import setStatus from '@salesforce/apex/OpeningExplorerController.setStatus';
+import createDrafts from '@salesforce/apex/ApplicationDraftController.createDrafts';
 
 const ALL = 'ALL';
 const DEFAULT_FILTER = 'Verification Pending';
@@ -34,7 +35,7 @@ const COLUMNS = [
 // Which column field sorts by which row property.
 const SORT_KEYS = { recordUrl: 'name' };
 
-// Applications are created in a later step, so only opening statuses are offered here.
+// Status buttons only change the opening. Drafts have their own button.
 const ACTIONS = [
     { label: 'Mark verified (Open)', status: 'Open', variant: 'neutral' },
     { label: 'Shortlist', status: 'Shortlisted', variant: 'brand' },
@@ -225,6 +226,40 @@ export default class JamsOpeningExplorer extends LightningElement {
             this.selectedIds = [];
         } catch (e) {
             this.toast('Could not update the openings', this.messageOf(e), 'error');
+        }
+        await this.load();
+    }
+
+    async handleCreateDrafts() {
+        if (this.selectedIds.length === 0) {
+            return;
+        }
+        this.busy = true;
+        try {
+            const r = await createDrafts({ openingIds: this.selectedIds });
+            const parts = [];
+            if (r.created) {
+                parts.push(`${r.created} draft(s) created`);
+            }
+            if (r.alreadyHadApplication) {
+                parts.push(`${r.alreadyHadApplication} already had an application`);
+            }
+            if (r.notShortlisted) {
+                parts.push(`${r.notShortlisted} skipped (only Shortlisted openings qualify)`);
+            }
+            if (r.failed) {
+                parts.push(`${r.failed} failed. ${r.firstError || ''}`);
+            }
+            let variant = 'success';
+            if (r.failed) {
+                variant = 'error';
+            } else if (!r.created) {
+                variant = 'warning';
+            }
+            this.toast('Draft applications', parts.join('; ') || 'Nothing to do.', variant);
+            this.selectedIds = [];
+        } catch (e) {
+            this.toast('Could not create drafts', this.messageOf(e), 'error');
         }
         await this.load();
     }
