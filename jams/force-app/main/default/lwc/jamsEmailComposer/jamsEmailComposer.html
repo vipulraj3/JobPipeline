@@ -1,0 +1,60 @@
+<template>
+    <lightning-card title="Email" icon-name="standard:email">
+        <div class="slds-p-horizontal_medium">
+            <lightning-combobox
+                label="Email type"
+                value={templateType}
+                options={typeOptions}
+                onchange={handleTypeChange}
+            ></lightning-combobox>
+
+            <div class="slds-m-top_small">
+                <lightning-button
+                    label="Preview"
+                    variant="neutral"
+                    onclick={handlePreview}
+                    disabled={busy}
+                ></lightning-button>
+                <lightning-button
+                    class="slds-m-left_x-small"
+                    label="Save draft"
+                    variant="brand"
+                    onclick={handleSave}
+                    disabled={cannotSave}
+                ></lightning-button>
+                <template lwc:if={busy}>
+                    <lightning-spinner alternative-text="Working" size="small"></lightning-spinner>
+                </template>
+            </div>
+
+            <template lwc:if={problemText}>
+                <div class="slds-box slds-box_x-small slds-theme_error slds-m-top_small" role="alert">
+                    {problemText}
+                </div>
+            </template>
+
+            <template lwc:if={hasPreview}>
+                <div class="slds-m-top_small">
+                    <div class="slds-text-title">To</div>
+                    <div>{preview.recipient}</div>
+                    <div class="slds-text-title slds-m-top_x-small">Subject</div>
+                    <div>{preview.subject}</div>
+                    <div class="slds-text-title slds-m-top_x-small">Body</div>
+                    <div class="email-body slds-box slds-box_x-small">{preview.body}</div>
+                    <template for:each={preview.notes} for:item="note">
+                        <div key={note} class="slds-text-color_weak slds-m-top_x-small">{note}</div>
+                    </template>
+                </div>
+            </template>
+
+            <template lwc:if={savedText}>
+                <div class="slds-box slds-box_x-small slds-theme_success slds-m-top_small" role="status">
+                    {savedText}
+                </div>
+            </template>
+        </div>
+        <p slot="footer" class="slds-text-body_small slds-text-color_weak">
+            This only saves a draft. Nothing is sent from here.
+        </p>
+    </lightning-card>
+</template>
