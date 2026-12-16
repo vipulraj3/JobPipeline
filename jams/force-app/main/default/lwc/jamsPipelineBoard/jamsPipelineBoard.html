@@ -1,0 +1,84 @@
+<template>
+    <lightning-card title="Pipeline Board" icon-name="standard:opportunity">
+        <div slot="actions">
+            <lightning-button-icon
+                icon-name="utility:refresh"
+                alternative-text="Refresh"
+                title="Refresh"
+                onclick={handleRefresh}
+            ></lightning-button-icon>
+        </div>
+
+        <template lwc:if={loaded}>
+            <div class="slds-p-horizontal_medium slds-p-bottom_x-small slds-text-body_small slds-text-color_weak">
+                Drag a card to another column, or use the card menu. Moving a card only changes its status;
+                it never sends an email.
+            </div>
+            <template lwc:if={truncated}>
+                <div class="slds-p-horizontal_medium slds-p-bottom_x-small slds-text-color_error slds-text-body_small">
+                    Showing the {limitUsed} most recently changed applications. Older ones are not on the board.
+                </div>
+            </template>
+
+            <div class="board">
+                <template for:each={columns} for:item="col">
+                    <div
+                        key={col.key}
+                        class={col.className}
+                        data-status={col.status}
+                        ondragover={handleDragOver}
+                        ondrop={handleDrop}
+                    >
+                        <div class="column-header">
+                            <span class="slds-text-title_caps">{col.label}</span>
+                            <span class="slds-badge">{col.count}</span>
+                        </div>
+
+                        <template for:each={col.cards} for:item="card">
+                            <div
+                                key={card.id}
+                                class={card.className}
+                                draggable="true"
+                                data-id={card.id}
+                                ondragstart={handleDragStart}
+                                ondragend={handleDragEnd}
+                            >
+                                <div class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
+                                    <a href="#" data-id={card.id} onclick={handleOpen}>{card.name}</a>
+                                    <lightning-button-menu
+                                        alternative-text="Move to"
+                                        icon-size="x-small"
+                                        menu-alignment="right"
+                                        data-id={card.id}
+                                        onselect={handleMenuSelect}
+                                    >
+                                        <template for:each={statusOptions} for:item="option">
+                                            <lightning-menu-item
+                                                key={option.value}
+                                                value={option.value}
+                                                label={option.label}
+                                            ></lightning-menu-item>
+                                        </template>
+                                    </lightning-button-menu>
+                                </div>
+                                <div class="slds-text-body_regular">{card.title}</div>
+                                <div class="slds-text-body_small slds-text-color_weak">{card.company}</div>
+                                <template lwc:if={card.followUpText}>
+                                    <div class={card.followUpClass}>{card.followUpText}</div>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+            </div>
+        </template>
+        <template lwc:elseif={error}>
+            <div class="slds-p-around_medium slds-text-color_error">{errorMessage}</div>
+        </template>
+        <template lwc:else>
+            <div class="slds-p-around_large slds-is-relative">
+                <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+            </div>
+        </template>
+    </lightning-card>
+</template>

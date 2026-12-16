@@ -1,0 +1,37 @@
+.board {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    overflow-x: auto;
+    padding: 0 1rem 1rem;
+}
+
+.column {
+    flex: 0 0 16rem;
+    min-height: 12rem;
+    padding: 0.5rem;
+    background: #f3f3f3;
+    border-radius: 0.25rem;
+    border: 2px solid transparent;
+}
+
+.column-hover {
+    background: #eaf5fe;
+    border: 2px dashed #0176d3;
+}
+
+.column-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.card {
+    background: #ffffff;
+    cursor: grab;
+}
+
+.card-dragging {
+    opacity: 0.4;
+}
