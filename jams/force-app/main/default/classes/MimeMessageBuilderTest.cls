@@ -99,4 +99,78 @@ private class MimeMessageBuilderTest {
         assertRejected('a@example.com', 'Hello', 'Body', '<a@x.com>\r\nBcc: z@z.com', null);
         assertRejected('a@example.com', 'Hello', 'Body', '<a@x.com>', '<a@x.com> bad');
     }
+
+    private static String attachmentPart(String message) {
+        String afterHeaders = message.substringAfter('filename="CV.pdf"\r\nContent-Transfer-Encoding: base64\r\n\r\n');
+        return EncodingUtil.base64Decode(afterHeaders.substringBefore('\r\n--').replace('\r\n', '')).toString();
+    }
+
+    @IsTest
+    static void attachesAPdf() {
+        MimeMessageBuilder.Result r = MimeMessageBuilder.build(
+            'a@example.com', 'Hello', 'Hi there', null, null, 'CV.pdf', Blob.valueOf('%PDF-1.4 resume'));
+        String msg = decodeRaw(r.raw);
+        Assert.isTrue(msg.contains('Content-Type: multipart/mixed; boundary="'));
+        Assert.isTrue(msg.contains('Content-Type: application/pdf; name="CV.pdf"'));
+        Assert.isTrue(msg.contains('Content-Disposition: attachment; filename="CV.pdf"'));
+        Assert.areEqual('%PDF-1.4 resume', attachmentPart(msg));
+        Assert.isTrue(msg.trim().endsWith('--'));
+        Assert.isFalse(r.raw.contains('+') || r.raw.contains('/') || r.raw.contains('='));
+    }
+
+    @IsTest
+    static void attachmentKeepsBodyAndReplyHeaders() {
+        MimeMessageBuilder.Result r = MimeMessageBuilder.build(
+            'a@example.com', 'Re: Hello', 'Following up', '<p@x.com>', null, 'CV.pdf', Blob.valueOf('pdf'));
+        String msg = decodeRaw(r.raw);
+        Assert.isTrue(msg.contains('In-Reply-To: <p@x.com>\r\n'));
+        Assert.isTrue(msg.contains(EncodingUtil.base64Encode(Blob.valueOf('Following up'))));
+    }
+
+    @IsTest
+    static void attachmentLinesStayShort() {
+        MimeMessageBuilder.Result r = MimeMessageBuilder.build(
+            'a@example.com', 'Hello', 'Body', null, null, 'CV.pdf', Blob.valueOf('y'.repeat(5000)));
+        for (String line : decodeRaw(r.raw).split('\r\n')) {
+            Assert.isTrue(line.length() <= 110, 'Line too long: ' + line.length());
+        }
+        Assert.areEqual('y'.repeat(5000), attachmentPart(decodeRaw(r.raw)));
+    }
+
+    @IsTest
+    static void noAttachmentStillPlainText() {
+        MimeMessageBuilder.Result r = MimeMessageBuilder.build('a@example.com', 'Hello', 'Hi', null, null, null, null);
+        String msg = decodeRaw(r.raw);
+        Assert.isFalse(msg.contains('multipart'));
+        Assert.isTrue(msg.contains('Content-Type: text/plain'));
+    }
+
+    @IsTest
+    static void rejectsBadAttachments() {
+        Blob pdf = Blob.valueOf('pdf');
+        List<String> badNames = new List<String>{
+            'CV.docx', 'CV', '../CV.pdf', 'C"V.pdf', 'CV\r\n.pdf', 'a;b.pdf', ''
+        };
+        for (String name : badNames) {
+            try {
+                MimeMessageBuilder.build('a@example.com', 'Hello', 'Body', null, null, name, pdf);
+                Assert.fail('Expected rejection of name: ' + name);
+            } catch (MimeMessageBuilder.MimeException e) {
+                Assert.isNotNull(e.getMessage());
+            }
+        }
+        try {
+            MimeMessageBuilder.build('a@example.com', 'Hello', 'Body', null, null, 'CV.pdf', null);
+            Assert.fail('Expected rejection of missing content');
+        } catch (MimeMessageBuilder.MimeException e) {
+            Assert.isTrue(e.getMessage().contains('empty'));
+        }
+        MimeMessageBuilder.maxAttachmentBytes = 10;
+        try {
+            MimeMessageBuilder.build('a@example.com', 'Hello', 'Body', null, null, 'CV.pdf', Blob.valueOf('x'.repeat(11)));
+            Assert.fail('Expected rejection of a large attachment');
+        } catch (MimeMessageBuilder.MimeException e) {
+            Assert.isTrue(e.getMessage().contains('1 MB'));
+        }
+    }
 }

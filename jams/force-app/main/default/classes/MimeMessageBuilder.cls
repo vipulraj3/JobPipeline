@@ -2,6 +2,7 @@
  * Builds the raw email text that the Gmail API expects (RFC 2822, then base64url).
  * Pure text work: it never calls Gmail, never sends, and never touches tokens.
  * No From header is set; Gmail uses the connected mailbox.
+ * It can attach one PDF (the resume): the message then becomes multipart/mixed.
  */
 public with sharing class MimeMessageBuilder {
 
@@ -14,10 +15,22 @@ public with sharing class MimeMessageBuilder {
 
     private static final String CRLF = '\r\n';
     private static final Integer MAX_SUBJECT_LENGTH = 200;
+    // 1 MB. Base64 and base64url encoding multiply the size, and Apex memory is limited.
+    @TestVisible
+    private static Integer maxAttachmentBytes = 1024 * 1024;
+    private static final Pattern PDF_NAME_PATTERN =
+        Pattern.compile('^[A-Za-z0-9._ \\-]{1,100}\\.[Pp][Dd][Ff]$');
     private static final Pattern EMAIL_PATTERN =
         Pattern.compile('^[A-Za-z0-9._%+\\-]+@[A-Za-z0-9.\\-]+\\.[A-Za-z]{2,}$');
 
     public static Result build(String toAddress, String subject, String body, String inReplyTo, String references) {
+        return build(toAddress, subject, body, inReplyTo, references, null, null);
+    }
+
+    public static Result build(
+        String toAddress, String subject, String body, String inReplyTo, String references,
+        String attachmentName, Blob attachmentContent
+    ) {
         String to = toAddress == null ? null : toAddress.trim();
         if (String.isBlank(to) || !EMAIL_PATTERN.matcher(to).matches()) {
             throw new MimeException('The recipient address is not valid.');
@@ -32,6 +45,10 @@ public with sharing class MimeMessageBuilder {
             throw new MimeException('The message body is empty.');
         }
         rejectLineBreaks(subject, 'subject');
+        Boolean hasAttachment = attachmentName != null || attachmentContent != null;
+        if (hasAttachment) {
+            checkAttachment(attachmentName, attachmentContent);
+        }
 
         List<String> headers = new List<String>();
         String messageId = newMessageId();
@@ -39,8 +56,13 @@ public with sharing class MimeMessageBuilder {
         headers.add('Subject: ' + encodeHeaderValue(subject));
         headers.add('Message-ID: ' + messageId);
         headers.add('MIME-Version: 1.0');
-        headers.add('Content-Type: text/plain; charset="UTF-8"');
-        headers.add('Content-Transfer-Encoding: base64');
+        String boundary = '=_jams_' + EncodingUtil.convertToHex(Crypto.generateAesKey(128)).substring(0, 32);
+        if (hasAttachment) {
+            headers.add('Content-Type: multipart/mixed; boundary="' + boundary + '"');
+        } else {
+            headers.add('Content-Type: text/plain; charset="UTF-8"');
+            headers.add('Content-Transfer-Encoding: base64');
+        }
 
         if (String.isNotBlank(inReplyTo)) {
             String parent = checkMessageIdHeader(inReplyTo, 'In-Reply-To');
@@ -52,7 +74,22 @@ public with sharing class MimeMessageBuilder {
         }
 
         String bodyBase64 = EncodingUtil.base64Encode(Blob.valueOf(body));
-        String message = String.join(headers, CRLF) + CRLF + CRLF + wrap76(bodyBase64) + CRLF;
+        String message;
+        if (hasAttachment) {
+            message = String.join(headers, CRLF) + CRLF + CRLF
+                + '--' + boundary + CRLF
+                + 'Content-Type: text/plain; charset="UTF-8"' + CRLF
+                + 'Content-Transfer-Encoding: base64' + CRLF + CRLF
+                + wrap76(bodyBase64) + CRLF
+                + '--' + boundary + CRLF
+                + 'Content-Type: application/pdf; name="' + attachmentName + '"' + CRLF
+                + 'Content-Disposition: attachment; filename="' + attachmentName + '"' + CRLF
+                + 'Content-Transfer-Encoding: base64' + CRLF + CRLF
+                + wrap76(EncodingUtil.base64Encode(attachmentContent)) + CRLF
+                + '--' + boundary + '--' + CRLF;
+        } else {
+            message = String.join(headers, CRLF) + CRLF + CRLF + wrap76(bodyBase64) + CRLF;
+        }
 
         Result result = new Result();
         result.raw = toBase64Url(EncodingUtil.base64Encode(Blob.valueOf(message)));
@@ -64,6 +101,18 @@ public with sharing class MimeMessageBuilder {
     private static String newMessageId() {
         String random = EncodingUtil.convertToHex(Crypto.generateAesKey(128));
         return '<' + random.substring(0, 32) + '@jams.local>';
+    }
+
+    private static void checkAttachment(String name, Blob content) {
+        if (String.isBlank(name) || !PDF_NAME_PATTERN.matcher(name).matches()) {
+            throw new MimeException('The attachment name must be a plain file name ending in .pdf.');
+        }
+        if (content == null || content.size() == 0) {
+            throw new MimeException('The attachment is empty.');
+        }
+        if (content.size() > maxAttachmentBytes) {
+            throw new MimeException('The attachment is larger than 1 MB.');
+        }
     }
 
     private static void rejectLineBreaks(String value, String label) {

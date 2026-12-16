@@ -60,7 +60,7 @@ private class ResumeFileServiceTest {
         ResumeFileService.maxBytes = 50;
         Resume_Version__c resume = makeResume();
         attach(resume, 'Big CV', 'Big CV.pdf', Blob.valueOf('x'.repeat(51)));
-        assertRejected(resume.Id, '2 MB');
+        assertRejected(resume.Id, '1 MB');
     }
 
     @IsTest

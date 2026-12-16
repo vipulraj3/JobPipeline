@@ -1,7 +1,7 @@
 /**
  * Finds the file attached to a Resume Version record and checks that it is safe to email.
  * Rules: the newest file linked to the record wins; it must be a PDF; it must be at most
- * 2 MB (email attachments are base64-encoded and Apex memory is limited); the file name is
+ * 1 MB (email attachments are base64-encoded and Apex memory is limited); the file name is
  * cleaned so it cannot carry line breaks or odd characters into an email header.
  * It only reads. It never changes any record.
  */
@@ -16,9 +16,9 @@ public with sharing class ResumeFileService {
         public Id contentVersionId;
     }
 
-    // 2 MB. Tests lower it so they need not build a huge file in memory.
+    // 1 MB. Tests lower it so they need not build a huge file in memory.
     @TestVisible
-    private static Integer maxBytes = 2 * 1024 * 1024;
+    private static Integer maxBytes = 1024 * 1024;
 
     public static ResumeFile load(Id resumeVersionId) {
         if (resumeVersionId == null) {
@@ -55,7 +55,7 @@ public with sharing class ResumeFileService {
             throw new ResumeException('The resume file is empty.');
         }
         if (meta.ContentSize > maxBytes) {
-            throw new ResumeException('The resume file is larger than 2 MB. Save a smaller PDF.');
+            throw new ResumeException('The resume file is larger than 1 MB. Save a smaller PDF.');
         }
 
         ContentVersion full = [
