@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Final_Follow_Up_Calendar_Days__c</fullName>
+    <description>Calendar days after the first follow-up before the final one.</description>
+    <fieldManageability>SubscriberControlled</fieldManageability>
+    <label>Final Follow-up (calendar days)</label>
+    <precision>2</precision>
+    <scale>0</scale>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

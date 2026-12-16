@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Max_Follow_Ups__c</fullName>
+    <description>Maximum follow-ups per application.</description>
+    <fieldManageability>SubscriberControlled</fieldManageability>
+    <label>Max Follow-ups</label>
+    <precision>1</precision>
+    <scale>0</scale>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Automation_Enabled__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Master switch. Off = no automatic sending or follow-ups. Turn off to stop everything.</description>
+    <fieldManageability>SubscriberControlled</fieldManageability>
+    <label>Automation Enabled</label>
+    <type>Checkbox</type>
+</CustomField>
