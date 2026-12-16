@@ -6,6 +6,10 @@
  *   Fresher fit ................ +20   (0-2 years; +10 when experience is not stated; 0 for senior titles or 3+ years)
  *   Location ................... Pune 15, Hyderabad 12, Bengaluru 10, Noida 8, Gurugram 6, Remote 5
  *
+ * Capped at 40 (not a fresher fit): senior/lead/architect/manager titles, or 3+ years of experience.
+ *   Years are read from the Experience fields, else from the title (e.g. "4-6years"), else from a description that mentions experience.
+ * Cities written in the title (e.g. "...-Pune") count when the location is Other.
+ *
  * Score 0 (not workable): remote jobs restricted to regions outside India, and onsite jobs outside India.
  * No score (left blank for your review): no location at all.
  */
@@ -15,6 +19,8 @@ public with sharing class JobScorer {
         public Integer score;
         public List<String> reasons = new List<String>();
     }
+
+    @TestVisible private static final Integer NOT_FRESHER_CAP = 40;
 
     private static final Map<String, Integer> CITY_POINTS = new Map<String, Integer>{
         'Pune' => 15, 'Hyderabad' => 12, 'Bengaluru' => 10, 'Noida' => 8, 'Gurugram' => 6
@@ -75,7 +81,13 @@ public with sharing class JobScorer {
                 r.reasons.add('Onsite outside India: ' + listed);
                 return r;
             }
-            r.reasons.add('Other location (+0)');
+            String titleCity = cityInTitle(opening.Name);
+            if (titleCity != null) {
+                total += CITY_POINTS.get(titleCity);
+                r.reasons.add(titleCity + ' in the title (+' + CITY_POINTS.get(titleCity) + ')');
+            } else {
+                r.reasons.add('Other location (+0)');
+            }
         }
 
         if (isPreferred(companyName, preferred)) {
@@ -94,6 +106,9 @@ public with sharing class JobScorer {
         }
 
         Decimal years = opening.Experience_Min__c != null ? opening.Experience_Min__c : opening.Experience_Max__c;
+        if (years == null) {
+            years = derivedYears(opening.Name, description);
+        }
         Boolean seniorTitle = opening.Name != null
             && Pattern.compile('(?i)\\b(senior|sr|lead|principal|architect|manager|head|director|staff)\\b')
                 .matcher(opening.Name).find();
@@ -108,7 +123,52 @@ public with sharing class JobScorer {
         }
 
         r.score = Math.min(total, 100);
+        if ((seniorTitle || (years != null && years > 2)) && r.score > NOT_FRESHER_CAP) {
+            r.score = NOT_FRESHER_CAP;
+            r.reasons.add('Senior role or 3+ years: capped at ' + NOT_FRESHER_CAP);
+        }
         return r;
+    }
+
+    private static String cityInTitle(String title) {
+        String lower = title == null ? '' : title.toLowerCase();
+        if (lower.contains('pune')) {
+            return 'Pune';
+        }
+        if (lower.contains('hyderabad')) {
+            return 'Hyderabad';
+        }
+        if (lower.contains('bengaluru') || lower.contains('bangalore')) {
+            return 'Bengaluru';
+        }
+        if (lower.contains('noida')) {
+            return 'Noida';
+        }
+        if (lower.contains('gurugram') || lower.contains('gurgaon')) {
+            return 'Gurugram';
+        }
+        return null;
+    }
+
+    // Minimum years from the title ("4-6years", "5+ yrs"), else from a description that talks about experience.
+    @TestVisible
+    private static Decimal derivedYears(String title, String description) {
+        Decimal fromTitle = yearsIn(title);
+        if (fromTitle != null) {
+            return fromTitle;
+        }
+        if (description != null && description.toLowerCase().contains('experience')) {
+            return yearsIn(description.left(3000));
+        }
+        return null;
+    }
+
+    private static Decimal yearsIn(String text) {
+        if (String.isBlank(text)) {
+            return null;
+        }
+        Matcher m = Pattern.compile('(?i)(\\d{1,2})\\s*(?:\\+|\\s*(?:-|to)\\s*\\d{1,2})?\\s*(?:years?|yrs?)\\b').matcher(text);
+        return m.find() ? Decimal.valueOf(m.group(1)) : null;
     }
 
     private static Boolean isPreferred(String companyName, Set<String> preferred) {

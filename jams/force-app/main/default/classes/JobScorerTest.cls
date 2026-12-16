@@ -80,11 +80,11 @@ private class JobScorerTest {
 
     @IsTest
     static void seniorTitlesAndHighExperienceDoNotEarnTheFresherPoints() {
-        Assert.areEqual(42, score(opening('Senior Salesforce Architect', 'Hyderabad'), 'Acme', infosys()),
-            'skills 30 + Hyderabad 12, no experience points');
+        Assert.areEqual(40, score(opening('Senior Salesforce Architect', 'Hyderabad'), 'Acme', infosys()),
+            'skills 30 + Hyderabad 12 = 42, capped at 40 for a senior title');
         Job_Opening__c experienced = opening('Salesforce Developer', 'Hyderabad');
         experienced.Experience_Min__c = 5;
-        Assert.areEqual(42, score(experienced, 'Acme', infosys()));
+        Assert.areEqual(40, score(experienced, 'Acme', infosys()), 'capped at 40 for 3+ years');
         Job_Opening__c onlyMax = opening('Salesforce Developer', 'Hyderabad');
         onlyMax.Experience_Max__c = 2;
         Assert.areEqual(62, score(onlyMax, 'Acme', infosys()), 'max 2 counts as a fit');
@@ -138,5 +138,34 @@ private class JobScorerTest {
         Assert.areEqual(95, [SELECT Match_Score__c FROM Job_Opening__c WHERE Id = :auto.Id].Match_Score__c);
         Assert.areEqual(7, [SELECT Match_Score__c FROM Job_Opening__c WHERE Id = :manual.Id].Match_Score__c,
             'A score you typed yourself is never overwritten.');
+    }
+    @IsTest
+    static void aSeniorRoleAtAPreferredCompanyCanNeverReachTheDigestThreshold() {
+        Job_Opening__c o = opening('Salesforce Technical Architect - Revenue Cloud', 'Hyderabad');
+        Assert.areEqual(40, score(o, 'Infosys', infosys()), '30 + 30 + 12 = 72 would be too high; capped at 40');
+    }
+
+    @IsTest
+    static void yearsInTheTitleAreUsedWhenTheFieldsAreEmpty() {
+        Job_Opening__c o = opening('Salesforce Developer - 4-6years Exp-Pune', 'Other');
+        JobScorer.Result r = JobScorer.evaluate(o, 'Acme', infosys());
+        Assert.areEqual(40, r.score, 'skills 30 + Pune from the title 15 = 45, capped at 40 for 4+ years');
+        Assert.areEqual(4, JobScorer.derivedYears('Developer 4-6years', null));
+        Assert.areEqual(5, JobScorer.derivedYears('Developer 5+ yrs', null));
+        Assert.areEqual(2, JobScorer.derivedYears('Developer 2 years', null));
+        Assert.areEqual(1, JobScorer.derivedYears('Developer 1 to 3 years', null));
+        Assert.isNull(JobScorer.derivedYears('Salesforce Developer', null));
+    }
+
+    @IsTest
+    static void yearsInTheDescriptionCountOnlyWhenItTalksAboutExperience() {
+        Assert.areEqual(5, JobScorer.derivedYears('Developer', 'We want 5+ years of Salesforce experience.'));
+        Assert.isNull(JobScorer.derivedYears('Developer', 'The company was founded 20 years ago.'));
+    }
+
+    @IsTest
+    static void aCityInTheTitleCountsOnlyWhenTheLocationIsOther() {
+        Job_Opening__c o = opening('Salesforce Developer - Hyderabad', 'Other');
+        Assert.areEqual(52, score(o, 'Acme', infosys()), 'skills 30 + Hyderabad 12 + experience unknown 10');
     }
 }

@@ -158,10 +158,17 @@ public with sharing class AdzunaFeed {
                 s.invalid++;
                 continue;
             }
-            String haystack = (c.title + ' ' + (c.snippet == null ? '' : c.snippet)).toLowerCase();
+            // A title match, or Apex/LWC/SFDC in the snippet. A passing mention of "Salesforce" is not enough.
+            String titleLower = c.title.toLowerCase();
+            String snippetLower = c.snippet == null ? '' : c.snippet.toLowerCase();
             Boolean relevant = false;
             for (String word : SKILL_WORDS) {
-                if (haystack.contains(word)) {
+                if (titleLower.contains(word)) {
+                    relevant = true;
+                }
+            }
+            for (String word : new List<String>{ 'apex', 'lwc', 'sfdc' }) {
+                if (snippetLower.contains(word)) {
                     relevant = true;
                 }
             }

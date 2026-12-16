@@ -73,6 +73,20 @@ private class AdzunaFeedTest {
     }
 
     @IsTest
+    static void aPassingMentionOfSalesforceInTheSnippetIsNotEnough() {
+        String body = feed(new List<String>{
+            job('B2B Sales Executive', 'Weekday', 'https://www.adzuna.in/d/1', 'Pune', new List<String>(), 'You know Salesforce CRM.'),
+            job('Platform Developer', 'Acme', 'https://www.adzuna.in/d/2', 'Pune', new List<String>(), 'Strong Apex skills.')
+        });
+        AdzunaFeed.Summary s = new AdzunaFeed.Summary();
+        List<AdzunaFeed.Candidate> found = AdzunaFeed.parse(body, s);
+
+        Assert.areEqual(1, found.size());
+        Assert.areEqual('Platform Developer', found[0].title);
+        Assert.areEqual(1, s.invalid);
+    }
+
+    @IsTest
     static void parseSurvivesBrokenJsonAndStopsAtTheCap() {
         AdzunaFeed.Summary s = new AdzunaFeed.Summary();
         Assert.isTrue(AdzunaFeed.parse('nope', s).isEmpty());
