@@ -1,6 +1,7 @@
 /**
  * Test-mode Gmail sending. Phase 11 supports test sends only:
- *   - every message goes to the connected mailbox itself, never to a recruiter;
+ *   - every message goes to the test recipient set in the org (JAMS Test Setting), or to the
+ *     connected mailbox itself when none is set, and never to a recruiter;
  *   - it refuses when test mode is off, Gmail is not connected, or the daily cap is reached;
  *   - one idempotency key can only ever produce one send.
  *
@@ -60,6 +61,7 @@ public with sharing class GmailSender {
             return refuse(result, 'Gmail is not connected: ' + mailbox.message);
         }
 
+        String recipient = testRecipient(mailbox.email);
         Communication_Log__c log = new Communication_Log__c(
             Job_Application__c = applicationId,
             Direction__c = 'Outbound',
@@ -67,7 +69,7 @@ public with sharing class GmailSender {
             Status__c = 'Approved',
             Subject__c = subject,
             Body__c = body,
-            To_Email__c = mailbox.email,
+            To_Email__c = recipient,
             Test_Mode__c = true,
             Idempotency_Key__c = idempotencyKey
         );
@@ -86,8 +88,14 @@ public with sharing class GmailSender {
         System.enqueueJob(new SendJob(log.Id));
         result.queued = true;
         result.logId = log.Id;
-        result.message = 'Test message queued to ' + mailbox.email + '.';
+        result.message = 'Test message queued to ' + recipient + '.';
         return result;
+    }
+
+    // The org's test recipient if one is set, otherwise the connected mailbox itself.
+    private static String testRecipient(String mailboxEmail) {
+        String configured = JAMS_Test_Setting__c.getOrgDefaults()?.Test_Recipient__c;
+        return String.isBlank(configured) ? mailboxEmail : configured.trim();
     }
 
     public class SendJob implements Queueable, Database.AllowsCallouts {

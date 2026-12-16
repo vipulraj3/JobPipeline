@@ -230,4 +230,24 @@ private class GmailSenderTest {
 
         Assert.areEqual(0, sendCalls);
     }
+
+    @IsTest
+    static void usesTheConfiguredTestRecipient() {
+        settings(true, 20);
+        insert new JAMS_Test_Setting__c(
+            SetupOwnerId = UserInfo.getOrganizationId(), Test_Recipient__c = 'tester@example.com'
+        );
+        Job_Application__c app = makeApplication();
+        Test.setMock(HttpCalloutMock.class, new GmailMock());
+
+        Test.startTest();
+        GmailSender.RequestResult r = GmailSender.requestTestSend(app.Id, 'Subject', 'Body', 'k');
+        Test.stopTest();
+
+        Assert.isTrue(r.queued);
+        Assert.isTrue(r.message.contains('tester@example.com'));
+        Communication_Log__c log = [SELECT Status__c, To_Email__c FROM Communication_Log__c];
+        Assert.areEqual('tester@example.com', log.To_Email__c);
+        Assert.areEqual('Sent', log.Status__c);
+    }
 }

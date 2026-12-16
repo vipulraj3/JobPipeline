@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customSettingsType>Hierarchy</customSettingsType>
+    <description>Org-only test settings. Values are typed into the org and are not stored in git.</description>
+    <enableFeeds>false</enableFeeds>
+    <label>JAMS Test Setting</label>
+    <visibility>Public</visibility>
+</CustomObject>
