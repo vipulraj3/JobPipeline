@@ -39,6 +39,10 @@
         <apexClass>JobCsvImporter</apexClass>
         <enabled>true</enabled>
     </classAccesses>
+    <classAccesses>
+        <apexClass>RemotiveFeed</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
     <fieldPermissions>
         <editable>true</editable>
         <field>Communication_Log__c.Body__c</field>

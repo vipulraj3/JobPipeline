@@ -39,6 +39,21 @@
                 <default>false</default>
                 <label>Other</label>
             </value>
+            <value>
+                <fullName>Remotive</fullName>
+                <default>false</default>
+                <label>Remotive</label>
+            </value>
+            <value>
+                <fullName>Arbeitnow</fullName>
+                <default>false</default>
+                <label>Arbeitnow</label>
+            </value>
+            <value>
+                <fullName>Adzuna</fullName>
+                <default>false</default>
+                <label>Adzuna</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>
