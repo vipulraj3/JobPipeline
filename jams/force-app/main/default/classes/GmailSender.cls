@@ -5,6 +5,9 @@
  *   - it refuses when test mode is off, Gmail is not connected, or the daily cap is reached;
  *   - one idempotency key can only ever produce one send.
  *
+ * If the application has a Resume Version, its PDF is attached (see ResumeFileService).
+ * A resume that is linked but unusable stops the send with a clear message.
+ *
  * Flow: requestTestSend() checks everything, asks Gmail who the connected mailbox is,
  * saves a Communication Log (Approved) and queues SendJob. SendJob makes the single send
  * call and then records the outcome. An unclear outcome (timeout, HTTP 5xx) becomes
@@ -36,6 +39,20 @@ public with sharing class GmailSender {
             MimeMessageBuilder.build('check@example.com', subject, body, null, null);
         } catch (MimeMessageBuilder.MimeException e) {
             return refuse(result, e.getMessage());
+        }
+
+        List<Job_Application__c> applications = [
+            SELECT Resume_Version__c FROM Job_Application__c WHERE Id = :applicationId WITH USER_MODE
+        ];
+        if (applications.isEmpty()) {
+            return refuse(result, 'The application was not found.');
+        }
+        if (applications[0].Resume_Version__c != null) {
+            try {
+                ResumeFileService.load(applications[0].Resume_Version__c);
+            } catch (ResumeFileService.ResumeException e) {
+                return refuse(result, 'Resume problem: ' + e.getMessage());
+            }
         }
 
         List<Communication_Log__c> existing = [
@@ -127,9 +144,26 @@ public with sharing class GmailSender {
             return;
         }
 
+        String attachmentName;
+        Blob attachmentContent;
+        List<Job_Application__c> applications = [
+            SELECT Resume_Version__c FROM Job_Application__c WHERE Id = :log.Job_Application__c WITH USER_MODE
+        ];
+        if (!applications.isEmpty() && applications[0].Resume_Version__c != null) {
+            try {
+                ResumeFileService.ResumeFile resume = ResumeFileService.load(applications[0].Resume_Version__c);
+                attachmentName = resume.fileName;
+                attachmentContent = resume.content;
+            } catch (ResumeFileService.ResumeException e) {
+                finish(log, 'Failed', 'Resume problem: ' + e.getMessage(), null, null, null, null);
+                return;
+            }
+        }
+
         MimeMessageBuilder.Result mime;
         try {
-            mime = MimeMessageBuilder.build(log.To_Email__c, log.Subject__c, log.Body__c, null, null);
+            mime = MimeMessageBuilder.build(
+                log.To_Email__c, log.Subject__c, log.Body__c, null, null, attachmentName, attachmentContent);
         } catch (MimeMessageBuilder.MimeException e) {
             finish(log, 'Failed', e.getMessage(), null, null, null, null);
             return;

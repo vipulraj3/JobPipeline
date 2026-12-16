@@ -2,6 +2,7 @@
 private class GmailSenderTest {
 
     private static Integer sendCalls = 0;
+    private static String lastSendBody;
 
     private class GmailMock implements HttpCalloutMock {
         Integer profileCode = 200;
@@ -19,6 +20,7 @@ private class GmailSenderTest {
             Assert.areEqual('POST', req.getMethod());
             Assert.isTrue(req.getBody().contains('"raw"'));
             sendCalls++;
+            lastSendBody = req.getBody();
             if (sendThrows) {
                 throw new CalloutException('simulated');
             }
@@ -249,5 +251,75 @@ private class GmailSenderTest {
         Communication_Log__c log = [SELECT Status__c, To_Email__c FROM Communication_Log__c];
         Assert.areEqual('tester@example.com', log.To_Email__c);
         Assert.areEqual('Sent', log.Status__c);
+    }
+
+    private static String sentMessage() {
+        Map<String, Object> payload = (Map<String, Object>) JSON.deserializeUntyped(lastSendBody);
+        String b64 = ((String) payload.get('raw')).replace('-', '+').replace('_', '/');
+        while (Math.mod(b64.length(), 4) != 0) {
+            b64 += '=';
+        }
+        return EncodingUtil.base64Decode(b64).toString();
+    }
+
+    private static Job_Application__c makeApplicationWithResume(Boolean withFile) {
+        Job_Application__c app = makeApplication();
+        Resume_Version__c resume = new Resume_Version__c(Name = 'Send CV');
+        insert resume;
+        if (withFile) {
+            ContentVersion version = new ContentVersion(
+                Title = 'Send CV', PathOnClient = 'Send CV.pdf', VersionData = Blob.valueOf('%PDF-1.4 resume')
+            );
+            insert version;
+            Id documentId = [SELECT ContentDocumentId FROM ContentVersion WHERE Id = :version.Id].ContentDocumentId;
+            insert new ContentDocumentLink(LinkedEntityId = resume.Id, ContentDocumentId = documentId, ShareType = 'V');
+        }
+        app.Resume_Version__c = resume.Id;
+        update app;
+        return app;
+    }
+
+    @IsTest
+    static void attachesTheApplicationsResume() {
+        settings(true, 20);
+        Job_Application__c app = makeApplicationWithResume(true);
+        Test.setMock(HttpCalloutMock.class, new GmailMock());
+
+        Test.startTest();
+        GmailSender.requestTestSend(app.Id, 'Subject', 'Body', 'k');
+        Test.stopTest();
+
+        Assert.areEqual('Sent', [SELECT Status__c FROM Communication_Log__c].Status__c);
+        String msg = sentMessage();
+        Assert.isTrue(msg.contains('Content-Type: multipart/mixed'));
+        Assert.isTrue(msg.contains('Content-Disposition: attachment; filename="Send CV.pdf"'));
+    }
+
+    @IsTest
+    static void sendsWithoutAttachmentWhenNoResumeIsLinked() {
+        settings(true, 20);
+        Job_Application__c app = makeApplication();
+        Test.setMock(HttpCalloutMock.class, new GmailMock());
+
+        Test.startTest();
+        GmailSender.requestTestSend(app.Id, 'Subject', 'Body', 'k');
+        Test.stopTest();
+
+        Assert.areEqual('Sent', [SELECT Status__c FROM Communication_Log__c].Status__c);
+        Assert.isFalse(sentMessage().contains('multipart'));
+    }
+
+    @IsTest
+    static void refusedWhenLinkedResumeHasNoFile() {
+        settings(true, 20);
+        Job_Application__c app = makeApplicationWithResume(false);
+        Test.setMock(HttpCalloutMock.class, new GmailMock());
+
+        GmailSender.RequestResult r = GmailSender.requestTestSend(app.Id, 'Subject', 'Body', 'k');
+
+        Assert.isFalse(r.queued);
+        Assert.isTrue(r.message.contains('Resume problem'));
+        Assert.areEqual(0, [SELECT COUNT() FROM Communication_Log__c]);
+        Assert.areEqual(0, sendCalls);
     }
 }
