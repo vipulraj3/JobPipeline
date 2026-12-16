@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Verified_Needs_Source</fullName>
+    <active>true</active>
+    <description>Verified emails must record where the address came from (never guessed).</description>
+    <errorConditionFormula>AND(Email_Verified__c = true, ISPICKVAL(Email_Source__c, ""))</errorConditionFormula>
+    <errorDisplayField>Email_Source__c</errorDisplayField>
+    <errorMessage>Record where this email address came from before marking it verified.</errorMessage>
+</ValidationRule>

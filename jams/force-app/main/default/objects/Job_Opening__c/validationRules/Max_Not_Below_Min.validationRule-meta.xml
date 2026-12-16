@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Max_Not_Below_Min</fullName>
+    <active>true</active>
+    <description>Maximum experience cannot be below minimum experience.</description>
+    <errorConditionFormula>AND(NOT(ISBLANK(Experience_Min__c)), NOT(ISBLANK(Experience_Max__c)), Experience_Max__c &lt; Experience_Min__c)</errorConditionFormula>
+    <errorDisplayField>Experience_Max__c</errorDisplayField>
+    <errorMessage>Maximum experience cannot be less than minimum experience.</errorMessage>
+</ValidationRule>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Auto_Follow_Up_Needs_Verified_Email</fullName>
+    <active>true</active>
+    <description>Automated follow-up only for email applications with a verified recruiter.</description>
+    <errorConditionFormula>AND(Automated_Follow_Up_Enabled__c = true, OR(NOT(ISPICKVAL(Channel__c,"Email")), ISBLANK(Recruiter__c), NOT(Recruiter__r.Email_Verified__c)))</errorConditionFormula>
+    <errorDisplayField>Automated_Follow_Up_Enabled__c</errorDisplayField>
+    <errorMessage>Automated follow-up needs Channel = Email and a recruiter with a verified email.</errorMessage>
+</ValidationRule>

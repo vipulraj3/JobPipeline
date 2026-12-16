@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Email_Required_When_Verified</fullName>
+    <active>true</active>
+    <description>A recruiter cannot be marked verified without an email address.</description>
+    <errorConditionFormula>AND(Email_Verified__c = true, ISBLANK(Email__c))</errorConditionFormula>
+    <errorDisplayField>Email__c</errorDisplayField>
+    <errorMessage>Enter the recruiter's real email address before marking it verified.</errorMessage>
+</ValidationRule>

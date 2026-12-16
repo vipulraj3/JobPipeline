@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Applied_Needs_Date</fullName>
+    <active>true</active>
+    <description>Statuses after submission need an applied date.</description>
+    <errorConditionFormula>AND(OR(ISPICKVAL(Status__c,"Applied"), ISPICKVAL(Status__c,"Follow-up Due"), ISPICKVAL(Status__c,"Replied"), ISPICKVAL(Status__c,"Interview"), ISPICKVAL(Status__c,"Offer")), ISBLANK(Applied_Date__c))</errorConditionFormula>
+    <errorDisplayField>Applied_Date__c</errorDisplayField>
+    <errorMessage>Enter the applied date for this status.</errorMessage>
+</ValidationRule>
