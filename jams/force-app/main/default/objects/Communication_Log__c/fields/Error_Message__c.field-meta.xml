@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Error_Message__c</fullName>
+    <description>Sanitised error text. Never tokens or secrets.</description>
+    <externalId>false</externalId>
+    <label>Error Message</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <length>4000</length>
+    <visibleLines>4</visibleLines>
+    <type>LongTextArea</type>
+</CustomField>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Resume_Version__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Resume version used for this application.</description>
+    <label>Resume Version</label>
+    <referenceTo>Resume_Version__c</referenceTo>
+    <relationshipLabel>Job Applications</relationshipLabel>
+    <relationshipName>Job_Applications</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

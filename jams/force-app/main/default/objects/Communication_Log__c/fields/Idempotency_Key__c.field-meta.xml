@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Idempotency_Key__c</fullName>
+    <description>Unique key so one email is never sent twice.</description>
+    <externalId>true</externalId>
+    <label>Idempotency Key</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <caseSensitive>false</caseSensitive>
+    <length>255</length>
+    <unique>true</unique>
+    <type>Text</type>
+</CustomField>
