@@ -441,4 +441,8 @@
         <tab>JAMS_Openings</tab>
         <visibility>Visible</visibility>
     </tabSettings>
+    <externalCredentialPrincipalAccesses>
+        <enabled>true</enabled>
+        <externalCredentialPrincipal>JAMS_Gmail-JAMS_Gmail_Principal</externalCredentialPrincipal>
+    </externalCredentialPrincipalAccesses>
 </PermissionSet>
