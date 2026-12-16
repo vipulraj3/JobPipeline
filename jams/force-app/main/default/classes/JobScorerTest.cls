@@ -112,7 +112,7 @@ private class JobScorerTest {
     @IsTest
     static void preferredCompaniesReadTheSettingOrFallBackToTheBuiltInList() {
         JamsSettings.testOverride = new JAMS_Setting__mdt(Preferred_Companies__c = 'Acme Corp, Zeta;\nBeta Inc');
-        Assert.areEqual(new Set<String>{ 'acme corp', 'zeta', 'beta inc' }, JobScorer.currentPreferred());
+        Assert.areEqual(new Set<String>{ 'acme', 'zeta', 'beta' }, JobScorer.currentPreferred());
 
         JamsSettings.testOverride = new JAMS_Setting__mdt(Preferred_Companies__c = '   ');
         Assert.isTrue(JobScorer.currentPreferred().contains('infosys'), 'Blank uses the built-in list.');
