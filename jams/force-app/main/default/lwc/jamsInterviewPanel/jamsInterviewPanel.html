@@ -1,0 +1,113 @@
+<template>
+    <lightning-card title="Interviews" icon-name="standard:event">
+        <div slot="actions">
+            <lightning-button label="New interview" variant="brand" onclick={handleNew}></lightning-button>
+            <lightning-button-icon
+                class="slds-m-left_x-small"
+                icon-name="utility:refresh"
+                alternative-text="Refresh"
+                title="Refresh"
+                onclick={handleRefresh}
+            ></lightning-button-icon>
+        </div>
+
+        <template lwc:if={hasData}>
+            <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+                <div class="slds-grid slds-wrap slds-gutters">
+                    <template for:each={tiles} for:item="tile">
+                        <div
+                            key={tile.key}
+                            class="slds-col slds-size_1-of-2 slds-large-size_1-of-4 slds-m-bottom_small"
+                        >
+                            <div class="tile">
+                                <div class="tile-label">{tile.label}</div>
+                                <div class={tile.valueClass}>{tile.value}</div>
+                                <div class="tile-hint">{tile.hint}</div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+
+                <div class="slds-grid slds-wrap slds-gutters slds-m-top_small">
+                    <div class="slds-col slds-size_1-of-1 slds-large-size_2-of-3">
+                        <h3 class="section-title">Upcoming interviews</h3>
+                        <template lwc:if={hasCards}>
+                            <template for:each={cards} for:item="card">
+                                <div key={card.id} class={card.cardClass}>
+                                    <div class="date-chip">
+                                        <div class="date-day">{card.day}</div>
+                                        <div class="date-month">{card.month}</div>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="card-title">
+                                            <a href="#" data-id={card.id} onclick={handleOpen}>{card.company}</a>
+                                        </div>
+                                        <div class="card-sub">{card.jobTitle}</div>
+                                        <div class="card-meta">
+                                            <span class="slds-badge slds-theme_inverse">{card.round}</span>
+                                            <span class="meta-item">
+                                                <lightning-icon
+                                                    icon-name={card.modeIcon}
+                                                    size="xx-small"
+                                                    alternative-text={card.modeLabel}
+                                                ></lightning-icon>
+                                                <span class="slds-m-left_xx-small">{card.modeLabel}</span>
+                                            </span>
+                                            <template lwc:if={card.hasDate}>
+                                                <span class="meta-item">
+                                                    <lightning-formatted-date-time
+                                                        value={card.scheduledAt}
+                                                        hour="2-digit"
+                                                        minute="2-digit"
+                                                    ></lightning-formatted-date-time>
+                                                </span>
+                                            </template>
+                                            <template lwc:if={card.interviewer}>
+                                                <span class="meta-item">with {card.interviewer}</span>
+                                            </template>
+                                        </div>
+                                        <template lwc:if={card.prepPreview}>
+                                            <div class="card-prep">{card.prepPreview}</div>
+                                        </template>
+                                    </div>
+                                    <div class="card-status">
+                                        <span class={card.statusClass}>{card.statusLabel}</span>
+                                    </div>
+                                </div>
+                            </template>
+                        </template>
+                        <template lwc:else>
+                            <div class="empty">No interviews scheduled. Use New interview when one is booked.</div>
+                        </template>
+                    </div>
+
+                    <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-3">
+                        <h3 class="section-title">Interviews by round</h3>
+                        <template lwc:if={hasRounds}>
+                            <template for:each={roundRows} for:item="row">
+                                <div key={row.round} class="slds-grid slds-grid_vertical-align-center slds-m-bottom_xx-small">
+                                    <div class="round-label slds-text-body_small">{row.round}</div>
+                                    <div class="bar-track slds-col">
+                                        <div class="bar-fill" style={row.barStyle}></div>
+                                    </div>
+                                    <div class="round-total slds-text-body_small slds-text-align_right">{row.total}</div>
+                                </div>
+                            </template>
+                        </template>
+                        <template lwc:else>
+                            <div class="empty">No interviews recorded yet.</div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </template>
+        <template lwc:elseif={error}>
+            <div class="slds-p-around_medium slds-text-color_error">{errorMessage}</div>
+        </template>
+        <template lwc:else>
+            <div class="slds-p-around_large slds-is-relative">
+                <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+            </div>
+        </template>
+    </lightning-card>
+</template>

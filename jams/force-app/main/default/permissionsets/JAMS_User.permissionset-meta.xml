@@ -619,6 +619,10 @@
         <tab>Referral__c</tab>
         <visibility>Visible</visibility>
     </tabSettings>
+    <tabSettings>
+        <tab>JAMS_Interviews</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
     <externalCredentialPrincipalAccesses>
         <enabled>true</enabled>
         <externalCredentialPrincipal>JAMS_Gmail-JAMS_Gmail_Principal</externalCredentialPrincipal>
