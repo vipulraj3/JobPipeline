@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Scheduled_Needs_Date</fullName>
+    <active>true</active>
+    <description>A scheduled interview needs a date and time.</description>
+    <errorConditionFormula>AND(ISPICKVAL(Status__c,"Scheduled"), ISBLANK(Scheduled_At__c))</errorConditionFormula>
+    <errorDisplayField>Scheduled_At__c</errorDisplayField>
+    <errorMessage>Enter the date and time for a scheduled interview.</errorMessage>
+</ValidationRule>

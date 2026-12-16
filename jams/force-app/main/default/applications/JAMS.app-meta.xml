@@ -16,6 +16,8 @@
     <tabs>JAMS_Import</tabs>
     <tabs>Job_Opening__c</tabs>
     <tabs>Job_Application__c</tabs>
+    <tabs>Interview__c</tabs>
+    <tabs>Referral__c</tabs>
     <tabs>Recruiter__c</tabs>
     <tabs>Company__c</tabs>
     <tabs>Resume_Version__c</tabs>
