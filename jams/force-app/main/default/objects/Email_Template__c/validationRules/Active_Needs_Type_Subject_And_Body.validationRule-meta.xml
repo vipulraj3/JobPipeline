@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Active_Needs_Type_Subject_And_Body</fullName>
+    <active>true</active>
+    <description>An active template must have a type, a subject and a body.</description>
+    <errorConditionFormula>AND(Active__c, OR(ISPICKVAL(Template_Type__c, ""), ISBLANK(Subject__c), ISBLANK(Body__c)))</errorConditionFormula>
+    <errorMessage>An active template needs a Template Type, a Subject and a Body.</errorMessage>
+</ValidationRule>
