@@ -2,10 +2,9 @@
 
 | Phase | Name | Status |
 |---|---|---|
-| 1 | Requirements, feasibility, org and tooling | In progress (org + CLI connected, decisions recorded) |
-| 2 | Architecture and data model | Not started |
+| 1 | Requirements, feasibility, org and tooling | Done |
+| 2 | Architecture and data model | In progress (4 core objects deployed and verified) |
 | 3 | Org and VS Code setup | Not started |
-
 ## Environment
 - Org alias: jams-dev (Developer Edition, new private org)
 - Limits seen: data storage 5 MB, API 15,000 per 24 h, custom objects max 400
