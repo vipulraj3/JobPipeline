@@ -35,17 +35,9 @@ public with sharing class EmailComposer {
         }
         Job_Application__c app = apps[0];
 
-        if (app.Recruiter__c == null) {
-            return fail(result, 'This application has no recruiter.');
-        }
-        if (app.Recruiter__r.Opt_Out__c == true) {
-            return fail(result, 'This recruiter has opted out of contact.');
-        }
-        if (String.isBlank(app.Recruiter__r.Email__c)) {
-            return fail(result, 'The recruiter has no email address.');
-        }
-        if (app.Recruiter__r.Email_Verified__c != true) {
-            return fail(result, 'The recruiter\'s email address is not verified.');
+        String reason = recruiterProblem(app);
+        if (reason != null) {
+            return fail(result, reason);
         }
 
         List<Email_Template__c> templates = [
@@ -57,12 +49,7 @@ public with sharing class EmailComposer {
             return fail(result, 'There is no active "' + templateType + '" template.');
         }
 
-        Map<String, String> values = new Map<String, String>{
-            'Recruiter_First_Name' => firstName(app.Recruiter__r.Name),
-            'Company' => app.Company__r?.Name,
-            'Job_Title' => app.Job_Opening__r?.Name,
-            'Candidate_Name' => UserInfo.getName()
-        };
+        Map<String, String> values = valuesFor(app);
         try {
             result.subject = TemplateRenderer.renderSubject(templates[0].Subject__c, values);
             result.body = TemplateRenderer.render(templates[0].Body__c, values);
@@ -76,6 +63,36 @@ public with sharing class EmailComposer {
         }
         result.ready = true;
         return result;
+    }
+
+    // Shared with FollowUpPlanner so both apply exactly the same rules. No queries, no saving.
+    // Needs Recruiter__r (Name, Email__c, Email_Verified__c, Opt_Out__c) to be loaded on the application.
+    // Returns null when the recruiter may be emailed, otherwise the plain reason.
+    public static String recruiterProblem(Job_Application__c app) {
+        if (app.Recruiter__c == null) {
+            return 'This application has no recruiter.';
+        }
+        if (app.Recruiter__r.Opt_Out__c == true) {
+            return 'This recruiter has opted out of contact.';
+        }
+        if (String.isBlank(app.Recruiter__r.Email__c)) {
+            return 'The recruiter has no email address.';
+        }
+        if (app.Recruiter__r.Email_Verified__c != true) {
+            return 'The recruiter\'s email address is not verified.';
+        }
+        return null;
+    }
+
+    // The placeholder values for one application. Needs Company__r.Name, Job_Opening__r.Name
+    // and Recruiter__r.Name to be loaded.
+    public static Map<String, String> valuesFor(Job_Application__c app) {
+        return new Map<String, String>{
+            'Recruiter_First_Name' => firstName(app.Recruiter__r.Name),
+            'Company' => app.Company__r?.Name,
+            'Job_Title' => app.Job_Opening__r?.Name,
+            'Candidate_Name' => UserInfo.getName()
+        };
     }
 
     private static String firstName(String fullName) {
