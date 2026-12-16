@@ -12,6 +12,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>GmailConnection</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>PipelineController</apexClass>
         <enabled>true</enabled>
     </classAccesses>

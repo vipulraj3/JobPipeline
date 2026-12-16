@@ -1,0 +1,38 @@
+<template>
+    <template lwc:if={loading}>
+        <div class="slds-text-body_small slds-text-color_weak">Checking Gmail connection...</div>
+    </template>
+    <template lwc:if={isConnected}>
+        <div class="slds-grid slds-grid_vertical-align-center slds-box slds-box_xx-small slds-theme_success">
+            <lightning-icon icon-name="utility:success" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+            <span class="slds-col">{connectedText}</span>
+            <lightning-button-icon
+                icon-name="utility:refresh"
+                variant="bare"
+                alternative-text="Check again"
+                title="Check again"
+                onclick={handleRecheck}
+            ></lightning-button-icon>
+        </div>
+    </template>
+    <template lwc:if={isNotConnected}>
+        <div class="slds-box slds-box_x-small slds-theme_error">
+            <div class="slds-grid slds-grid_vertical-align-center">
+                <lightning-icon icon-name="utility:warning" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                <strong class="slds-col">Gmail not connected</strong>
+                <lightning-button-icon
+                    icon-name="utility:refresh"
+                    variant="bare"
+                    alternative-text="Check again"
+                    title="Check again"
+                    onclick={handleRecheck}
+                ></lightning-button-icon>
+            </div>
+            <div class="slds-text-body_small slds-m-top_xx-small">{problemText}</div>
+            <div class="slds-text-body_small slds-m-top_xx-small">
+                Sending and follow-ups must stay paused until you reconnect: Setup, Named Credentials,
+                External Credentials, JAMS Gmail, Principals, Authenticate.
+            </div>
+        </div>
+    </template>
+</template>
