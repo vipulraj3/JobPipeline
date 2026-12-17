@@ -67,6 +67,10 @@
         <apexClass>ReferralBoardController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
+    <classAccesses>
+        <apexClass>InterviewTimelineController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
     <fieldPermissions>
         <editable>true</editable>
         <field>Communication_Log__c.Body__c</field>

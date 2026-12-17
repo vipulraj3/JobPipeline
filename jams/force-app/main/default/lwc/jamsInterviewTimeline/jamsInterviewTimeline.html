@@ -1,0 +1,113 @@
+<template>
+    <lightning-card title="Interviews" icon-name="standard:event">
+        <div slot="actions">
+            <lightning-button label="Add" onclick={handleAdd}></lightning-button>
+            <lightning-button-icon
+                class="slds-m-left_x-small"
+                icon-name="utility:refresh"
+                alternative-text="Refresh"
+                title="Refresh"
+                onclick={handleRefresh}
+            ></lightning-button-icon>
+        </div>
+
+        <template lwc:if={hasTimeline}>
+            <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+                <template lwc:if={isEmpty}>
+                    <div class="empty">No interviews yet. Use Add when one is booked.</div>
+                </template>
+                <template lwc:else>
+                    <template lwc:if={hasProgress}>
+                        <div class="progress-text">{progressText}</div>
+                        <div class="bar-track">
+                            <div class="bar-fill" style={progressStyle}></div>
+                        </div>
+                    </template>
+
+                    <ol class="timeline">
+                        <template for:each={steps} for:item="step">
+                            <li key={step.id} class="step">
+                                <span class={step.dotClass}></span>
+                                <div class="step-head">
+                                    <a href="#" class="step-title" data-id={step.id} onclick={handleOpen}>{step.roundLabel}</a>
+                                    <span class={step.stateClass}>{step.stateLabel}</span>
+                                </div>
+                                <template lwc:if={step.scheduledAt}>
+                                    <div class="step-sub">
+                                        <lightning-formatted-date-time
+                                            value={step.scheduledAt}
+                                            year="numeric"
+                                            month="short"
+                                            day="2-digit"
+                                            hour="2-digit"
+                                            minute="2-digit"
+                                        ></lightning-formatted-date-time>
+                                    </div>
+                                </template>
+                                <template lwc:if={step.hasMeta}>
+                                    <div class="step-sub">{step.metaText}</div>
+                                </template>
+                                <template lwc:if={step.outcomeNotes}>
+                                    <div class="step-notes">{step.outcomeNotes}</div>
+                                </template>
+
+                                <template lwc:if={step.canRecord}>
+                                    <template lwc:if={step.editing}>
+                                        <div class="form">
+                                            <lightning-radio-group
+                                                name="result"
+                                                label="Result"
+                                                options={resultOptions}
+                                                value={draftResult}
+                                                type="button"
+                                                onchange={handleResultChange}
+                                            ></lightning-radio-group>
+                                            <lightning-textarea
+                                                label="Outcome notes"
+                                                value={draftNotes}
+                                                max-length="5000"
+                                                onchange={handleNotesChange}
+                                            ></lightning-textarea>
+                                            <template lwc:if={formError}>
+                                                <div class="slds-text-color_error slds-text-body_small">{formError}</div>
+                                            </template>
+                                            <div class="slds-m-top_x-small">
+                                                <lightning-button
+                                                    label="Save outcome"
+                                                    variant="brand"
+                                                    onclick={handleSaveOutcome}
+                                                ></lightning-button>
+                                                <lightning-button
+                                                    class="slds-m-left_x-small"
+                                                    label="Cancel"
+                                                    onclick={handleCancelOutcome}
+                                                ></lightning-button>
+                                            </div>
+                                        </div>
+                                    </template>
+                                    <template lwc:else>
+                                        <lightning-button
+                                            class="slds-m-top_xx-small"
+                                            label="Record outcome"
+                                            variant="neutral"
+                                            data-id={step.id}
+                                            onclick={handleStartOutcome}
+                                        ></lightning-button>
+                                    </template>
+                                </template>
+                            </li>
+                        </template>
+                    </ol>
+                </template>
+            </div>
+        </template>
+        <template lwc:elseif={hasError}>
+            <div class="slds-p-around_medium slds-text-color_error">{errorMessage}</div>
+        </template>
+        <template lwc:else>
+            <div class="slds-p-around_large slds-is-relative">
+                <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+            </div>
+        </template>
+    </lightning-card>
+</template>

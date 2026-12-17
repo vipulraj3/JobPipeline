@@ -142,6 +142,12 @@
                 <identifier>c_jamsEmailComposer</identifier>
             </componentInstance>
         </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>jamsInterviewTimeline</componentName>
+                <identifier>c_jamsInterviewTimeline</identifier>
+            </componentInstance>
+        </itemInstances>
         <mode>Replace</mode>
         <name>activityTabContent</name>
         <type>Facet</type>
