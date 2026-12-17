@@ -71,6 +71,10 @@
         <apexClass>InterviewTimelineController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
+    <classAccesses>
+        <apexClass>ReplySuggestionController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
     <fieldPermissions>
         <editable>true</editable>
         <field>Communication_Log__c.Body__c</field>
@@ -114,6 +118,26 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Communication_Log__c.Status__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Communication_Log__c.Suggested_Category__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Communication_Log__c.Suggestion_Confidence__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Communication_Log__c.Suggestion_Reason__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Communication_Log__c.Suggestion_Status__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

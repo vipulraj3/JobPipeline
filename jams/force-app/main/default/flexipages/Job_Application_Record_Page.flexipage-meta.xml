@@ -148,6 +148,12 @@
                 <identifier>c_jamsInterviewTimeline</identifier>
             </componentInstance>
         </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>jamsReplySuggestions</componentName>
+                <identifier>c_jamsReplySuggestions</identifier>
+            </componentInstance>
+        </itemInstances>
         <mode>Replace</mode>
         <name>activityTabContent</name>
         <type>Facet</type>

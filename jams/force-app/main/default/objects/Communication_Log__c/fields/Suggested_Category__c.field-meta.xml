@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Suggested_Category__c</fullName>
+    <description>Rule-based guess at what an inbound reply means. A suggestion only; nothing acts on it automatically.</description>
+    <label>Suggested Category</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Interview invite</fullName>
+                <default>false</default>
+                <label>Interview invite</label>
+            </value>
+            <value>
+                <fullName>Rejection</fullName>
+                <default>false</default>
+                <label>Rejection</label>
+            </value>
+            <value>
+                <fullName>Offer</fullName>
+                <default>false</default>
+                <label>Offer</label>
+            </value>
+            <value>
+                <fullName>Info request</fullName>
+                <default>false</default>
+                <label>Info request</label>
+            </value>
+            <value>
+                <fullName>Auto-reply</fullName>
+                <default>false</default>
+                <label>Auto-reply</label>
+            </value>
+            <value>
+                <fullName>Other</fullName>
+                <default>false</default>
+                <label>Other</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

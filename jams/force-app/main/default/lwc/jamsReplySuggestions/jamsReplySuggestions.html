@@ -1,0 +1,110 @@
+<template>
+    <lightning-card title="Reply suggestions" icon-name="standard:email">
+        <div slot="actions">
+            <lightning-button-icon
+                icon-name="utility:refresh"
+                alternative-text="Refresh"
+                title="Refresh"
+                onclick={handleRefresh}
+            ></lightning-button-icon>
+        </div>
+
+        <template lwc:if={ready}>
+            <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+                <div class="note">Suggestions are rule-based guesses. Nothing changes unless you accept one.</div>
+                <template lwc:if={isEmpty}>
+                    <div class="empty">No replies yet.</div>
+                </template>
+                <template lwc:else>
+                    <ul class="list">
+                        <template for:each={rows} for:item="row">
+                            <li key={row.id} class="row">
+                                <div class="row-head">
+                                    <span class="subject">{row.subjectText}</span>
+                                    <span class={row.badgeClass}>{row.categoryText}</span>
+                                </div>
+                                <template lwc:if={row.receivedAt}>
+                                    <div class="sub">
+                                        <lightning-formatted-date-time
+                                            value={row.receivedAt}
+                                            year="numeric"
+                                            month="short"
+                                            day="2-digit"
+                                            hour="2-digit"
+                                            minute="2-digit"
+                                        ></lightning-formatted-date-time>
+                                    </div>
+                                </template>
+                                <template lwc:if={row.reason}>
+                                    <div class="sub">{row.reason}</div>
+                                </template>
+                                <template lwc:if={row.hint}>
+                                    <div class="hint">{row.hint}</div>
+                                </template>
+                                <template lwc:if={row.testModeNote}>
+                                    <div class="hint">{row.testModeNote}</div>
+                                </template>
+
+                                <template lwc:if={row.isNew}>
+                                    <template lwc:if={row.confirming}>
+                                        <div class="confirm">
+                                            <lightning-button
+                                                variant="brand"
+                                                label={row.acceptAndStatusLabel}
+                                                data-id={row.id}
+                                                disabled={busy}
+                                                onclick={handleAcceptWithStatus}
+                                            ></lightning-button>
+                                            <lightning-button
+                                                class="slds-m-left_x-small"
+                                                label="Accept only"
+                                                data-id={row.id}
+                                                disabled={busy}
+                                                onclick={handleAcceptOnly}
+                                            ></lightning-button>
+                                            <lightning-button
+                                                class="slds-m-left_x-small"
+                                                variant="base"
+                                                label="Cancel"
+                                                onclick={handleCancel}
+                                            ></lightning-button>
+                                        </div>
+                                    </template>
+                                    <template lwc:else>
+                                        <div class="actions">
+                                            <lightning-button
+                                                label="Accept"
+                                                data-id={row.id}
+                                                disabled={busy}
+                                                onclick={handleAccept}
+                                            ></lightning-button>
+                                            <lightning-button
+                                                class="slds-m-left_x-small"
+                                                variant="base"
+                                                label="Dismiss"
+                                                data-id={row.id}
+                                                disabled={busy}
+                                                onclick={handleDismiss}
+                                            ></lightning-button>
+                                        </div>
+                                    </template>
+                                </template>
+                                <template lwc:else>
+                                    <div class="decided">{row.decidedText}</div>
+                                </template>
+                            </li>
+                        </template>
+                    </ul>
+                </template>
+            </div>
+        </template>
+
+        <template lwc:if={hasError}>
+            <div class="slds-p-horizontal_medium slds-p-bottom_medium slds-text-color_error">{errorMessage}</div>
+        </template>
+
+        <template lwc:if={busy}>
+            <lightning-spinner alternative-text="Saving" size="small"></lightning-spinner>
+        </template>
+    </lightning-card>
+</template>

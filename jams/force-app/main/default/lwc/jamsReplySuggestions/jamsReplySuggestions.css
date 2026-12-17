@@ -1,0 +1,55 @@
+:host {
+    position: relative;
+    display: block;
+}
+
+.note,
+.empty {
+    margin-bottom: 0.5rem;
+    font-size: 0.8rem;
+    color: #706e6b;
+}
+
+.list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.row {
+    padding: 0.5rem 0;
+    border-top: 1px solid #e5e5e5;
+}
+
+.row-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.subject {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.sub,
+.hint,
+.decided {
+    margin-top: 0.15rem;
+    font-size: 0.8rem;
+    color: #444444;
+}
+
+.hint {
+    font-style: italic;
+}
+
+.decided {
+    color: #706e6b;
+}
+
+.actions,
+.confirm {
+    margin-top: 0.4rem;
+}
