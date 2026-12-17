@@ -1,58 +1,206 @@
 <template>
-    <lightning-card title="JAMS Dashboard" icon-name="standard:dashboard">
-        <div slot="actions">
-            <lightning-button-icon
-                icon-name="utility:refresh"
-                alternative-text="Refresh"
-                title="Refresh"
-                onclick={handleRefresh}
-            ></lightning-button-icon>
-        </div>
-
-        <div class="slds-p-horizontal_medium slds-p-top_small">
-            <c-jams-gmail-status></c-jams-gmail-status>
-        </div>
+    <div class="jams">
+        <!-- Hero -->
+        <section class="hero">
+            <div class="hero-text">
+                <p class="hero-date">{todayText}</p>
+                <h1 class="hero-title">{greeting}</h1>
+                <p class="hero-sub">{heroLine}</p>
+            </div>
+            <div class="hero-side">
+                <template lwc:if={summary}>
+                    <div class="chips">
+                        <span class={automationChipClass}>
+                            <span class="dot"></span>Automation {automationText}
+                        </span>
+                        <span class={testChipClass}>
+                            <lightning-icon icon-name="utility:shield" size="xx-small" variant="inverse" class="chip-icon"></lightning-icon>
+                            Test mode {testText}
+                        </span>
+                    </div>
+                </template>
+                <button class="refresh" title="Refresh" aria-label="Refresh" onclick={handleRefresh}>
+                    <lightning-icon icon-name="utility:refresh" size="x-small" variant="inverse"></lightning-icon>
+                </button>
+            </div>
+        </section>
 
         <template lwc:if={summary}>
-            <div class="slds-p-horizontal_medium slds-p-bottom_medium">
-                <div class={modeClass}>{modeText}</div>
+            <template lwc:if={liveWarning}>
+                <div class="live-warning" role="alert">
+                    <lightning-icon icon-name="utility:warning" size="x-small" variant="warning"></lightning-icon>
+                    Automation is on and test mode is off: real emails can go out.
+                </div>
+            </template>
 
-                <div class="slds-grid slds-wrap slds-gutters slds-m-top_small">
-                    <template for:each={tiles} for:item="tile">
-                        <div
-                            key={tile.key}
-                            class="slds-col slds-size_1-of-2 slds-large-size_1-of-4 slds-m-bottom_small"
-                        >
-                            <div class="slds-box slds-theme_default tile">
-                                <div class="slds-text-title_caps">{tile.label}</div>
-                                <div class={tile.valueClass}>{tile.value}</div>
-                                <div class="slds-text-body_small slds-text-color_weak">{tile.hint}</div>
+            <!-- Primary KPIs -->
+            <section class="kpis">
+                <template for:each={primaryTiles} for:item="tile">
+                    <div key={tile.key} class={tile.cardClass}>
+                        <div class={tile.iconClass}>
+                            <lightning-icon icon-name={tile.icon} size="small" variant="inverse"></lightning-icon>
+                        </div>
+                        <div class="kpi-body">
+                            <div class="kpi-label">{tile.label}</div>
+                            <div class="kpi-value">{tile.value}</div>
+                            <div class="kpi-hint">
+                                <template lwc:if={tile.alert}>
+                                    <lightning-icon icon-name="utility:error" size="xx-small" variant="error" class="hint-icon"></lightning-icon>
+                                </template>
+                                {tile.hint}
                             </div>
                         </div>
+                    </div>
+                </template>
+            </section>
+
+            <!-- Secondary KPIs -->
+            <section class="mini-row">
+                <template for:each={secondaryTiles} for:item="tile">
+                    <div key={tile.key} class="mini">
+                        <lightning-icon icon-name={tile.icon} size="x-small" class="mini-icon"></lightning-icon>
+                        <span class="mini-value">{tile.value}</span>
+                        <span class="mini-label">{tile.label}</span>
+                    </div>
+                </template>
+            </section>
+
+            <!-- Matches + pipeline -->
+            <section class="grid-2">
+                <div class="panel">
+                    <div class="panel-head">
+                        <h2 class="panel-title">Top matches for you</h2>
+                        <span class="panel-note">Highest Match Score, not yet applied</span>
+                    </div>
+                    <template lwc:if={hasMatches}>
+                        <ul class="matches">
+                            <template for:each={matches} for:item="m">
+                                <li key={m.id} class="match">
+                                    <div class="score" style={m.ringStyle} title={m.scoreTitle}>
+                                        <span class="score-inner">{m.score}</span>
+                                    </div>
+                                    <div class="match-body">
+                                        <a class="match-title" href={m.recordUrl} title={m.title}>{m.title}</a>
+                                        <div class="match-meta">
+                                            <span>{m.company}</span>
+                                            <span class="sep">·</span>
+                                            <span>{m.location}</span>
+                                        </div>
+                                    </div>
+                                    <span class="source-tag">{m.source}</span>
+                                    <template lwc:if={m.url}>
+                                        <a class="ext" href={m.url} target="_blank" rel="noopener noreferrer" title="Open the original listing">
+                                            <lightning-icon icon-name="utility:new_window" size="xx-small"></lightning-icon>
+                                        </a>
+                                    </template>
+                                </li>
+                            </template>
+                        </ul>
+                    </template>
+                    <template lwc:else>
+                        <div class="empty">No scored openings to review yet. The daily job search fills this list.</div>
                     </template>
                 </div>
 
-                <h3 class="slds-text-heading_small slds-m-top_medium slds-m-bottom_x-small">
-                    Applications by status
-                </h3>
-                <template for:each={statusRows} for:item="row">
-                    <div key={row.status} class="slds-grid slds-grid_vertical-align-center slds-m-bottom_xx-small">
-                        <div class="status-label slds-text-body_small">{row.status}</div>
-                        <div class="bar-track slds-col">
-                            <div class="bar-fill" style={row.barStyle}></div>
-                        </div>
-                        <div class="status-total slds-text-body_small slds-text-align_right">{row.total}</div>
+                <div class="panel">
+                    <div class="panel-head">
+                        <h2 class="panel-title">Application pipeline</h2>
+                        <span class="panel-note">{applicationTotal} applications</span>
                     </div>
-                </template>
-            </div>
+                    <template lwc:if={hasPipeline}>
+                        <div class="bars">
+                            <template for:each={statusRows} for:item="row">
+                                <div key={row.status} class="bar-row" title={row.tooltip}>
+                                    <span class="bar-label">{row.status}</span>
+                                    <span class="bar-track">
+                                        <span class="bar-fill" style={row.barStyle}></span>
+                                    </span>
+                                    <span class="bar-value">{row.total}</span>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+                    <template lwc:else>
+                        <div class="empty">No applications yet. Drafts you prepare will show up here.</div>
+                    </template>
+                </div>
+            </section>
+
+            <!-- Sources + interviews -->
+            <section class="grid-2">
+                <div class="panel">
+                    <div class="panel-head">
+                        <h2 class="panel-title">Where openings come from</h2>
+                        <span class="panel-note">Last 30 days</span>
+                    </div>
+                    <template lwc:if={hasSources}>
+                        <div class="donut-wrap">
+                            <svg class="donut" viewBox="0 0 42 42" role="img" aria-label={donutLabel}>
+                                <circle class="donut-track" cx="21" cy="21" r="15.9155"></circle>
+                                <template for:each={sourceSegments} for:item="seg">
+                                    <circle key={seg.source} class="donut-seg" cx="21" cy="21" r="15.9155"
+                                        stroke={seg.color} stroke-dasharray={seg.dash} stroke-dashoffset={seg.offset}>
+                                        <title>{seg.tooltip}</title>
+                                    </circle>
+                                </template>
+                                <text x="21" y="20.5" class="donut-total">{sourceTotal}</text>
+                                <text x="21" y="26" class="donut-caption">openings</text>
+                            </svg>
+                            <ul class="legend">
+                                <template for:each={sourceSegments} for:item="seg">
+                                    <li key={seg.source} class="legend-row">
+                                        <span class="swatch" style={seg.swatchStyle}></span>
+                                        <span class="legend-name">{seg.source}</span>
+                                        <span class="legend-value">{seg.total}</span>
+                                        <span class="legend-pct">{seg.pctText}</span>
+                                    </li>
+                                </template>
+                            </ul>
+                        </div>
+                    </template>
+                    <template lwc:else>
+                        <div class="empty">No openings found in the last 30 days.</div>
+                    </template>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head">
+                        <h2 class="panel-title">Upcoming interviews</h2>
+                        <span class="panel-note">Next 3</span>
+                    </div>
+                    <template lwc:if={hasInterviews}>
+                        <ul class="interviews">
+                            <template for:each={interviews} for:item="i">
+                                <li key={i.id} class="interview">
+                                    <div class="cal">
+                                        <span class="cal-month">{i.month}</span>
+                                        <span class="cal-day">{i.day}</span>
+                                    </div>
+                                    <div class="match-body">
+                                        <a class="match-title" href={i.recordUrl}>{i.round}</a>
+                                        <div class="match-meta">{i.company} · {i.time}</div>
+                                    </div>
+                                </li>
+                            </template>
+                        </ul>
+                    </template>
+                    <template lwc:else>
+                        <div class="empty empty-illustrated">
+                            <lightning-icon icon-name="utility:event" size="small" class="empty-icon"></lightning-icon>
+                            No interviews scheduled yet. Keep going!
+                        </div>
+                    </template>
+                </div>
+            </section>
         </template>
+
         <template lwc:elseif={error}>
-            <div class="slds-p-around_medium slds-text-color_error">{errorMessage}</div>
+            <div class="panel error">{errorMessage}</div>
         </template>
         <template lwc:else>
-            <div class="slds-p-around_large slds-is-relative">
+            <div class="loading">
                 <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
             </div>
         </template>
-    </lightning-card>
+    </div>
 </template>

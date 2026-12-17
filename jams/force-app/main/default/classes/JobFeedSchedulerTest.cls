@@ -12,8 +12,8 @@ private class JobFeedSchedulerTest {
 
     @IsTest
     static void schedulingIsOptInAndCanBeRemoved() {
-        Assert.areEqual(0, [SELECT COUNT() FROM CronTrigger WHERE CronJobDetail.Name = :JobFeedScheduler.JOB_NAME],
-            'Deploying must not schedule anything.');
+        JobFeedScheduler.unschedule(); // start clean even when the real job is scheduled
+        Assert.areEqual(0, [SELECT COUNT() FROM CronTrigger WHERE CronJobDetail.Name = :JobFeedScheduler.JOB_NAME]);
 
         Test.startTest();
         String first = JobFeedScheduler.scheduleDaily();

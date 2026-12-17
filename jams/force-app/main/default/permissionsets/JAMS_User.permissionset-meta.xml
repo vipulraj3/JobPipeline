@@ -79,6 +79,14 @@
         <apexClass>ReplySuggestionController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
+    <classAccesses>
+        <apexClass>OutreachController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>DashboardInsightsController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
     <fieldPermissions>
         <editable>true</editable>
         <field>Communication_Log__c.Body__c</field>
@@ -514,6 +522,11 @@
         <field>Referral__c.Status__c</field>
         <readable>true</readable>
     </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Job_Application__c.Outreach__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
     <objectPermissions>
         <allowCreate>true</allowCreate>
         <allowDelete>true</allowDelete>
@@ -670,6 +683,10 @@
     </tabSettings>
     <tabSettings>
         <tab>JAMS_Ops</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
+    <tabSettings>
+        <tab>JAMS_Outreach</tab>
         <visibility>Visible</visibility>
     </tabSettings>
     <externalCredentialPrincipalAccesses>

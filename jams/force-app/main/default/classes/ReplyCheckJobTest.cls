@@ -66,6 +66,7 @@ private class ReplyCheckJobTest {
 
     @IsTest
     static void schedulingTwiceKeepsOneSchedule() {
+        ReplyCheckScheduler.unschedule(); // start clean even when the real job is scheduled
         Test.startTest();
         String first = ReplyCheckScheduler.scheduleEveryFourHours();
         String second = ReplyCheckScheduler.scheduleEveryFourHours();
@@ -78,6 +79,7 @@ private class ReplyCheckJobTest {
 
     @IsTest
     static void unscheduleRemovesTheSchedule() {
+        ReplyCheckScheduler.unschedule(); // start clean even when the real job is scheduled
         Test.startTest();
         ReplyCheckScheduler.scheduleEveryFourHours();
         String result = ReplyCheckScheduler.unschedule();

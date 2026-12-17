@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Outreach__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Created and emailed by hiring manager outreach. Its follow-up is sent by outreach, not by the follow-up drafts job.</description>
+    <externalId>false</externalId>
+    <label>Outreach</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Send_To_Real_Recipients__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Off = trial mode: every outreach email goes to your JAMS test recipient instead. On = emails go to the hiring managers.</description>
+    <externalId>false</externalId>
+    <label>Send To Real Hiring Managers</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

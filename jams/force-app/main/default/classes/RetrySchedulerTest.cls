@@ -3,6 +3,7 @@ private class RetrySchedulerTest {
 
     @IsTest
     static void schedulingTwiceKeepsOneSchedule() {
+        RetryScheduler.unschedule(); // start clean even when the real job is scheduled
         Test.startTest();
         String first = RetryScheduler.scheduleHourly();
         String second = RetryScheduler.scheduleHourly();
@@ -15,6 +16,7 @@ private class RetrySchedulerTest {
 
     @IsTest
     static void unscheduleRemovesIt() {
+        RetryScheduler.unschedule(); // start clean even when the real job is scheduled
         Test.startTest();
         RetryScheduler.scheduleHourly();
         String result = RetryScheduler.unschedule();

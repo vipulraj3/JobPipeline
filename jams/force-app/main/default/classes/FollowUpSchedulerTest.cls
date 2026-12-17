@@ -90,6 +90,7 @@ private class FollowUpSchedulerTest {
 
     @IsTest
     static void schedulingTwiceKeepsOneScheduleAndUnscheduleRemovesIt() {
+        FollowUpScheduler.unschedule(); // start clean even when the real job is scheduled
         Test.startTest();
         String first = FollowUpScheduler.scheduleDaily();
         String second = FollowUpScheduler.scheduleDaily();
