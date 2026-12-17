@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Intended_Recipient__c</fullName>
+    <description>The recruiter address a draft was written for. In test mode the email goes to the test recipient instead, and this keeps the original.</description>
+    <label>Intended Recipient</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Email</type>
+    <unique>false</unique>
+</CustomField>

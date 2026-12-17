@@ -13,6 +13,17 @@ public with sharing class ReplyCheckJob implements Queueable, Database.AllowsCal
     @TestVisible
     private static Boolean forceFailure = false;
 
+
+    // 0 for a scheduled run, 1 or more for a retry.
+    private final Integer attempt;
+
+    public ReplyCheckJob() {
+        this(0);
+    }
+
+    public ReplyCheckJob(Integer attempt) {
+        this.attempt = attempt == null ? 0 : attempt;
+    }
     public void execute(QueueableContext context) {
         if (!JamsSettings.automationEnabled()) {
             return;
@@ -24,9 +35,8 @@ public with sharing class ReplyCheckJob implements Queueable, Database.AllowsCal
             lastSummary = ReplyDetector.run();
         } catch (Exception e) {
             Database.insert(
-                new Integration_Log__c(
-                    Source__c = 'Gmail Sync', Level__c = 'Error',
-                    Message__c = ('Reply check job failed: ' + e.getTypeName()).left(250)
+                RetryService.failureLog(
+                    'Gmail Sync', 'Reply check job failed: ' + e.getTypeName(), RetryService.REPLY_CHECK_KEY, attempt
                 ),
                 false, AccessLevel.USER_MODE
             );

@@ -1,0 +1,101 @@
+:host {
+    position: relative;
+    display: block;
+}
+
+.mode,
+.muted,
+.empty {
+    font-size: 0.8rem;
+    color: #706e6b;
+}
+
+.gmail {
+    margin-top: 0.25rem;
+    font-size: 0.8rem;
+    color: #ba0517;
+}
+
+.gmail-ok {
+    color: #2e844a;
+}
+
+.tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: 0.5rem;
+    margin: 0.75rem 0;
+}
+
+.tile {
+    padding: 0.6rem;
+    border: 1px solid #dddbda;
+    border-radius: 0.25rem;
+    background: #ffffff;
+}
+
+.tile-warn {
+    border-color: #dd7a01;
+    background: #fef1e6;
+}
+
+.tile-bad {
+    border-color: #ba0517;
+    background: #fde8e7;
+}
+
+.tile-value {
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.tile-label {
+    font-size: 0.75rem;
+    color: #444444;
+}
+
+.section {
+    margin: 1rem 0 0.25rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.list {
+    margin: 0.25rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.row {
+    padding: 0.5rem 0;
+    border-top: 1px solid #e5e5e5;
+}
+
+.row-inline {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.grow {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.strong {
+    font-weight: 600;
+}
+
+.preview {
+    margin-top: 0.25rem;
+    padding: 0.4rem;
+    font-size: 0.8rem;
+    white-space: pre-wrap;
+    background: #f3f3f3;
+    border-radius: 0.25rem;
+}
+
+.actions {
+    margin-top: 0.4rem;
+}

@@ -11,9 +11,16 @@ public with sharing class JobFeedJob implements Queueable, Database.AllowsCallou
     @TestVisible private static String lastMessage;
 
     private final String step;
+    // 0 for the daily run. A retry carries its attempt number and runs only its own step.
+    private final Integer attempt;
 
     public JobFeedJob(String step) {
+        this(step, 0);
+    }
+
+    public JobFeedJob(String step, Integer attempt) {
         this.step = step;
+        this.attempt = attempt == null ? 0 : attempt;
     }
 
     public void execute(QueueableContext context) {
@@ -26,9 +33,18 @@ public with sharing class JobFeedJob implements Queueable, Database.AllowsCallou
             }
             runStep(step);
         } catch (Exception e) {
-            write('Error', 'Daily job search failed at ' + step + ': ' + e.getTypeName());
+            String message = 'Daily job search failed at ' + step + ': ' + e.getTypeName();
+            if (RetryService.isRetryableFeedStep(step)) {
+                Database.insert(
+                    RetryService.failureLog('Other', message, RetryService.feedKey(step), attempt),
+                    false, AccessLevel.USER_MODE
+                );
+            } else {
+                write('Error', message);
+            }
         }
-        String next = nextStep(step);
+        // A retry runs only its own step; the daily run carries on down the chain.
+        String next = attempt > 0 ? null : nextStep(step);
         if (next != null && !Test.isRunningTest()) {
             System.enqueueJob(new JobFeedJob(next));
         }

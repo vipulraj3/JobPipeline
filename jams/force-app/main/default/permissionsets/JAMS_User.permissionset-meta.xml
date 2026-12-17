@@ -68,6 +68,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>OpsCenterController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>InterviewTimelineController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -103,6 +107,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Communication_Log__c.Idempotency_Key__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Communication_Log__c.Intended_Recipient__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -657,6 +666,10 @@
     </tabSettings>
     <tabSettings>
         <tab>JAMS_Referrals</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
+    <tabSettings>
+        <tab>JAMS_Ops</tab>
         <visibility>Visible</visibility>
     </tabSettings>
     <externalCredentialPrincipalAccesses>
