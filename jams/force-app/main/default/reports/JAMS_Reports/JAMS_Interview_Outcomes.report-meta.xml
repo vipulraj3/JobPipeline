@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <field>Job_Application__c$Name</field>
+    </columns>
+    <columns>
+        <field>Job_Application__c$Company__c</field>
+    </columns>
+    <columns>
+        <field>Job_Application__c.Interviews__r$Name</field>
+    </columns>
+    <columns>
+        <field>Job_Application__c.Interviews__r$Mode__c</field>
+    </columns>
+    <columns>
+        <field>Job_Application__c.Interviews__r$Status__c</field>
+    </columns>
+    <columns>
+        <field>Job_Application__c.Interviews__r$Scheduled_At__c</field>
+    </columns>
+    <columns>
+        <field>Job_Application__c.Interviews__r$Interviewer_Name__c</field>
+    </columns>
+    <description>Interview rounds that are not cancelled, grouped by round and result.</description>
+    <filter>
+        <criteriaItems>
+            <column>Job_Application__c.Interviews__r$Status__c</column>
+            <isUnlocked>true</isUnlocked>
+            <operator>equals</operator>
+            <value>Scheduled,Rescheduled,Completed</value>
+        </criteriaItems>
+    </filter>
+    <format>Summary</format>
+    <groupingsDown>
+        <field>Job_Application__c.Interviews__r$Round__c</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <groupingsDown>
+        <field>Job_Application__c.Interviews__r$Result__c</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <name>Interview Outcomes</name>
+    <params>
+        <name>co</name>
+        <value>1</value>
+    </params>
+    <reportType>JAMS_Applications_with_Interviews__c</reportType>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>true</showSubTotals>
+    <timeFrameFilter>
+        <dateColumn>Job_Application__c.Interviews__r$Scheduled_At__c</dateColumn>
+        <interval>INTERVAL_CUSTOM</interval>
+    </timeFrameFilter>
+</Report>

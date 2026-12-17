@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <field>Job_Opening__c$Name</field>
+    </columns>
+    <columns>
+        <field>Job_Opening__c$Company__c</field>
+    </columns>
+    <columns>
+        <field>Job_Opening__c$Status__c</field>
+    </columns>
+    <columns>
+        <field>Job_Opening__c$Location__c</field>
+    </columns>
+    <columns>
+        <aggregateTypes>Average</aggregateTypes>
+        <field>Job_Opening__c$Match_Score__c</field>
+    </columns>
+    <columns>
+        <field>Job_Opening__c$Date_Discovered__c</field>
+    </columns>
+    <description>Job openings by source, with average match score.</description>
+    <format>Summary</format>
+    <groupingsDown>
+        <field>Job_Opening__c$Source__c</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <name>Openings by Source</name>
+    <params>
+        <name>co</name>
+        <value>1</value>
+    </params>
+    <reportType>JAMS_Job_Openings__c</reportType>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>true</showSubTotals>
+    <timeFrameFilter>
+        <dateColumn>Job_Opening__c$Date_Discovered__c</dateColumn>
+        <interval>INTERVAL_CUSTOM</interval>
+    </timeFrameFilter>
+</Report>

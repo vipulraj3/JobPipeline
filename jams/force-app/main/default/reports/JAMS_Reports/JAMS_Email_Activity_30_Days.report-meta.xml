@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <field>Job_Application__c$Name</field>
+    </columns>
+    <columns>
+        <field>Job_Application__c$Company__c</field>
+    </columns>
+    <columns>
+        <field>Job_Application__c.Communication_Logs__r$Name</field>
+    </columns>
+    <columns>
+        <field>Job_Application__c.Communication_Logs__r$Direction__c</field>
+    </columns>
+    <columns>
+        <field>Job_Application__c.Communication_Logs__r$Subject__c</field>
+    </columns>
+    <columns>
+        <field>Job_Application__c.Communication_Logs__r$Sent_At__c</field>
+    </columns>
+    <columns>
+        <field>Job_Application__c.Communication_Logs__r$Test_Mode__c</field>
+    </columns>
+    <description>Email log entries from the last 30 days by type and status. Bodies are not shown.</description>
+    <format>Summary</format>
+    <groupingsDown>
+        <field>Job_Application__c.Communication_Logs__r$Type__c</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <groupingsDown>
+        <field>Job_Application__c.Communication_Logs__r$Status__c</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <name>Email Activity (Last 30 Days)</name>
+    <params>
+        <name>co</name>
+        <value>1</value>
+    </params>
+    <reportType>JAMS_Applications_with_Communications__c</reportType>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>true</showSubTotals>
+    <timeFrameFilter>
+        <dateColumn>Job_Application__c.Communication_Logs__r$Sent_At__c</dateColumn>
+        <interval>INTERVAL_LAST30</interval>
+    </timeFrameFilter>
+</Report>
