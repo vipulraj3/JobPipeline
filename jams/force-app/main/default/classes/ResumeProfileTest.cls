@@ -63,4 +63,25 @@ private class ResumeProfileTest {
         Assert.areEqual(0, JobScorer.evaluate(
             opening('Consultant', 'Other', 'CPQ, MuleSoft, Vlocity.'), 'Acme', none).score);
     }
+
+    @IsTest
+    static void nonSalesforceTechTakesOffTenEachUpToThirty() {
+        ResumeProfile.Fit aws = ResumeProfile.evaluate('Salesforce developer with AWS Lambda experience');
+        Assert.areEqual(new List<String>{ 'AWS' }, aws.offStack);
+        Assert.areEqual(-10, aws.points);
+
+        ResumeProfile.Fit many = ResumeProfile.evaluate('AWS, Python, React, Docker and C# required. Also .NET.');
+        Assert.isTrue(many.offStack.contains('.NET/C#'), String.valueOf(many.offStack));
+        Assert.areEqual(-30, many.points, 'Capped at -30.');
+        Assert.isTrue(String.join(many.reasons, '|').contains('Asks for non-Salesforce tech'));
+
+        Assert.isTrue(ResumeProfile.evaluate('Salesforce LWC and JavaScript').offStack.isEmpty(), 'JavaScript is fine.');
+        Assert.isTrue(ResumeProfile.evaluate('Reactive teams, sapling, laws').offStack.isEmpty(), 'Whole words only.');
+        Assert.isFalse(ResumeProfile.evaluate('Java and SQL').have.contains('Java'), 'Java is not on the profile.');
+
+        Set<String> none = new Set<String>();
+        // skills 30 + Pune 15 + experience unknown 10 = 55; + fresher 10 = 65; - AWS 10 = 55
+        Assert.areEqual(55, JobScorer.evaluate(
+            opening('Salesforce Developer', 'Pune', 'Freshers welcome. AWS experience.'), 'Acme', none).score);
+    }
 }

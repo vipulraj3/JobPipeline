@@ -5,6 +5,7 @@
  *   Skills from your resume found in the posting ....... +3 each, up to +15
  *   Fresher-friendly wording (fresher, trainee, 0-1 yrs). +10
  *   Specialist skills not on your resume (CPQ, ...) .... -5 each, down to -10
+ *   Non-Salesforce tech stacks (AWS, Python, React ...) -10 each, down to -30
  *
  * To change your profile, edit the two lists below. No AI, no callouts.
  */
@@ -15,6 +16,8 @@ public with sharing class ResumeProfile {
     @TestVisible private static final Integer FRESHER_POINTS = 10;
     @TestVisible private static final Integer POINTS_PER_GAP = 5;
     @TestVisible private static final Integer MAX_GAP_POINTS = 10;
+    @TestVisible private static final Integer POINTS_PER_OFF_STACK = 10;
+    @TestVisible private static final Integer MAX_OFF_STACK_POINTS = 30;
 
     // Label => pattern (case-insensitive, whole words). From Vipul Raj's resume.
     private static final Map<String, String> RESUME_SKILLS = new Map<String, String>{
@@ -32,9 +35,7 @@ public with sharing class ResumeProfile {
         'REST integration' => '\\b(rest apis?|apex rest|restful|web services?|integrations?)\\b',
         'JSON' => '\\bjson\\b',
         'Postman' => '\\bpostman\\b',
-        'Java' => '\\bjava\\b',
         'JavaScript' => '\\b(javascript|js)\\b',
-        'SQL' => '\\bsql\\b',
         'HTML/CSS' => '\\b(html5?|css3?)\\b',
         'Salesforce CLI' => '\\b(salesforce cli|sfdx|sf cli)\\b',
         'VS Code' => '\\b(vs ?code|visual studio code)\\b',
@@ -56,12 +57,27 @@ public with sharing class ResumeProfile {
         'Industry clouds' => '\\b(health cloud|financial services cloud|fsc)\\b'
     };
 
+    // Tech outside Salesforce. You work only on Salesforce, so a posting that asks for these is a poor fit.
+    private static final Map<String, String> OFF_STACK_SKILLS = new Map<String, String>{
+        'AWS' => '\\b(aws|amazon web services|ec2|cloudformation)\\b',
+        'Azure' => '\\b(azure)\\b',
+        'Google Cloud' => '\\b(gcp|google cloud)\\b',
+        'Python' => '\\b(python|django|flask)\\b',
+        '.NET/C#' => '(^|[^a-z])(\\.net|c#|asp\\.net)([^a-z]|$)',
+        'Java backend' => '\\b(spring boot|j2ee|hibernate|java developer|java backend)\\b',
+        'Node.js' => '\\b(node\\.?js|express\\.?js)\\b',
+        'React/Angular/Vue' => '\\b(react(\\.?js)?|angular(js)?|vue(\\.?js)?)\\b',
+        'DevOps' => '\\b(docker|kubernetes|terraform|jenkins|ansible)\\b',
+        'Other CRM/ERP' => '\\b(servicenow|workday|sap|dynamics 365|hubspot|zoho)\\b'
+    };
+
     private static final String FRESHER_PATTERN =
         '\\b(freshers?|trainee|graduate|entry[ -]level|campus|junior|0\\s*(-|to)\\s*[12]\\s*(years?|yrs?))\\b';
 
     public class Fit {
         public List<String> have = new List<String>();
         public List<String> gaps = new List<String>();
+        public List<String> offStack = new List<String>();
         public Boolean fresherFriendly = false;
         public Integer points = 0;
         public List<String> reasons = new List<String>();
@@ -75,6 +91,7 @@ public with sharing class ResumeProfile {
         String lower = text.left(20000).toLowerCase();
         f.have = found(lower, RESUME_SKILLS);
         f.gaps = found(lower, GAP_SKILLS);
+        f.offStack = found(lower, OFF_STACK_SKILLS);
         f.fresherFriendly = Pattern.compile(FRESHER_PATTERN).matcher(lower).find();
 
         if (!f.have.isEmpty()) {
@@ -90,6 +107,11 @@ public with sharing class ResumeProfile {
             Integer p = Math.min(MAX_GAP_POINTS, POINTS_PER_GAP * f.gaps.size());
             f.points -= p;
             f.reasons.add('Asks for skills not on your resume: ' + String.join(f.gaps, ', ') + ' (-' + p + ')');
+        }
+        if (!f.offStack.isEmpty()) {
+            Integer p = Math.min(MAX_OFF_STACK_POINTS, POINTS_PER_OFF_STACK * f.offStack.size());
+            f.points -= p;
+            f.reasons.add('Asks for non-Salesforce tech: ' + String.join(f.offStack, ', ') + ' (-' + p + ')');
         }
         return f;
     }
