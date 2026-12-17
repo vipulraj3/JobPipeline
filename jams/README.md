@@ -1,58 +1,57 @@
-# Salesforce DX Project
+# JAMS: Job Application Management System
 
-Salesforce DX is a development approach that brings source-driven development, team collaboration, and continuous integration to the Salesforce Platform. Instead of working directly in an org through a web browser, you work with metadata as source files in a local DX project, track changes in version control, and deploy through automated processes.
+A personal Salesforce app that finds Salesforce jobs, scores them, tracks applications, drafts
+recruiter emails from templates, sends them through Gmail, notices replies, plans follow-ups and
+tracks interviews and referrals. Built for one user in the `jams-dev` org.
 
-This project template gets you started with the tools and structure you need to build Salesforce applications using source control, scratch orgs, and the Salesforce CLI.
+**Safety first:** sending is test-mode only. Every email goes to the test recipient (JAMS Test
+Setting) or your own mailbox, never to a recruiter. Automation is off until you switch it on.
 
-## Prerequisites
+## What's in the app
 
-Before you start, make sure you have:
+| Tab / place | What it does |
+|---|---|
+| Dashboard | Counts, follow-ups due, replies, status breakdown, Gmail status |
+| Opening Explorer | Search, filter and shortlist job openings; create application drafts |
+| Import Openings | CSV import of openings, with duplicate detection |
+| Pipeline | Kanban of applications by status |
+| Interview Panel | Upcoming interviews, outcomes to record, round counts |
+| Referral Board | Kanban of referral requests |
+| Ops Center | Health, drafts to approve and test-send, emails to check, recent problems, retries |
+| Job Application page | Email composer, interview timeline, reply suggestions |
+| Reports / Dashboards | JAMS Reports folder (8 reports) and the JAMS Overview dashboard |
 
-- **Salesforce CLI** - Download from [developer.salesforce.com/tools/salesforcecli](https://developer.salesforce.com/tools/salesforcecli). See [Install Salesforce CLI](https://developer.salesforce.com/docs/atlas.en-us.sfdx_setup.meta/sfdx_setup/sfdx_setup_install_cli.htm) for details.
-- **VS Code with Salesforce Extension Pack** - See [Installation Instructions](https://developer.salesforce.com/docs/platform/sfvscode-extensions/guide/install.html) for details. Includes the Agentforce Vibes extension.
-- **A development org** - Sign up for a free Developer Edition org [here](https://developer.salesforce.com/signup).
-- **Dev Hub enabled** (optional, required to create scratch orgs) - You can enable Dev Hub in your development org under Setup > Dev Hub.  See [Provide Developers Access to Salesforce DX Tools](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_setup_dx_tools.htm).
+Background jobs (all off by default): daily job search (Remotive, Adzuna, then a digest to your own
+mailbox), reply check every 4 hours, daily follow-up planner (drafts only), hourly retry runner.
 
-## Project Structure
+## Repository layout
 
-Your DX project follows this structure:
+```
+force-app/main/default/   Salesforce metadata (objects, Apex, LWC, pages, reports, permissions)
+scripts/apex/             Demo seed / check / cleanup, end-to-end email test, security check
+docs/                     Architecture, operations, activation checklist, ADRs, phase notes
+```
 
-- **`force-app/main/default/`** - Your metadata source files live in this default package directory. You can configure additional package directories in the `sfdx-project.json` file.
-- **`config/`** - Scratch org definitions and project settings
-- **`scripts/`** - Automation scripts for common tasks
-- **`sfdx-project.json`** - Project manifest that defines package directories, namespace, API version, and other project-level settings
+## Deploy
 
-See [Salesforce DX Project Configuration](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_ws_config.htm).
+`~/JobPipeline/deploy.sh --dry-run` validates and runs the JAMS test classes without changing the
+org; `~/JobPipeline/deploy.sh` deploys. Current state: 282 Apex tests, 0 failures.
 
-## Get Started
+## Try it with demo data
 
-Ready to start developing? The [Get Started with Salesforce DX](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_get_started_dx.htm) guide walks you through your first project, from creating a scratch org to creating a simple Apex class or LWC to deploying your code to a sandbox.
+```bash
+sf apex run --file scripts/apex/jams-demo-seed.apex -o jams-dev | grep JAMSDEMO      # create "ZZ JAMS Demo" records
+sf apex run --file scripts/apex/jams-demo-check.apex -o jams-dev | grep JAMSCHECK    # 33 PASS/FAIL checks
+sf apex run --file scripts/apex/jams-demo-cleanup.apex -o jams-dev | grep JAMSDEMO   # remove them
+```
 
-## Common Salesforce CLI Commands
+Demo data is anonymised: invented names starting "ZZ JAMS Demo" and `example.com` addresses only.
 
-Here are common CLI commands that you'll use the most:
+## Docs
 
-- `sf org login web`: Authorize an org
-- `sf org open`: Open your org in a browser
-- `sf org create scratch`: Create a scratch org
-- `sf project deploy start`: Deploy metadata to your org
-- `sf project retrieve start`: Retrieve metadata from your org
-- `sf template generate <artifact>`: Scaffold new components, such as Apex classes and triggers, LWC components, Lightning apps, and more
-- `sf apex <command>`: Run Apex tests, run anonymous Apex blocks, and view logs
-- `sf data <command>`: Work with test data
-- `sf alias <command>`: Manage org aliases
-- `sf config <command>`: Configure CLI settings
-
-## Use Agentforce Vibes to Build Lightning Apps
-
-Transform your ideas into custom Lightning apps that extend CRM workflows directly in Lightning Experience. Through natural conversations with Agentforce Vibes, implement custom objects and fields, complex business logic, and dynamic UI components. See [Build a Lightning App Using Agentforce Vibes](https://developer.salesforce.com/docs/platform/einstein-for-devs/guide/lexapp-overview.html).
-
-## Additional Resources
-
-- [Agentforce Vibes Developer Guide](https://developer.salesforce.com/docs/platform/einstein-for-devs/guide/einstein-overview.html)
-- [Salesforce CLI Installation Guide](https://developer.salesforce.com/docs/atlas.en-us.sfdx_setup.meta/sfdx_setup/sfdx_setup_intro.htm)
-- [Salesforce DX Developer Guide](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/)
-- [Salesforce CLI Command Reference](https://developer.salesforce.com/docs/atlas.en-us.sfdx_cli_reference.meta/sfdx_cli_reference/)
-- [Salesforce CLI Plugin Development Guide](https://developer.salesforce.com/docs/platform/salesforce-cli-plugin/guide/conceptual-overview.html)
-- [Salesforce VS Code Extensions Documentation](https://developer.salesforce.com/tools/vscode/)
-
+- [Architecture](docs/ARCHITECTURE.md)
+- [Operations and troubleshooting](docs/OPERATIONS.md)
+- [Activation checklist](docs/ACTIVATION.md)
+- [Decisions (ADRs)](docs/adr/)
+- [Phase 17: interviews and referrals](docs/phases/phase-17-interviews-referrals.md),
+  [Phase 22: security review](docs/phases/phase-22-security-review.md)
