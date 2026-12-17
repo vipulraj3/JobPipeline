@@ -63,6 +63,10 @@
         <apexClass>InterviewPanelController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
+    <classAccesses>
+        <apexClass>ReferralBoardController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
     <fieldPermissions>
         <editable>true</editable>
         <field>Communication_Log__c.Body__c</field>
@@ -621,6 +625,10 @@
     </tabSettings>
     <tabSettings>
         <tab>JAMS_Interviews</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
+    <tabSettings>
+        <tab>JAMS_Referrals</tab>
         <visibility>Visible</visibility>
     </tabSettings>
     <externalCredentialPrincipalAccesses>
