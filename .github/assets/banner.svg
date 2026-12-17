@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#032D60"/>
+      <stop offset="0.55" stop-color="#0176D3"/>
+      <stop offset="1" stop-color="#1B96FF"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.85" cy="0.2" r="0.6">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.25"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="320" rx="24" fill="url(#g)"/>
+  <rect width="1200" height="320" rx="24" fill="url(#glow)"/>
+  <g fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="2">
+    <circle cx="1040" cy="250" r="140"/><circle cx="1040" cy="250" r="95"/><circle cx="1040" cy="250" r="50"/>
+  </g>
+  <!-- cloud mark -->
+  <g transform="translate(70,70)">
+    <path d="M30 58c-14 0-24-10-24-23 0-12 9-21 21-22 4-11 14-18 26-18 13 0 24 9 27 21 11 1 20 10 20 21 0 12-10 21-22 21z" fill="#ffffff"/>
+    <text x="57" y="46" text-anchor="middle" font-size="22" font-weight="800" fill="#0176D3">J</text>
+  </g>
+  <text x="200" y="118" font-size="64" font-weight="800" fill="#ffffff" letter-spacing="2">JAMS</text>
+  <text x="200" y="158" font-size="24" fill="#D8EDFF">Job Application Management System on Salesforce</text>
+  <text x="72" y="214" font-size="20" fill="#ffffff" fill-opacity="0.92">Find jobs  →  score them  →  email with your resume  →  catch replies  →  follow up  →  land interviews</text>
+  <g font-size="16" font-weight="600" fill="#032D60">
+    <rect x="72" y="244" width="150" height="38" rx="19" fill="#ffffff"/><text x="147" y="269" text-anchor="middle">4 job APIs</text>
+    <rect x="236" y="244" width="170" height="38" rx="19" fill="#ffffff"/><text x="321" y="269" text-anchor="middle">Gmail automation</text>
+    <rect x="420" y="244" width="160" height="38" rx="19" fill="#ffffff"/><text x="500" y="269" text-anchor="middle">331 Apex tests</text>
+    <rect x="594" y="244" width="140" height="38" rx="19" fill="#ffffff"/><text x="664" y="269" text-anchor="middle">12 LWCs</text>
+  </g>
+</svg>
