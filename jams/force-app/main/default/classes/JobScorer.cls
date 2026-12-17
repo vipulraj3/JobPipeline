@@ -5,6 +5,8 @@
  *   Salesforce skills .......... +30   (Salesforce/Apex/LWC/SFDC in the title or skills; +15 if only in the description)
  *   Fresher fit ................ +20   (0-2 years; +10 when experience is not stated; 0 for senior titles or 3+ years)
  *   Location ................... Pune 15, Hyderabad 12, Bengaluru 10, Noida 8, Gurugram 6, Remote 5
+ *   Resume fit ................. up to +15 for your other resume skills, +10 fresher-friendly,
+ *                                -5 per specialist skill you don't have yet (see ResumeProfile)
  *
  * Capped at 40 (not a fresher fit): senior/lead/architect/manager titles, or 3+ years of experience.
  *   Years are read from the Experience fields, else from the title (e.g. "4-6years"), else from a description that mentions experience.
@@ -122,7 +124,13 @@ public with sharing class JobScorer {
             r.reasons.add('Experience not stated (+10)');
         }
 
-        r.score = Math.min(total, 100);
+        ResumeProfile.Fit fit = ResumeProfile.evaluate(titleAndSkills + ' ' + (description == null ? '' : description));
+        if (fit.points != 0) {
+            total += fit.points;
+            r.reasons.addAll(fit.reasons);
+        }
+
+        r.score = Math.max(0, Math.min(total, 100));
         if ((seniorTitle || (years != null && years > 2)) && r.score > NOT_FRESHER_CAP) {
             r.score = NOT_FRESHER_CAP;
             r.reasons.add('Senior role or 3+ years: capped at ' + NOT_FRESHER_CAP);

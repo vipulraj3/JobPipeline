@@ -54,6 +54,16 @@
                 <default>false</default>
                 <label>Adzuna</label>
             </value>
+            <value>
+                <fullName>Jooble</fullName>
+                <default>false</default>
+                <label>Jooble</label>
+            </value>
+            <value>
+                <fullName>JSearch</fullName>
+                <default>false</default>
+                <label>JSearch</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

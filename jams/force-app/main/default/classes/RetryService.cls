@@ -1,5 +1,5 @@
 /**
- * Retries for background reads that failed unexpectedly: the Remotive and Adzuna job feeds and
+ * Retries for background reads that failed unexpectedly: the Remotive, Adzuna, Jooble and JSearch job feeds and
  * the Gmail reply check. Each of these only reads data and saves it idempotently, so running one
  * again is safe. Anything that sends email (Gmail sends, the digest) is never retried
  * automatically: an unclear send stays "Needs Review" for a person to check.
@@ -15,7 +15,7 @@ public with sharing class RetryService {
     public static final String REPLY_CHECK_KEY = 'retry:replycheck';
     public static final Integer MAX_RETRIES = 3;
     private static final List<Integer> DELAY_MINUTES = new List<Integer>{ 15, 60, 240 };
-    private static final Set<String> RETRYABLE_FEED_STEPS = new Set<String>{ 'remotive', 'adzuna' };
+    private static final Set<String> RETRYABLE_FEED_STEPS = new Set<String>{ 'remotive', 'adzuna', 'jooble', 'jsearch' };
 
     @TestVisible
     private static Integer maxPerRun = 10;
