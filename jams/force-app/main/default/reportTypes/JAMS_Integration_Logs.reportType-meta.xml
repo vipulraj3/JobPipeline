@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ReportType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <baseObject>Integration_Log__c</baseObject>
+    <category>other</category>
+    <deployed>true</deployed>
+    <description>Integration log entries by source and level, for monitoring errors and retries.</description>
+    <label>JAMS Integration Logs</label>
+    <sections>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>Name</field>
+            <table>Integration_Log__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>Source__c</field>
+            <table>Integration_Log__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>Level__c</field>
+            <table>Integration_Log__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>Status_Code__c</field>
+            <table>Integration_Log__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>Retry_Count__c</field>
+            <table>Integration_Log__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>Next_Retry_At__c</field>
+            <table>Integration_Log__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>Application__c</field>
+            <table>Integration_Log__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>Correlation_Id__c</field>
+            <table>Integration_Log__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>CreatedDate</field>
+            <table>Integration_Log__c</table>
+        </columns>
+        <masterLabel>Integration Log</masterLabel>
+    </sections>
+</ReportType>

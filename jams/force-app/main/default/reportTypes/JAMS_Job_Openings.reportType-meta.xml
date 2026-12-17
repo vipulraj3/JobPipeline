@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ReportType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <baseObject>Job_Opening__c</baseObject>
+    <category>other</category>
+    <deployed>true</deployed>
+    <description>Discovered job openings with source, location and match score.</description>
+    <label>JAMS Job Openings</label>
+    <sections>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>Name</field>
+            <table>Job_Opening__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>Status__c</field>
+            <table>Job_Opening__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>Source__c</field>
+            <table>Job_Opening__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>Location__c</field>
+            <table>Job_Opening__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>Match_Score__c</field>
+            <table>Job_Opening__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>Date_Discovered__c</field>
+            <table>Job_Opening__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>Closing_Date__c</field>
+            <table>Job_Opening__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>Experience_Min__c</field>
+            <table>Job_Opening__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>Experience_Max__c</field>
+            <table>Job_Opening__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>Company__c</field>
+            <table>Job_Opening__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>CreatedDate</field>
+            <table>Job_Opening__c</table>
+        </columns>
+        <masterLabel>Job Opening</masterLabel>
+    </sections>
+</ReportType>
