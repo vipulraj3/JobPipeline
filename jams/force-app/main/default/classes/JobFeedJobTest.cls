@@ -1,8 +1,8 @@
 @IsTest
 private class JobFeedJobTest {
 
-    private static void automation(Boolean on) {
-        JamsSettings.testOverride = new JAMS_Setting__mdt(Automation_Enabled__c = on);
+    private static void automation(Boolean enabled) {
+        JamsSettings.testOverride = new JAMS_Setting__mdt(Automation_Enabled__c = enabled);
     }
 
     @IsTest
@@ -39,19 +39,6 @@ private class JobFeedJobTest {
     }
 
     @IsTest
-    static void theJoobleAndJSearchStepsStopPoliteWhenNoKeysAreSet() {
-        automation(true);
-        Test.startTest();
-        new JobFeedJob('jooble').execute(null);
-        Assert.isTrue(JobFeedJob.lastMessage.contains('Jooble key is not set'), JobFeedJob.lastMessage);
-        new JobFeedJob('jsearch').execute(null);
-        Assert.isTrue(JobFeedJob.lastMessage.contains('JSearch key is not set'), JobFeedJob.lastMessage);
-        Test.stopTest();
-
-        Assert.areEqual(0, [SELECT COUNT() FROM Integration_Log__c]);
-    }
-
-    @IsTest
     static void theDigestStepSendsNothingWhenNothingQualifies() {
         automation(true);
         Test.startTest();
@@ -71,8 +58,21 @@ private class JobFeedJobTest {
 
         Integration_Log__c entry = [SELECT Level__c, Message__c FROM Integration_Log__c];
         Assert.areEqual('Error', entry.Level__c);
-        Assert.areEqual('Daily job search failed at remotive: IllegalArgumentException', entry.Message__c);
+        Assert.areEqual('Daily job search failed at remotive: System.IllegalArgumentException', entry.Message__c);
         Assert.isFalse(entry.Message__c.contains('simulated'));
         Assert.isNull(JobFeedJob.lastMessage);
+    }
+
+    @IsTest
+    static void theJoobleAndJSearchStepsStopPoliteWhenNoKeysAreSet() {
+        JamsSettings.testOverride = new JAMS_Setting__mdt(Automation_Enabled__c = true);
+        Test.startTest();
+        new JobFeedJob('jooble').execute(null);
+        Assert.isTrue(JobFeedJob.lastMessage.contains('Jooble key is not set'), JobFeedJob.lastMessage);
+        new JobFeedJob('jsearch').execute(null);
+        Assert.isTrue(JobFeedJob.lastMessage.contains('JSearch key is not set'), JobFeedJob.lastMessage);
+        Test.stopTest();
+
+        Assert.areEqual(0, [SELECT COUNT() FROM Integration_Log__c]);
     }
 }
