@@ -5,9 +5,16 @@
 // You then approve that draft yourself in the Ops Center, which is the only step that sends.
 // Run: sf apex run --file scripts/apex/jams-e2e-prepare.apex -o jams-dev | grep JAMSE2E
 
-String TEST_RECIPIENT = 'ahaansrivastava74@gmail.com';
+// Set this to YOUR OWN mailbox before running. Never commit a real address.
+// Leave it blank and the script refuses to run.
+String TEST_RECIPIENT = '';
 
 void say(String text) { System.debug(LoggingLevel.ERROR, 'JAMSE2E ' + text); }
+
+if (String.isBlank(TEST_RECIPIENT)) {
+    say('STOP: set TEST_RECIPIENT to your own email address at the top of this script. Nothing was changed.');
+    return;
+}
 
 if (!JamsSettings.testMode()) {
     say('STOP: test mode is OFF. Nothing was changed.');

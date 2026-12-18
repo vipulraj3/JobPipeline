@@ -46,3 +46,7 @@ $RECYCLE.BIN/
 **/__pycache__/
 **/.venv/
 **/venv/
+
+# Working notes, not part of the build
+scripts/*.new.md
+scripts/*.bak

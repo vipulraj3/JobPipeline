@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  static:
+    name: Lint, format and LWC tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: jams
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: jams/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run prettier:verify
+      - run: npm run test:unit -- --passWithNoTests
+
+  secrets:
+    name: No real email addresses in tracked files
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan for non-example addresses
+        run: |
+          # Phase 21 shipped a real third-party Gmail address in a committed script.
+          # Fail the build rather than let that happen again.
+          if git grep -nEI "[A-Za-z0-9._%+-]+@(gmail|yahoo|outlook|hotmail|protonmail)\.[a-z]+" -- . ; then
+            echo "::error::A real personal email address is present in a tracked file."
+            exit 1
+          fi
+          echo "No personal addresses found."
