@@ -46,7 +46,7 @@ export default class JamsEmailComposer extends LightningElement {
             } else {
                 this.problemText = result.problem;
             }
-        } catch (e) {
+        } catch {
             this.problemText = 'Could not prepare the email. Try again.';
         } finally {
             this.busy = false;
@@ -64,7 +64,7 @@ export default class JamsEmailComposer extends LightningElement {
             } else {
                 this.problemText = result.message;
             }
-        } catch (e) {
+        } catch {
             this.problemText = 'Could not save the draft. Try again.';
         } finally {
             this.busy = false;

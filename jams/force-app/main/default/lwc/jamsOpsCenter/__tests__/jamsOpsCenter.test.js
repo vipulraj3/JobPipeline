@@ -66,28 +66,58 @@ describe('jamsOpsCenter', () => {
         jest.clearAllMocks();
     });
 
-    it('surfaces emails approved but never sent', async () => {
+    async function render() {
         getOverview.mockResolvedValue(OVERVIEW);
         const el = createElement('c-jams-ops-center', { is: JamsOpsCenter });
         document.body.appendChild(el);
         await flush();
+        return el;
+    }
 
-        const stuck = el.tiles.find((t) => t.key === 'stuck');
-        expect(stuck).toBeDefined();
-        expect(stuck.value).toBe(2);
-        expect(stuck.cls).toContain('tile-bad');
+    function labelled(el, text) {
+        return [...el.shadowRoot.querySelectorAll('lightning-button')].find(
+            (b) => b.label === text
+        );
+    }
+
+    it('surfaces emails approved but never sent', async () => {
+        const el = await render();
+        const tiles = [...el.shadowRoot.querySelectorAll('.tiles .tile-label')].map(
+            (n) => n.textContent
+        );
+        expect(tiles).toContain('Approved, never sent');
+    });
+
+    it('shows the stuck count and marks it as bad', async () => {
+        const el = await render();
+        const labels = [...el.shadowRoot.querySelectorAll('.tiles > div')];
+        const stuck = labels.find(
+            (d) => d.querySelector('.tile-label').textContent === 'Approved, never sent'
+        );
+        expect(stuck.querySelector('.tile-value').textContent).toBe('2');
+        expect(stuck.className).toContain('tile-bad');
     });
 
     it('approving asks for confirmation before it sends', async () => {
-        getOverview.mockResolvedValue(OVERVIEW);
-        const el = createElement('c-jams-ops-center', { is: JamsOpsCenter });
-        document.body.appendChild(el);
-        await flush();
+        const el = await render();
 
-        el.handleApprove({ currentTarget: { dataset: { id: 'a00000000000001' } } });
+        labelled(el, 'Approve and send test').click();
         await flush();
 
         expect(approveAndSendTest).not.toHaveBeenCalled();
-        expect(el.drafts[0].confirming).toBe(true);
+        expect(labelled(el, 'Yes, send test email')).toBeDefined();
+    });
+
+    it('sends only after the confirmation is clicked', async () => {
+        const el = await render();
+        approveAndSendTest.mockResolvedValue({ ok: true, message: 'Approved.' });
+
+        labelled(el, 'Approve and send test').click();
+        await flush();
+        labelled(el, 'Yes, send test email').click();
+        await flush();
+
+        expect(approveAndSendTest).toHaveBeenCalledTimes(1);
+        expect(approveAndSendTest).toHaveBeenCalledWith({ logId: 'a00000000000001' });
     });
 });

@@ -15,7 +15,7 @@ export default class JamsGmailStatus extends LightningElement {
         this.failed = false;
         try {
             this.status = await getStatus();
-        } catch (e) {
+        } catch {
             this.status = undefined;
             this.failed = true;
         } finally {

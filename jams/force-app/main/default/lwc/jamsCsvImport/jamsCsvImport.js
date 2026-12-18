@@ -105,7 +105,7 @@ export default class JamsCsvImport extends LightningElement {
                 this.counts = { ready: p.readyCount, duplicates: p.duplicateCount, invalid: p.invalidCount };
                 this.previewedText = this.csvText;
             }
-        } catch (e) {
+        } catch {
             this.fileProblem = 'Could not read the CSV. Try again.';
         } finally {
             this.busy = false;
@@ -119,7 +119,7 @@ export default class JamsCsvImport extends LightningElement {
             this.rows = [];
             this.counts = undefined;
             this.previewedText = undefined;
-        } catch (e) {
+        } catch {
             this.fileProblem = 'The import failed. Nothing was sent anywhere. Try Preview again.';
         } finally {
             this.busy = false;
