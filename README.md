@@ -1,400 +1,101 @@
-<p align="center">
-  <img src=".github/assets/banner.svg" alt="JAMS: Job Application Management System on Salesforce" width="100%"/>
-</p>
+# JAMS: Job Application Management System
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Salesforce-Platform-00A1E0?logo=salesforce&logoColor=white" alt="Salesforce"/>
-  <img src="https://img.shields.io/badge/Apex-API%2068.0-0176D3" alt="Apex"/>
-  <img src="https://img.shields.io/badge/LWC-12%20components-032D60" alt="LWC"/>
-  <img src="https://img.shields.io/badge/Gmail%20API-OAuth%202.0-EA4335?logo=gmail&logoColor=white" alt="Gmail API"/>
-  <img src="https://img.shields.io/badge/Apex%20tests-334%20passing-2EA44F" alt="Apex tests"/>
-  <img src="https://img.shields.io/badge/LWC%20tests-7%20passing-2EA44F" alt="LWC tests"/>
-  <img src="https://img.shields.io/badge/phases-26%20complete-8A2BE2" alt="Phases"/>
-</p>
+I built this to run my own Salesforce job hunt inside Salesforce. It pulls openings from four job
+APIs, scores each one against my resume, and tracks what happens next: the email I sent, whether
+anyone replied, when to follow up, and how the interviews went.
 
-<p align="center">
-  <b>A personal job-search assistant built natively on Salesforce.</b><br/>
-  It finds Salesforce developer jobs in India, scores them against your resume, emails recruiters from your Gmail
-  with your resume attached, catches replies, follows up on time and tracks every interview.
-</p>
+It runs in a single org, `jams-dev`, for a single user. Nothing here is multi-tenant.
 
-<p align="center">
-  <a href="#-features">Features</a> ·
-  <a href="#-architecture">Architecture</a> ·
-  <a href="#-how-it-works">How it works</a> ·
-  <a href="#-match-score">Match Score</a> ·
-  <a href="#-quick-start">Quick start</a> ·
-  <a href="#-documentation">Docs</a>
-</p>
+## Before you switch anything on
 
----
+Two things in here send email, and they are not guarded the same way.
 
-## 📸 Preview
+- **Recruiter email** (drafts, follow-ups, the digest) is test-mode only. Every message goes to the
+  test recipient (JAMS Test Setting) or your own mailbox, never to a recruiter.
+- **Hiring manager outreach** (Phase 25) _can_ email real people. It is off by default and needs
+  three switches: `Automation Enabled`, `Outreach Enabled`, and `Send To Real Hiring Managers`.
+  With the third on, emails go to the hiring manager. **JAMS test mode does not gate this path** —
+  see [ADR 0001](docs/adr/0001-test-mode-only-sending.md).
+- Outreach will only email a recruiter whose `Email Verified` box you ticked yourself. CSV import
+  leaves that box clear on purpose. All it can tell is that an address is shaped like an address —
+  not that someone reads it, and not that they would want to hear from you.
 
-<p align="center">
-  <img src=".github/assets/dashboard.png" alt="JAMS dashboard" width="90%"/>
-  <br/><sub>JAMS Dashboard: KPIs, top matches with score rings, pipeline by status, openings by source and upcoming interviews.</sub>
-</p>
+Everything else stays off until you turn it on.
 
----
+## What's in the app
 
-## ✨ Features
+| Tab / place          | What it does                                                                       |
+| -------------------- | ---------------------------------------------------------------------------------- |
+| Dashboard            | Counts, follow-ups due, replies, status breakdown, Gmail status                    |
+| Opening Explorer     | Search, filter and shortlist job openings; create application drafts               |
+| Import Openings      | CSV import of openings, with duplicate detection                                   |
+| Pipeline             | Kanban of applications by status                                                   |
+| Interview Panel      | Upcoming interviews, outcomes to record, round counts                              |
+| Referral Board       | Kanban of referral requests                                                        |
+| Ops Center           | Health, drafts to approve and test-send, emails to check, recent problems, retries |
+| Job Application page | Email composer, interview timeline, reply suggestions                              |
+| Reports / Dashboards | JAMS Reports folder (8 reports) and the JAMS Overview dashboard                    |
 
-<table>
-<tr>
-<td width="50%" valign="top">
+Five background jobs sit behind all of this. Deploying the code does not start any of them; you
+schedule each one yourself.
 
-### 🔎 Job discovery
-- **4 official job APIs:** Remotive, Adzuna India, Jooble India and JSearch (Google for Jobs)
-- CSV import with **duplicate detection**
-- India and remote-India location filter
-- **Daily digest** of the best new matches
+| Job                     | When           | What it does                                                                 |
+| ----------------------- | -------------- | ---------------------------------------------------------------------------- |
+| Daily job search        | 08:30          | Remotive, Adzuna, Jooble, JSearch in turn, then a digest to your own mailbox |
+| Reply check             | every 4 hours  | Reads Gmail threads and records replies                                      |
+| Follow-up planner       | daily          | Writes follow-up drafts; sends nothing                                       |
+| Hiring manager outreach | weekdays 10:30 | The only job that can email someone else                                     |
+| Retry runner            | hourly         | Re-runs failed reads only, never a send                                      |
 
-### 🎯 Match scoring
-- **Match Score 0–100** for every opening
-- Bonus for resume skills and fresher-friendly roles
-- Penalty for non-Salesforce stacks (AWS, Python, .NET …)
-- Preferred-company bonus
+## Repository layout
 
-### 📬 Gmail automation
-- Templates with `{{placeholders}}`
-- **Resume PDF attached automatically**
-- Threaded follow-ups in the same conversation
-- Reply detection every 4 hours
-
-</td>
-<td width="50%" valign="top">
-
-### 🤝 Hiring manager outreach
-- Import managers from CSV
-- Weekday emails for openings that score 70+
-- One polite follow-up after 3 working days
-- Daily limits, a 30-day no-recontact rule and **trial mode**
-
-### 🧠 Reply handling
-- Rule-based classifier: Interview, Rejection, Info Request, Auto-reply…
-- You accept or dismiss each suggestion
-
-### 🛠️ Ops & insights
-- **Ops Center:** approvals, health, errors and retries
-- Automatic retries after 15 min, 1 h and 4 h
-- Pipeline Kanban, interview panel, referral board
-- 8 reports + the *JAMS Overview* dashboard
-
-</td>
-</tr>
-</table>
-
----
-
-## 🏗️ Architecture
-
-```mermaid
-flowchart LR
-    subgraph EXT["🌐 External APIs"]
-        R[Remotive]
-        A[Adzuna]
-        J[Jooble]
-        S[JSearch]
-        G[(Gmail API)]
-    end
-
-    subgraph SF["☁️ Salesforce org"]
-        direction TB
-        subgraph UI["🖥️ Lightning Web Components"]
-            D[Dashboard]
-            OE[Opening Explorer]
-            PB[Pipeline Board]
-            OC[Ops Center]
-            OR[Outreach]
-        end
-        subgraph SVC["⚙️ Apex services"]
-            FEED[Feed jobs<br/>Queueable chain]
-            SCORE[JobScorer +<br/>ResumeProfile]
-            MAIL[EmailComposer<br/>GmailSender]
-            REPLY[ReplyDetector<br/>ReplyClassifier]
-            PLAN[FollowUpPlanner<br/>OutreachPlanner]
-        end
-        subgraph DATA["🗄️ Data"]
-            O[(Job Openings)]
-            AP[(Applications)]
-            CL[(Communication Logs)]
-            RC[(Recruiters)]
-        end
-        CRON{{⏰ Schedulers}}
-    end
-
-    R & A & J & S --> FEED --> O
-    O --> SCORE --> O
-    UI <--> SVC
-    CRON --> FEED & REPLY & PLAN
-    PLAN --> CL
-    MAIL --> CL
-    MAIL -- "Named Credential<br/>OAuth 2.0" --> G
-    S -. "Named Credential<br/>API key" .-> FEED
-    G --> REPLY --> CL --> AP
-    RC --> PLAN
+```
+force-app/main/default/   Salesforce metadata (objects, Apex, LWC, pages, reports, permissions)
+scripts/apex/             Demo seed / check / cleanup, end-to-end email test, security check
+docs/                     Architecture, operations, activation checklist, ADRs, phase notes
 ```
 
-| Layer | What's inside |
-|---|---|
-| **UI** | 12 Lightning Web Components on Lightning app pages in the **JAMS** app |
-| **Services** | Scoring, template rendering, MIME building, Gmail send and read, planners, classifiers |
-| **Async** | Schedulable classes → Queueable chains with callouts, one send per job |
-| **Data** | 11 custom objects, 1 custom metadata type, 4 custom settings (2 of them legacy, no longer read) |
-| **Security** | `with sharing` everywhere, `WITH USER_MODE` on every query and DML bar one documented `SYSTEM_MODE` credential read, named credentials for Gmail and JSearch, Encrypted Text for the remaining keys, no View All / Modify All |
+## Deploy
 
----
+`~/JobPipeline/deploy.sh --dry-run` validates and runs every test class without touching the org.
+Drop the flag to deploy for real. It finds the test classes itself, picks a Node it can actually
+run on, and exits non-zero the moment anything fails — a deploy error, one failing test, or a class
+under 75% coverage.
 
-## 🔄 How it works
+You need Node 22 or newer and Salesforce CLI 2.162+. Run `npm ci` in `jams/` for the LWC tooling.
 
-### Daily timeline (India time)
-
-```mermaid
-gantt
-    title A day in JAMS
-    dateFormat HH:mm
-    axisFormat %H:%M
-    section Discovery
-    Fetch 4 feeds, score, send digest   :08:30, 20m
-    section Follow-ups
-    Plan follow-up drafts               :09:10, 10m
-    section Outreach (weekdays)
-    Email hiring managers               :10:30, 20m
-    section Replies
-    Reply check                         :00:15, 10m
-    Reply check                         :04:15, 10m
-    Reply check                         :08:15, 10m
-    Reply check                         :12:15, 10m
-    Reply check                         :16:15, 10m
-    Reply check                         :20:15, 10m
-```
-
-### Sending an email
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor You
-    participant OC as Ops Center
-    participant GS as GmailSender (Queueable)
-    participant RF as ResumeFileService
-    participant GM as Gmail API
-    participant CL as Communication Log
-
-    You->>OC: Approve draft
-    OC->>GS: Enqueue send (idempotency key)
-    GS->>GS: Check test mode, resume and daily cap
-    GS->>RF: Fetch default resume PDF
-    GS->>GM: messages.send (MIME + attachment)
-    alt 200 OK
-        GM-->>GS: message id, thread id
-        GS->>CL: Status = Sent ✅
-    else 5xx / timeout
-        GS->>CL: Status = Needs Review ⚠️ (never auto-resent)
-    else other error
-        GS->>CL: Status = Failed ❌
-    end
-```
-
-### Application lifecycle
-
-```mermaid
-stateDiagram-v2
-    direction LR
-    [*] --> DraftPrepared: Shortlist / Outreach
-    DraftPrepared --> Applied: Email sent
-    Applied --> FollowUpDue: No reply by due date
-    FollowUpDue --> Applied: Follow-up sent
-    Applied --> Replied: Reply detected
-    FollowUpDue --> Replied: Reply detected
-    Replied --> Interview: Interview scheduled
-    Interview --> Offer
-    Interview --> Rejected
-    Replied --> Rejected
-    Offer --> [*]
-    Rejected --> [*]
-    Applied --> Withdrawn
-    Withdrawn --> [*]
-```
-
-### Data model
-
-```mermaid
-erDiagram
-    COMPANY ||--o{ RECRUITER : employs
-    COMPANY ||--o{ JOB_OPENING : posts
-    JOB_OPENING ||--o{ JOB_APPLICATION : "applied via"
-    RECRUITER ||--o{ JOB_APPLICATION : "contacted on"
-    RESUME_VERSION ||--o{ JOB_APPLICATION : attached
-    JOB_APPLICATION ||--|{ COMMUNICATION_LOG : "emails (master-detail)"
-    JOB_APPLICATION ||--o{ INTERVIEW : has
-    JOB_APPLICATION ||--o{ REFERRAL : supports
-    JOB_APPLICATION ||--o{ INTEGRATION_LOG : logs
-    EMAIL_TEMPLATE }o--o{ COMMUNICATION_LOG : renders
-
-    JOB_OPENING {
-        string Source
-        string Location
-        number Match_Score
-        string Duplicate_Key
-        string Status
-    }
-    JOB_APPLICATION {
-        string Status
-        date Applied_Date
-        date Next_Follow_Up_Date
-        boolean Outreach
-    }
-    COMMUNICATION_LOG {
-        string Direction
-        string Type
-        string Status
-        string Gmail_Thread_Id
-        string Idempotency_Key
-        boolean Test_Mode
-    }
-```
-
----
-
-## 🎯 Match Score
-
-```mermaid
-pie showData
-    title Maximum positive points
-    "Salesforce skills" : 30
-    "Location fit" : 15
-    "Resume skills (3 each)" : 15
-    "Experience fit" : 10
-    "Fresher-friendly" : 10
-```
-
-| Signal | Points |
-|---|:---:|
-| Salesforce development skills (Apex, LWC, Salesforce) | **+30** |
-| Location fit (India city / remote India) | up to **+15** |
-| Experience fit | up to **+10** |
-| Each resume skill found (Triggers, SOQL, Flows, Async Apex, REST …) | **+3** each, max +15 |
-| Fresher-friendly wording | **+10** |
-| Salesforce specialist areas you haven't used (CPQ, OmniStudio, MuleSoft …) | **−5** each, max −10 |
-| Non-Salesforce tech (AWS, Azure, Python, .NET, React, DevOps …) | **−10** each, max −30 |
-
-> Openings that score **70+** qualify for hiring manager outreach.
-
----
-
-## 🛡️ Safety
-
-There are two send paths and they are guarded differently. Test mode covers the first one only.
-
-| Guardrail | How it works |
-|---|---|
-| 🧪 **Test mode** | Recruiter email (drafts, follow-ups, digest) goes to your own test address, never to a recruiter |
-| ⚠️ **Outreach is separate** | Hiring manager outreach does **not** consult test mode. It needs *Automation Enabled*, *Outreach Enabled* and *Send To Real Hiring Managers*; with the third on, email reaches the manager |
-| ✅ **Verified addresses only** | Outreach emails a manager only when you have ticked *Email Verified* on that record yourself. CSV import leaves it unticked, because it can check an address's format and nothing else |
-| 🔑 **Idempotency** | One key = at most one send. Unclear results go to *Needs Review* and are never resent automatically |
-| 📉 **Caps** | Daily send cap (20) and outreach daily limit (10) |
-| 🔌 **Automation switch** | Every scheduled job re-checks *Automation Enabled* before it runs |
-| 🔐 **Secrets** | OAuth tokens and the JSearch key live in named credentials, so Apex never sees them. Adzuna and Jooble keys sit in Encrypted Text on the JAMS Credential record, because their APIs require the key in the request URL — keep CALLOUT debug logging off |
-| 🚫 **No scraping** | Official APIs only. Every job links back to its source |
-
----
-
-## 🚀 Quick start
-
-Needs Node 22 or newer and Salesforce CLI 2.162+. On older Node the CLI exits with
-`TypeError: webidl.util.markAsUncloneable is not a function` before it reaches your org.
+## Try it with demo data
 
 ```bash
-# 1. Clone and log in
-git clone https://github.com/vipulraj3/JobPipeline.git
-cd JobPipeline/jams
-sf org login web -a jams-dev
-
-# 2. Validate, then deploy
-cd .. && chmod +x deploy.sh
-./deploy.sh --dry-run          # runs all JAMS tests, changes nothing, exits non-zero on failure
-./deploy.sh
-
-# 3. Give yourself access
-sf org assign permset -n JAMS_User -o jams-dev
+sf apex run --file scripts/apex/jams-demo-seed.apex -o jams-dev | grep JAMSDEMO      # create "ZZ JAMS Demo" records
+sf apex run --file scripts/apex/jams-demo-check.apex -o jams-dev | grep JAMSCHECK    # 33 PASS/FAIL checks
+sf apex run --file scripts/apex/jams-demo-cleanup.apex -o jams-dev | grep JAMSDEMO   # remove them
 ```
 
-Then:
-1. Connect Gmail through the `Gmail_API` Named Credential.
-2. Create the **JAMS Credential** record named `Default` and enter your Adzuna and Jooble keys
-   (stored encrypted). For JSearch, add an `ApiKey` parameter to the **JAMS_JSearch** external
-   credential instead — its key never enters Apex.
-3. Upload your resume PDF and create your email templates.
-4. Turn on automation.
+Demo data is anonymised: invented names starting "ZZ JAMS Demo" and `example.com` addresses only.
+CI fails the build if a real personal address appears in a tracked file.
 
-The full guide is in [`docs/JAMS-PROJECT-REPORT.md`](jams/docs/JAMS-PROJECT-REPORT.md#10-setup-guide-for-a-new-salesforce-org).
+`scripts/apex/jams-e2e-prepare.apex` ships with a blank recipient. Put your own address at the top
+or it refuses to run.
 
----
+## Where the keys live
 
-## 🧰 Tech stack
+| Key                    | Stored in                                                   | Seen by Apex?                            |
+| ---------------------- | ----------------------------------------------------------- | ---------------------------------------- |
+| Gmail OAuth            | `Gmail_API` named credential                                | no                                       |
+| JSearch                | `JAMS_JSearch` external credential, parameter `ApiKey`      | no                                       |
+| Adzuna App Key, Jooble | `JAMS Credential` record `Default`, Encrypted Text          | yes — their APIs need the key in the URL |
+| Adzuna App Id          | same record, plain text (a public identifier, not a secret) | yes                                      |
 
-| | |
-|---|---|
-| **Platform** | Salesforce Developer Edition, Lightning Experience |
-| **Backend** | Apex (Queueable, Schedulable, triggers), SOQL in user mode |
-| **Frontend** | Lightning Web Components, SLDS, custom SVG charts |
-| **Integrations** | Gmail REST API (OAuth 2.0 via Named Credential), Remotive, Adzuna, Jooble, JSearch |
-| **Tooling** | Salesforce CLI, VS Code, Git, bash deploy script with test gating |
+The old `Adzuna Credential` and `Job Feed Keys` custom settings are dead now and safe to delete in
+Setup. Don't move the keys back into a custom setting: a custom setting cannot hold an Encrypted
+Text field, which is the whole reason they live on a record instead.
 
----
+## Docs
 
-## 📁 Repository structure
-
-```
-JobPipeline/
-├── deploy.sh                      # dry run / deploy with JAMS test gating
-├── .github/workflows/ci.yml       # lint, format, LWC tests, personal-address scan
-└── jams/
-    ├── force-app/main/default/
-    │   ├── classes/               # 53 Apex classes + 47 test classes
-    │   ├── lwc/                   # 12 Lightning Web Components (+ Jest tests)
-    │   ├── objects/               # custom objects, settings and metadata
-    │   ├── namedCredentials/      # Gmail_API, JAMS_JSearch
-    │   ├── externalCredentials/   # JAMS_JSearch (holds the API key)
-    │   ├── flexipages/ tabs/      # JAMS app pages
-    │   ├── reports/ dashboards/   # 8 reports + JAMS Overview
-    │   └── permissionsets/        # JAMS_User
-    ├── scripts/apex/              # demo seed/check, e2e, security check, rescore
-    └── docs/                      # architecture, runbook, ADRs, phase notes
-```
-
----
-
-## 📚 Documentation
-
-| Doc | What's inside |
-|---|---|
-| [Project report](jams/docs/JAMS-PROJECT-REPORT.md) | Features, architecture, data model and a **full setup guide** |
-| [Runbook](jams/docs/RUNBOOK.md) | Daily use, settings, outreach, deploys and troubleshooting |
-| [Architecture](jams/docs/ARCHITECTURE.md) | Flows, safety model and code map |
-| [Activation](jams/docs/ACTIVATION.md) | Switch-on checklist and off switch |
-| [Decisions](jams/docs/adr/) | Architecture decision records |
-
----
-
-## 🗺️ Build journey
-
-```mermaid
-timeline
-    title 26 phases
-    Foundation : Requirements : Data model : Security : Apex & triggers
-    Experience : Dashboard : Explorer & Kanban : Email composer
-    Gmail : OAuth : Sending with resume : Reply detection : Follow-ups
-    Discovery : Remotive & Adzuna : Jooble & JSearch : Resume scoring
-    Operations : Ops Center & retries : Reports : Security review : E2E tests
-    Growth : Dashboard redesign : Hiring manager outreach : Salesforce-only scoring
-```
-
----
-
-<p align="center">
-  Built by <b>Vipul Raj</b>, a Salesforce developer, as a hands-on Apex, LWC and integration project.<br/>
-  <sub>Personal project. Not affiliated with Salesforce, Google or any job board.</sub>
-</p>
+- [Architecture](docs/ARCHITECTURE.md)
+- [Operations and troubleshooting](docs/OPERATIONS.md)
+- [Activation checklist](docs/ACTIVATION.md)
+- [Decisions (ADRs)](docs/adr/)
+- [Phase 17: interviews and referrals](docs/phases/phase-17-interviews-referrals.md),
+  [Phase 22: security review](docs/phases/phase-22-security-review.md)
