@@ -4,8 +4,11 @@
 
 # AI agent workspaces: local tooling, never part of the repo
 .agent/
+.agents/
 .claude/
+.continue/
 .hermes/
 .rovodev/
 .cursor/
 .aider*
+skills-lock.json
