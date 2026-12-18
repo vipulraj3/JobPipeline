@@ -1,23 +1,29 @@
 @IsTest
 private class EmailDraftServiceTest {
-
     private static Job_Application__c makeApplication(String email, Boolean verified, Boolean optOut) {
         Company__c company = new Company__c(Name = 'Acme');
         insert company;
         Recruiter__c recruiter = new Recruiter__c(
-            Name = 'Asha Rao', Company__c = company.Id, Email__c = email,
-            Email_Verified__c = verified, Opt_Out__c = optOut,
+            Name = 'Asha Rao',
+            Company__c = company.Id,
+            Email__c = email,
+            Email_Verified__c = verified,
+            Opt_Out__c = optOut,
             Email_Source__c = verified ? 'Job post' : null
         );
         insert recruiter;
         Job_Opening__c opening = new Job_Opening__c(
-            Name = 'Salesforce Developer', Company__c = company.Id,
-            Recruiter__c = recruiter.Id, Status__c = 'Shortlisted'
+            Name = 'Salesforce Developer',
+            Company__c = company.Id,
+            Recruiter__c = recruiter.Id,
+            Status__c = 'Shortlisted'
         );
         insert opening;
         Job_Application__c app = new Job_Application__c(
-            Job_Opening__c = opening.Id, Company__c = company.Id,
-            Recruiter__c = recruiter.Id, Status__c = 'Draft Prepared'
+            Job_Opening__c = opening.Id,
+            Company__c = company.Id,
+            Recruiter__c = recruiter.Id,
+            Status__c = 'Draft Prepared'
         );
         insert app;
         return app;
@@ -25,14 +31,20 @@ private class EmailDraftServiceTest {
 
     private static void makeTemplate(String subject) {
         insert new Email_Template__c(
-            Name = 'Initial', Template_Type__c = 'Initial Application', Subject__c = subject,
-            Body__c = 'Hello {{Recruiter_First_Name}}, from {{Candidate_Name}}.', Active__c = true
+            Name = 'Initial',
+            Template_Type__c = 'Initial Application',
+            Subject__c = subject,
+            Body__c = 'Hello {{Recruiter_First_Name}}, from {{Candidate_Name}}.',
+            Active__c = true
         );
     }
 
     private static List<Communication_Log__c> logsFor(Id appId) {
-        return [SELECT Id, Status__c, Subject__c, Body__c, To_Email__c, Direction__c, Type__c, Test_Mode__c
-                FROM Communication_Log__c WHERE Job_Application__c = :appId];
+        return [
+            SELECT Id, Status__c, Subject__c, Body__c, To_Email__c, Direction__c, Type__c, Test_Mode__c
+            FROM Communication_Log__c
+            WHERE Job_Application__c = :appId
+        ];
     }
 
     @IsTest

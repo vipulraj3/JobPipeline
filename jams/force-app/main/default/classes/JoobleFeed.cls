@@ -7,13 +7,18 @@
  * Each opening carries Jooble's own link and a credit line. At most one fetch per 20 hours.
  */
 public with sharing class JoobleFeed {
-
-    @TestVisible private static final String BASE = 'https://in.jooble.org/api/';
-    @TestVisible private static final Integer MAX_JOBS = 50;
-    @TestVisible private static final Integer MIN_HOURS_BETWEEN_FETCHES = 20;
-    @TestVisible private static final String LOG_PREFIX = 'Jooble fetch: ';
-    @TestVisible private static final String RUN_KEY = 'feedrun:jooble';
-    @TestVisible private static final String SOURCE = 'Jooble';
+    @TestVisible
+    private static final String BASE = 'https://in.jooble.org/api/';
+    @TestVisible
+    private static final Integer MAX_JOBS = 50;
+    @TestVisible
+    private static final Integer MIN_HOURS_BETWEEN_FETCHES = 20;
+    @TestVisible
+    private static final String LOG_PREFIX = 'Jooble fetch: ';
+    @TestVisible
+    private static final String RUN_KEY = 'feedrun:jooble';
+    @TestVisible
+    private static final String SOURCE = 'Jooble';
     private static final String CREDIT = 'Source: Jooble (https://in.jooble.org).';
 
     public static FeedOpeningSaver.Summary run() {
@@ -24,7 +29,10 @@ public with sharing class JoobleFeed {
             return s;
         }
         if (FeedOpeningSaver.fetchedWithin(RUN_KEY, MIN_HOURS_BETWEEN_FETCHES)) {
-            s.message = 'Jooble was already fetched in the last ' + MIN_HOURS_BETWEEN_FETCHES + ' hours. Nothing was fetched.';
+            s.message =
+                'Jooble was already fetched in the last ' +
+                MIN_HOURS_BETWEEN_FETCHES +
+                ' hours. Nothing was fetched.';
             return s;
         }
 
@@ -32,14 +40,26 @@ public with sharing class JoobleFeed {
         try {
             res = send(key.trim());
         } catch (Exception e) {
-            FeedOpeningSaver.logRun('Warning', RUN_KEY, LOG_PREFIX + 'could not reach Jooble (' + e.getTypeName() + ').');
+            FeedOpeningSaver.logRun(
+                'Warning',
+                RUN_KEY,
+                LOG_PREFIX + 'could not reach Jooble (' + e.getTypeName() + ').'
+            );
             s.message = 'Could not reach Jooble. Nothing was saved.';
             return s;
         }
         Integer code = res.getStatusCode();
         if (code != 200) {
-            String advice = (code == 401 || code == 403 || code == 404) ? ' Check the Jooble key in Setup.' : '';
-            FeedOpeningSaver.logRun('Warning', RUN_KEY, LOG_PREFIX + 'Jooble answered with status ' + code + '.' + advice);
+            String advice = (code == 401 ||
+                code == 403 ||
+                code == 404)
+                ? ' Check the Jooble key in Setup.'
+                : '';
+            FeedOpeningSaver.logRun(
+                'Warning',
+                RUN_KEY,
+                LOG_PREFIX + 'Jooble answered with status ' + code + '.' + advice
+            );
             s.message = 'Jooble answered with status ' + code + '.' + advice + ' Nothing was saved.';
             return s;
         }
@@ -49,8 +69,13 @@ public with sharing class JoobleFeed {
         s.matched = candidates.size();
         FeedOpeningSaver.save(candidates, SOURCE, CREDIT, s);
 
-        s.message = s.created + ' new opening(s) saved from Jooble, ' + s.duplicates
-            + ' already known, ' + s.invalid + ' skipped. They are marked Verification Pending.';
+        s.message =
+            s.created +
+            ' new opening(s) saved from Jooble, ' +
+            s.duplicates +
+            ' already known, ' +
+            s.invalid +
+            ' skipped. They are marked Verification Pending.';
         FeedOpeningSaver.logRun('Info', RUN_KEY, LOG_PREFIX + s.message);
         return s;
     }
@@ -62,12 +87,16 @@ public with sharing class JoobleFeed {
         req.setMethod('POST');
         req.setHeader('Content-Type', 'application/json');
         req.setHeader('Accept', 'application/json');
-        req.setBody(JSON.serialize(new Map<String, Object>{
-            'keywords' => 'salesforce developer',
-            'location' => 'India',
-            'page' => 1,
-            'ResultOnPage' => MAX_JOBS
-        }));
+        req.setBody(
+            JSON.serialize(
+                new Map<String, Object>{
+                    'keywords' => 'salesforce developer',
+                    'location' => 'India',
+                    'page' => 1,
+                    'ResultOnPage' => MAX_JOBS
+                }
+            )
+        );
         req.setTimeout(20000);
         return new Http().send(req);
     }
@@ -81,8 +110,10 @@ public with sharing class JoobleFeed {
         } catch (Exception e) {
             return found;
         }
-        if (!(root instanceof Map<String, Object>)
-            || !(((Map<String, Object>) root).get('jobs') instanceof List<Object>)) {
+        if (
+            !(root instanceof Map<String, Object>) ||
+            !(((Map<String, Object>) root).get('jobs') instanceof List<Object>)
+        ) {
             return found;
         }
         for (Object item : (List<Object>) ((Map<String, Object>) root).get('jobs')) {

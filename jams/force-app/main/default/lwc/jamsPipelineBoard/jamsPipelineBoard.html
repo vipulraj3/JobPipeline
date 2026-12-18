@@ -10,13 +10,18 @@
         </div>
 
         <template lwc:if={loaded}>
-            <div class="slds-p-horizontal_medium slds-p-bottom_x-small slds-text-body_small slds-text-color_weak">
-                Drag a card to another column, or use the card menu. Moving a card only changes its status;
-                it never sends an email.
+            <div
+                class="slds-p-horizontal_medium slds-p-bottom_x-small slds-text-body_small slds-text-color_weak"
+            >
+                Drag a card to another column, or use the card menu. Moving a card only changes its status; it
+                never sends an email.
             </div>
             <template lwc:if={truncated}>
-                <div class="slds-p-horizontal_medium slds-p-bottom_x-small slds-text-color_error slds-text-body_small">
-                    Showing the {limitUsed} most recently changed applications. Older ones are not on the board.
+                <div
+                    class="slds-p-horizontal_medium slds-p-bottom_x-small slds-text-color_error slds-text-body_small"
+                >
+                    Showing the {limitUsed} most recently changed applications. Older ones are not on the
+                    board.
                 </div>
             </template>
 

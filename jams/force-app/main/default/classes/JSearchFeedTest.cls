@@ -1,6 +1,5 @@
 @IsTest
 private class JSearchFeedTest {
-
     private static String lastEndpoint;
     private static String lastKeyHeader;
 
@@ -30,33 +29,71 @@ private class JSearchFeedTest {
         JamsCredentials.testOverride = new JAMS_Credential__c(JSearch_Key__c = 'test-jsearch-key');
     }
 
-    private static Map<String, Object> job(String title, String company, String apply, String city, Boolean remote, String text) {
+    private static Map<String, Object> job(
+        String title,
+        String company,
+        String apply,
+        String city,
+        Boolean remote,
+        String text
+    ) {
         return new Map<String, Object>{
-            'job_id' => title, 'job_title' => title, 'employer_name' => company, 'job_apply_link' => apply,
+            'job_id' => title,
+            'job_title' => title,
+            'employer_name' => company,
+            'job_apply_link' => apply,
             'job_google_link' => 'https://www.google.com/search?q=' + EncodingUtil.urlEncode(title, 'UTF-8'),
-            'job_city' => city, 'job_state' => null, 'job_country' => 'IN', 'job_is_remote' => remote,
-            'job_description' => text, 'job_employment_type' => 'Full-time'
+            'job_city' => city,
+            'job_state' => null,
+            'job_country' => 'IN',
+            'job_is_remote' => remote,
+            'job_description' => text,
+            'job_employment_type' => 'Full-time'
         };
     }
 
     private static String feed(List<Object> jobs) {
-        return JSON.serialize(new Map<String, Object>{ 'status' => 'OK', 'request_id' => 'r1', 'data' => jobs });
+        return JSON.serialize(
+            new Map<String, Object>{ 'status' => 'OK', 'request_id' => 'r1', 'data' => jobs }
+        );
     }
 
     private static String goodFeed() {
-        Map<String, Object> pune = job('Salesforce Developer', 'Infosys Limited', 'https://careers.infosys.com/job/1',
-            'Pune', false, 'Apex, LWC, triggers, REST APIs and Git. 0-1 years.');
+        Map<String, Object> pune = job(
+            'Salesforce Developer',
+            'Infosys Limited',
+            'https://careers.infosys.com/job/1',
+            'Pune',
+            false,
+            'Apex, LWC, triggers, REST APIs and Git. 0-1 years.'
+        );
         pune.put('required_experience_years', 0);
-        Map<String, Object> remote = job('Junior SFDC Developer', 'Acme', 'http://not-secure.example.com/apply',
-            null, true, 'Remote role.');
-        Map<String, Object> cpq = job('Salesforce CPQ Developer', 'Gamma', 'https://gamma.example.com/j/3',
-            'Hyderabad', false, 'Salesforce CPQ and MuleSoft experience required.');
+        Map<String, Object> remote = job(
+            'Junior SFDC Developer',
+            'Acme',
+            'http://not-secure.example.com/apply',
+            null,
+            true,
+            'Remote role.'
+        );
+        Map<String, Object> cpq = job(
+            'Salesforce CPQ Developer',
+            'Gamma',
+            'https://gamma.example.com/j/3',
+            'Hyderabad',
+            false,
+            'Salesforce CPQ and MuleSoft experience required.'
+        );
         cpq.put('required_experience_years', new Map<String, Object>{ 'min' => 4 });
-        return feed(new List<Object>{
-            pune, remote, cpq,
-            job('Java Developer', 'Third Co', 'https://third.example.com/1', 'Pune', false, 'Pure Java.'),
-            job('Salesforce Lead', null, 'https://x.example.com/5', 'Pune', false, 'x')
-        });
+        return feed(
+            new List<Object>{
+                pune,
+                remote,
+                cpq,
+                job('Java Developer', 'Third Co', 'https://third.example.com/1', 'Pune', false, 'Pure Java.'),
+                job('Salesforce Lead', null, 'https://x.example.com/5', 'Pune', false, 'x')
+            }
+        );
     }
 
     @IsTest
@@ -91,9 +128,15 @@ private class JSearchFeedTest {
         Assert.isTrue(JSearchFeed.parse('[1]', s).isEmpty());
         Assert.isTrue(JSearchFeed.parse('{"data":"x"}', s).isEmpty());
         Assert.isTrue(JSearchFeed.parse('{"data":[1,"a"]}', s).isEmpty());
-        String nested = JSON.serialize(new Map<String, Object>{ 'data' => new Map<String, Object>{
-            'jobs' => new List<Object>{ job('Salesforce Admin', 'Acme', 'https://a.example.com/1', 'Noida', false, 'x') }
-        } });
+        String nested = JSON.serialize(
+            new Map<String, Object>{
+                'data' => new Map<String, Object>{
+                    'jobs' => new List<Object>{
+                        job('Salesforce Admin', 'Acme', 'https://a.example.com/1', 'Noida', false, 'x')
+                    }
+                }
+            }
+        );
         Assert.areEqual(1, JSearchFeed.parse(nested, s).size());
         List<Object> many = new List<Object>();
         for (Integer i = 0; i < JSearchFeed.MAX_JOBS + 5; i++) {
@@ -135,16 +178,29 @@ private class JSearchFeedTest {
 
         Job_Opening__c pune = [
             SELECT Source__c, Status__c, Experience_Min__c, Match_Score__c, Job_Description__c
-            FROM Job_Opening__c WHERE Name = 'Salesforce Developer'
+            FROM Job_Opening__c
+            WHERE Name = 'Salesforce Developer'
         ];
         Assert.areEqual('JSearch', pune.Source__c);
         Assert.areEqual('Verification Pending', pune.Status__c);
         Assert.areEqual(0, pune.Experience_Min__c.intValue());
         Assert.isTrue(pune.Job_Description__c.startsWith('Source: JSearch'), pune.Job_Description__c);
-        Assert.areEqual(100, pune.Match_Score__c, 'Infosys, Salesforce, 0 years, Pune, resume skills and fresher wording');
+        Assert.areEqual(
+            100,
+            pune.Match_Score__c,
+            'Infosys, Salesforce, 0 years, Pune, resume skills and fresher wording'
+        );
 
-        Job_Opening__c cpq = [SELECT Match_Score__c FROM Job_Opening__c WHERE Name = 'Salesforce CPQ Developer'];
-        Assert.areEqual(32, cpq.Match_Score__c, 'skills 30 + Hyderabad 12 - CPQ and MuleSoft 10; 4 years earns no fresher points');
+        Job_Opening__c cpq = [
+            SELECT Match_Score__c
+            FROM Job_Opening__c
+            WHERE Name = 'Salesforce CPQ Developer'
+        ];
+        Assert.areEqual(
+            32,
+            cpq.Match_Score__c,
+            'skills 30 + Hyderabad 12 - CPQ and MuleSoft 10; 4 years earns no fresher points'
+        );
 
         for (Integration_Log__c entry : [SELECT Message__c FROM Integration_Log__c]) {
             Assert.isFalse(entry.Message__c.contains('test-jsearch-key'), 'The key must never reach a log.');
@@ -155,8 +211,11 @@ private class JSearchFeedTest {
     static void aSecondFetchInsideTheWindowIsRefused() {
         keys();
         insert new Integration_Log__c(
-            Source__c = 'Other', Level__c = 'Info',
-            Message__c = JSearchFeed.LOG_PREFIX + 'earlier', Correlation_Id__c = JSearchFeed.RUN_KEY);
+            Source__c = 'Other',
+            Level__c = 'Info',
+            Message__c = JSearchFeed.LOG_PREFIX + 'earlier',
+            Correlation_Id__c = JSearchFeed.RUN_KEY
+        );
 
         Test.startTest();
         FeedOpeningSaver.Summary s = JSearchFeed.run();

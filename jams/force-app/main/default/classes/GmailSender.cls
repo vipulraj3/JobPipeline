@@ -15,19 +15,27 @@
  * No tokens are read or logged anywhere.
  */
 public with sharing class GmailSender {
-
     @TestVisible
     private static final String SEND_ENDPOINT = 'callout:Gmail_API/gmail/v1/users/me/messages/send';
 
     public class RequestResult {
-        @AuraEnabled public Boolean queued = false;
-        @AuraEnabled public Boolean duplicate = false;
-        @AuraEnabled public String message;
-        @AuraEnabled public Id logId;
+        @AuraEnabled
+        public Boolean queued = false;
+        @AuraEnabled
+        public Boolean duplicate = false;
+        @AuraEnabled
+        public String message;
+        @AuraEnabled
+        public Id logId;
     }
 
     @AuraEnabled
-    public static RequestResult requestTestSend(Id applicationId, String subject, String body, String idempotencyKey) {
+    public static RequestResult requestTestSend(
+        Id applicationId,
+        String subject,
+        String body,
+        String idempotencyKey
+    ) {
         RequestResult result = new RequestResult();
         if (applicationId == null || String.isBlank(idempotencyKey)) {
             return refuse(result, 'An application and an idempotency key are required.');
@@ -42,7 +50,10 @@ public with sharing class GmailSender {
         }
 
         List<Job_Application__c> applications = [
-            SELECT Resume_Version__c FROM Job_Application__c WHERE Id = :applicationId WITH USER_MODE
+            SELECT Resume_Version__c
+            FROM Job_Application__c
+            WHERE Id = :applicationId
+            WITH USER_MODE
         ];
         if (applications.isEmpty()) {
             return refuse(result, 'The application was not found.');
@@ -56,7 +67,11 @@ public with sharing class GmailSender {
         }
 
         List<Communication_Log__c> existing = [
-            SELECT Id FROM Communication_Log__c WHERE Idempotency_Key__c = :idempotencyKey WITH USER_MODE LIMIT 1
+            SELECT Id
+            FROM Communication_Log__c
+            WHERE Idempotency_Key__c = :idempotencyKey
+            WITH USER_MODE
+            LIMIT 1
         ];
         if (!existing.isEmpty()) {
             return duplicate(result, existing[0].Id);
@@ -64,7 +79,8 @@ public with sharing class GmailSender {
 
         Datetime since = Datetime.now().addHours(-24);
         Integer recent = [
-            SELECT COUNT() FROM Communication_Log__c
+            SELECT COUNT()
+            FROM Communication_Log__c
             WHERE Direction__c = 'Outbound' AND Status__c IN ('Approved', 'Sent') AND CreatedDate >= :since
             WITH USER_MODE
         ];
@@ -95,7 +111,11 @@ public with sharing class GmailSender {
             Database.Error err = saved.getErrors()[0];
             if (err.getStatusCode() == StatusCode.DUPLICATE_VALUE) {
                 List<Communication_Log__c> winner = [
-                    SELECT Id FROM Communication_Log__c WHERE Idempotency_Key__c = :idempotencyKey WITH USER_MODE LIMIT 1
+                    SELECT Id
+                    FROM Communication_Log__c
+                    WHERE Idempotency_Key__c = :idempotencyKey
+                    WITH USER_MODE
+                    LIMIT 1
                 ];
                 return duplicate(result, winner.isEmpty() ? null : winner[0].Id);
             }
@@ -131,7 +151,9 @@ public with sharing class GmailSender {
     private static void sendNow(Id logId) {
         List<Communication_Log__c> rows = [
             SELECT Id, Job_Application__c, Status__c, Subject__c, Body__c, To_Email__c, Test_Mode__c
-            FROM Communication_Log__c WHERE Id = :logId WITH USER_MODE
+            FROM Communication_Log__c
+            WHERE Id = :logId
+            WITH USER_MODE
         ];
         // Only an Approved log is ever sent, and it is sent once.
         if (rows.isEmpty() || rows[0].Status__c != 'Approved') {
@@ -147,11 +169,16 @@ public with sharing class GmailSender {
         String attachmentName;
         Blob attachmentContent;
         List<Job_Application__c> applications = [
-            SELECT Resume_Version__c FROM Job_Application__c WHERE Id = :log.Job_Application__c WITH USER_MODE
+            SELECT Resume_Version__c
+            FROM Job_Application__c
+            WHERE Id = :log.Job_Application__c
+            WITH USER_MODE
         ];
         if (!applications.isEmpty() && applications[0].Resume_Version__c != null) {
             try {
-                ResumeFileService.ResumeFile resume = ResumeFileService.load(applications[0].Resume_Version__c);
+                ResumeFileService.ResumeFile resume = ResumeFileService.load(
+                    applications[0].Resume_Version__c
+                );
                 attachmentName = resume.fileName;
                 attachmentContent = resume.content;
             } catch (ResumeFileService.ResumeException e) {
@@ -163,7 +190,14 @@ public with sharing class GmailSender {
         MimeMessageBuilder.Result mime;
         try {
             mime = MimeMessageBuilder.build(
-                log.To_Email__c, log.Subject__c, log.Body__c, null, null, attachmentName, attachmentContent);
+                log.To_Email__c,
+                log.Subject__c,
+                log.Body__c,
+                null,
+                null,
+                attachmentName,
+                attachmentContent
+            );
         } catch (MimeMessageBuilder.MimeException e) {
             finish(log, 'Failed', e.getMessage(), null, null, null, null);
             return;
@@ -180,9 +214,15 @@ public with sharing class GmailSender {
         try {
             res = new Http().send(req);
         } catch (CalloutException e) {
-            finish(log, 'Needs Review',
+            finish(
+                log,
+                'Needs Review',
                 'The send call did not finish, so the result is unknown. Check the Gmail Sent folder before trying again.',
-                null, null, mime.messageId, null);
+                null,
+                null,
+                mime.messageId,
+                null
+            );
             return;
         }
 
@@ -199,17 +239,38 @@ public with sharing class GmailSender {
             }
             finish(log, 'Sent', null, gmailId, threadId, mime.messageId, code);
         } else if (code >= 500 || code == 408) {
-            finish(log, 'Needs Review',
-                'Gmail answered HTTP ' + code + ', so the result is unknown. Check the Gmail Sent folder before trying again.',
-                null, null, mime.messageId, code);
+            finish(
+                log,
+                'Needs Review',
+                'Gmail answered HTTP ' +
+                    code +
+                    ', so the result is unknown. Check the Gmail Sent folder before trying again.',
+                null,
+                null,
+                mime.messageId,
+                code
+            );
         } else {
-            finish(log, 'Failed', 'Gmail refused the message (HTTP ' + code + ').', null, null, mime.messageId, code);
+            finish(
+                log,
+                'Failed',
+                'Gmail refused the message (HTTP ' + code + ').',
+                null,
+                null,
+                mime.messageId,
+                code
+            );
         }
     }
 
     private static void finish(
-        Communication_Log__c log, String status, String errorText,
-        String gmailId, String threadId, String rfcId, Integer httpCode
+        Communication_Log__c log,
+        String status,
+        String errorText,
+        String gmailId,
+        String threadId,
+        String rfcId,
+        Integer httpCode
     ) {
         // Update a fresh record that carries only what changed. The queried copy also holds the
         // Job Application link, which is not editable after creation and is refused in user mode.
@@ -234,8 +295,11 @@ public with sharing class GmailSender {
         if (!saved.isSuccess()) {
             // The mail may already be sent, so never hide this. Leave a visible trail.
             status = 'Needs Review';
-            errorText = 'The send finished (' + (httpCode == null ? 'no HTTP code' : 'HTTP ' + httpCode)
-                + ') but the log could not be updated: ' + saved.getErrors()[0].getMessage();
+            errorText =
+                'The send finished (' +
+                (httpCode == null ? 'no HTTP code' : 'HTTP ' + httpCode) +
+                ') but the log could not be updated: ' +
+                saved.getErrors()[0].getMessage();
         }
 
         if (status != 'Sent') {

@@ -1,6 +1,5 @@
 @IsTest
 private class ReferralBoardControllerTest {
-
     private static Company__c makeCompany(String name) {
         Company__c company = new Company__c(Name = name);
         insert company;
@@ -13,8 +12,12 @@ private class ReferralBoardControllerTest {
         Job_Opening__c opening = new Job_Opening__c(Name = 'Board Role', Company__c = company.Id);
         insert opening;
         insert new Referral__c(
-            Name = 'Sample Person', Company__c = company.Id, Job_Opening__c = opening.Id,
-            Status__c = 'Asked', Relationship__c = 'Alumni', Date_Asked__c = Date.today()
+            Name = 'Sample Person',
+            Company__c = company.Id,
+            Job_Opening__c = opening.Id,
+            Status__c = 'Asked',
+            Relationship__c = 'Alumni',
+            Date_Asked__c = Date.today()
         );
 
         ReferralBoardController.Board board = ReferralBoardController.getBoard();
@@ -62,7 +65,10 @@ private class ReferralBoardControllerTest {
     static void movingACardChangesOnlyItsStatus() {
         Company__c company = makeCompany('Move Co');
         Referral__c referral = new Referral__c(
-            Name = 'Person A', Company__c = company.Id, Status__c = 'Asked', Relationship__c = 'Friend'
+            Name = 'Person A',
+            Company__c = company.Id,
+            Status__c = 'Asked',
+            Relationship__c = 'Friend'
         );
         insert referral;
 
@@ -70,7 +76,9 @@ private class ReferralBoardControllerTest {
 
         Assert.areEqual('Agreed', card.status);
         Referral__c saved = [
-            SELECT Status__c, Relationship__c, Name FROM Referral__c WHERE Id = :referral.Id
+            SELECT Status__c, Relationship__c, Name
+            FROM Referral__c
+            WHERE Id = :referral.Id
         ];
         Assert.areEqual('Agreed', saved.Status__c);
         Assert.areEqual('Friend', saved.Relationship__c);
@@ -80,7 +88,11 @@ private class ReferralBoardControllerTest {
     @IsTest
     static void unknownOrBlankStatusIsRejected() {
         Company__c company = makeCompany('Reject Co');
-        Referral__c referral = new Referral__c(Name = 'Person A', Company__c = company.Id, Status__c = 'Asked');
+        Referral__c referral = new Referral__c(
+            Name = 'Person A',
+            Company__c = company.Id,
+            Status__c = 'Asked'
+        );
         insert referral;
 
         for (String bad : new List<String>{ 'Nonsense', '', null }) {
@@ -92,10 +104,7 @@ private class ReferralBoardControllerTest {
             }
             Assert.isTrue(rejected, 'Should reject status: ' + bad);
         }
-        Assert.areEqual(
-            'Asked',
-            [SELECT Status__c FROM Referral__c WHERE Id = :referral.Id].Status__c
-        );
+        Assert.areEqual('Asked', [SELECT Status__c FROM Referral__c WHERE Id = :referral.Id].Status__c);
     }
 
     @IsTest

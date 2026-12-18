@@ -1,12 +1,12 @@
 @IsTest
 private class JobCsvImporterTest {
-
     private static final String HEADER = 'Company,Title,Location,Min Experience,Max Experience,URL,Skills,Description,Source\n';
 
     @IsTest
     static void parserHandlesQuotesCommasLineBreaksCrlfAndBom() {
-        String csv = String.fromCharArray(new List<Integer>{ 65279 })
-            + 'a,b\r\n"x, y","say ""hi"""\r\n\r\n"line1\nline2",z\r\n';
+        String csv =
+            String.fromCharArray(new List<Integer>{ 65279 }) +
+            'a,b\r\n"x, y","say ""hi"""\r\n\r\n"line1\nline2",z\r\n';
         List<List<String>> rows = JobCsvImporter.parseCsv(csv);
 
         Assert.areEqual(3, rows.size(), 'The blank line must be skipped.');
@@ -32,9 +32,10 @@ private class JobCsvImporterTest {
 
     @IsTest
     static void goodRowsArePreviewedAsReady() {
-        String csv = HEADER
-            + 'Infosys,Salesforce Developer,Pune,0,2,https://example.com/job/1,"Apex, LWC",Great role,Naukri\n'
-            + 'Wipro,Salesforce Admin,Remote,,,,,,\n';
+        String csv =
+            HEADER +
+            'Infosys,Salesforce Developer,Pune,0,2,https://example.com/job/1,"Apex, LWC",Great role,Naukri\n' +
+            'Wipro,Salesforce Admin,Remote,,,,,,\n';
         JobCsvImporter.Preview p = JobCsvImporter.preview(csv);
 
         Assert.isTrue(p.problems.isEmpty(), String.valueOf(p.problems));
@@ -63,8 +64,14 @@ private class JobCsvImporterTest {
     static void fileLevelProblemsStopEverything() {
         Assert.isFalse(JobCsvImporter.preview(null).problems.isEmpty());
         Assert.isFalse(JobCsvImporter.preview('   ').problems.isEmpty());
-        Assert.isFalse(JobCsvImporter.preview('Name,Place\nA,B\n').problems.isEmpty(), 'Missing Company/Title columns.');
-        Assert.isFalse(JobCsvImporter.preview(HEADER + 'x'.repeat(JobCsvImporter.MAX_CHARS)).problems.isEmpty(), 'Too large.');
+        Assert.isFalse(
+            JobCsvImporter.preview('Name,Place\nA,B\n').problems.isEmpty(),
+            'Missing Company/Title columns.'
+        );
+        Assert.isFalse(
+            JobCsvImporter.preview(HEADER + 'x'.repeat(JobCsvImporter.MAX_CHARS)).problems.isEmpty(),
+            'Too large.'
+        );
 
         String many = HEADER;
         for (Integer i = 0; i <= JobCsvImporter.MAX_ROWS; i++) {
@@ -78,13 +85,16 @@ private class JobCsvImporterTest {
 
     @IsTest
     static void badRowsAreFlaggedWithPlainReasons() {
-        String csv = HEADER
-            + ',No company,Pune,,,,,,\n'
-            + 'Acme,,Pune,,,,,,\n'
-            + 'Acme,Bad url,Pune,,,not a url,,,\n'
-            + 'Acme,Backwards,Pune,5,2,,,,\n'
-            + 'Acme,Not a number,Pune,abc,,,,,\n'
-            + 'Acme,' + 'T'.repeat(81) + ',Pune,,,,,,\n';
+        String csv =
+            HEADER +
+            ',No company,Pune,,,,,,\n' +
+            'Acme,,Pune,,,,,,\n' +
+            'Acme,Bad url,Pune,,,not a url,,,\n' +
+            'Acme,Backwards,Pune,5,2,,,,\n' +
+            'Acme,Not a number,Pune,abc,,,,,\n' +
+            'Acme,' +
+            'T'.repeat(81) +
+            ',Pune,,,,,,\n';
         JobCsvImporter.Preview p = JobCsvImporter.preview(csv);
 
         Assert.areEqual(6, p.rows.size());
@@ -100,12 +110,17 @@ private class JobCsvImporterTest {
     static void duplicatesAgainstTheOrgAndInsideTheFileAreFlagged() {
         Company__c company = new Company__c(Name = 'Acme');
         insert company;
-        insert new Job_Opening__c(Name = 'Salesforce Developer', Company__c = company.Id, Location__c = 'Pune');
+        insert new Job_Opening__c(
+            Name = 'Salesforce Developer',
+            Company__c = company.Id,
+            Location__c = 'Pune'
+        );
 
-        String csv = HEADER
-            + 'Acme,Salesforce Developer,Pune,,,,,,\n'
-            + 'Beta,Salesforce Developer,Pune,,,,,,\n'
-            + 'Beta,Salesforce Developer,Pune,,,,,,\n';
+        String csv =
+            HEADER +
+            'Acme,Salesforce Developer,Pune,,,,,,\n' +
+            'Beta,Salesforce Developer,Pune,,,,,,\n' +
+            'Beta,Salesforce Developer,Pune,,,,,,\n';
         JobCsvImporter.Preview p = JobCsvImporter.preview(csv);
 
         Assert.isTrue(p.rows[0].duplicate, 'Already in the org.');
@@ -119,9 +134,10 @@ private class JobCsvImporterTest {
     static void importCreatesOpeningsAndCompaniesAndReusesExistingCompanies() {
         Company__c existing = new Company__c(Name = 'Infosys');
         insert existing;
-        String csv = HEADER
-            + 'INFOSYS,Salesforce Developer,Pune,0,2,https://example.com/1,"Apex, LWC",Good,LinkedIn\n'
-            + 'Wipro,Salesforce Admin,Remote,,,,,,\n';
+        String csv =
+            HEADER +
+            'INFOSYS,Salesforce Developer,Pune,0,2,https://example.com/1,"Apex, LWC",Good,LinkedIn\n' +
+            'Wipro,Salesforce Admin,Remote,,,,,,\n';
 
         Test.startTest();
         JobCsvImporter.ImportResult res = JobCsvImporter.importCsv(csv);
@@ -131,9 +147,19 @@ private class JobCsvImporterTest {
         Assert.areEqual(1, res.companiesCreated, 'Only Wipro is new; INFOSYS matches Infosys.');
         Assert.areEqual(2, [SELECT COUNT() FROM Company__c]);
         Job_Opening__c opening = [
-            SELECT Name, Company__c, Location__c, Experience_Min__c, Experience_Max__c, Job_URL__c,
-                   Skills_Required__c, Source__c, Status__c, Date_Discovered__c
-            FROM Job_Opening__c WHERE Name = 'Salesforce Developer'
+            SELECT
+                Name,
+                Company__c,
+                Location__c,
+                Experience_Min__c,
+                Experience_Max__c,
+                Job_URL__c,
+                Skills_Required__c,
+                Source__c,
+                Status__c,
+                Date_Discovered__c
+            FROM Job_Opening__c
+            WHERE Name = 'Salesforce Developer'
         ];
         Assert.areEqual(existing.Id, opening.Company__c);
         Assert.areEqual('Pune', opening.Location__c);
@@ -148,10 +174,11 @@ private class JobCsvImporterTest {
 
     @IsTest
     static void importSkipsBadAndDuplicateRowsAndNeverImportsThemTwice() {
-        String csv = HEADER
-            + 'Acme,Salesforce Developer,Pune,,,,,,\n'
-            + 'Acme,,Pune,,,,,,\n'
-            + 'Acme,Salesforce Developer,Pune,,,,,,\n';
+        String csv =
+            HEADER +
+            'Acme,Salesforce Developer,Pune,,,,,,\n' +
+            'Acme,,Pune,,,,,,\n' +
+            'Acme,Salesforce Developer,Pune,,,,,,\n';
 
         Test.startTest();
         JobCsvImporter.ImportResult first = JobCsvImporter.importCsv(csv);
@@ -174,7 +201,10 @@ private class JobCsvImporterTest {
         Assert.areEqual(1, res.created, res.message);
         Job_Opening__c opening = [SELECT Location__c, Job_Description__c FROM Job_Opening__c LIMIT 1];
         Assert.areEqual('Other', opening.Location__c);
-        Assert.isTrue(opening.Job_Description__c.startsWith('Location (as listed): Berlin'), opening.Job_Description__c);
+        Assert.isTrue(
+            opening.Job_Description__c.startsWith('Location (as listed): Berlin'),
+            opening.Job_Description__c
+        );
         Assert.isTrue(opening.Job_Description__c.contains('Nice team'));
     }
 
@@ -184,6 +214,10 @@ private class JobCsvImporterTest {
 
         Assert.areEqual(0, res.created);
         Assert.areEqual(1, res.skippedInvalid);
-        Assert.areEqual(0, [SELECT COUNT() FROM Company__c], 'No company may be created when nothing is ready.');
+        Assert.areEqual(
+            0,
+            [SELECT COUNT() FROM Company__c],
+            'No company may be created when nothing is ready.'
+        );
     }
 }

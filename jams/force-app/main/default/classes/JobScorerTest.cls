@@ -1,6 +1,5 @@
 @IsTest
 private class JobScorerTest {
-
     private static Job_Opening__c opening(String title, String location) {
         return new Job_Opening__c(Name = title, Location__c = location);
     }
@@ -18,7 +17,11 @@ private class JobScorerTest {
         Job_Opening__c o = opening('Salesforce Developer', 'Pune');
         o.Experience_Min__c = 0;
         o.Experience_Max__c = 2;
-        Assert.areEqual(95, score(o, 'Infosys Limited', infosys()), 'company 30 + skills 30 + experience 20 + Pune 15');
+        Assert.areEqual(
+            95,
+            score(o, 'Infosys Limited', infosys()),
+            'company 30 + skills 30 + experience 20 + Pune 15'
+        );
     }
 
     @IsTest
@@ -28,15 +31,21 @@ private class JobScorerTest {
         Integer blr = score(opening('Salesforce Developer', 'Bengaluru'), 'Acme', infosys());
         Integer noida = score(opening('Salesforce Developer', 'Noida'), 'Acme', infosys());
         Integer gurugram = score(opening('Salesforce Developer', 'Gurugram'), 'Acme', infosys());
-        Assert.isTrue(pune > hyd && hyd > blr && blr > noida && noida > gurugram,
-            'Order was ' + pune + ' ' + hyd + ' ' + blr + ' ' + noida + ' ' + gurugram);
+        Assert.isTrue(
+            pune > hyd && hyd > blr && blr > noida && noida > gurugram,
+            'Order was ' + pune + ' ' + hyd + ' ' + blr + ' ' + noida + ' ' + gurugram
+        );
     }
 
     @IsTest
     static void remoteOpenToIndiaScoresAndRemoteRestrictedElsewhereIsZero() {
         Job_Opening__c worldwide = opening('Salesforce Developer', 'Remote');
         worldwide.Job_Description__c = 'Source: Remotive\nWho can apply: Worldwide\nType: full_time';
-        Assert.areEqual(45, score(worldwide, 'Acme', infosys()), 'skills 30 + experience unknown 10 + remote 5');
+        Assert.areEqual(
+            45,
+            score(worldwide, 'Acme', infosys()),
+            'skills 30 + experience unknown 10 + remote 5'
+        );
 
         Job_Opening__c usOnly = opening('Salesforce Developer', 'Remote');
         usOnly.Job_Description__c = 'Source: Remotive\nWho can apply: USA only\nType: full_time';
@@ -45,7 +54,11 @@ private class JobScorerTest {
         Assert.isTrue(r.reasons[0].contains('USA only'), r.reasons[0]);
 
         Job_Opening__c unstated = opening('Salesforce Developer', 'Remote');
-        Assert.areEqual(45, score(unstated, 'Acme', infosys()), 'A remote job with no stated region is not zeroed.');
+        Assert.areEqual(
+            45,
+            score(unstated, 'Acme', infosys()),
+            'A remote job with no stated region is not zeroed.'
+        );
     }
 
     @IsTest
@@ -80,8 +93,11 @@ private class JobScorerTest {
 
     @IsTest
     static void seniorTitlesAndHighExperienceDoNotEarnTheFresherPoints() {
-        Assert.areEqual(40, score(opening('Senior Salesforce Architect', 'Hyderabad'), 'Acme', infosys()),
-            'skills 30 + Hyderabad 12 = 42, capped at 40 for a senior title');
+        Assert.areEqual(
+            40,
+            score(opening('Senior Salesforce Architect', 'Hyderabad'), 'Acme', infosys()),
+            'skills 30 + Hyderabad 12 = 42, capped at 40 for a senior title'
+        );
         Job_Opening__c experienced = opening('Salesforce Developer', 'Hyderabad');
         experienced.Experience_Min__c = 5;
         Assert.areEqual(40, score(experienced, 'Acme', infosys()), 'capped at 40 for 3+ years');
@@ -111,7 +127,9 @@ private class JobScorerTest {
 
     @IsTest
     static void preferredCompaniesReadTheSettingOrFallBackToTheBuiltInList() {
-        JamsSettings.testOverride = new JAMS_Setting__mdt(Preferred_Companies__c = 'Acme Corp, Zeta;\nBeta Inc');
+        JamsSettings.testOverride = new JAMS_Setting__mdt(
+            Preferred_Companies__c = 'Acme Corp, Zeta;\nBeta Inc'
+        );
         Assert.areEqual(new Set<String>{ 'acme', 'zeta', 'beta' }, JobScorer.currentPreferred());
 
         JamsSettings.testOverride = new JAMS_Setting__mdt(Preferred_Companies__c = '   ');
@@ -119,7 +137,10 @@ private class JobScorerTest {
 
         JamsSettings.testOverride = null;
         JamsSettings.simulateMissingRecord = true;
-        Assert.isTrue(JobScorer.currentPreferred().contains('accenture'), 'Missing record uses the built-in list.');
+        Assert.isTrue(
+            JobScorer.currentPreferred().contains('accenture'),
+            'Missing record uses the built-in list.'
+        );
     }
 
     @IsTest
@@ -128,21 +149,34 @@ private class JobScorerTest {
         Company__c company = new Company__c(Name = 'Infosys Limited');
         insert company;
         Job_Opening__c auto = new Job_Opening__c(
-            Name = 'Salesforce Developer', Company__c = company.Id, Location__c = 'Pune', Experience_Min__c = 0
+            Name = 'Salesforce Developer',
+            Company__c = company.Id,
+            Location__c = 'Pune',
+            Experience_Min__c = 0
         );
         Job_Opening__c manual = new Job_Opening__c(
-            Name = 'Salesforce Admin', Company__c = company.Id, Location__c = 'Pune', Match_Score__c = 7
+            Name = 'Salesforce Admin',
+            Company__c = company.Id,
+            Location__c = 'Pune',
+            Match_Score__c = 7
         );
         insert new List<Job_Opening__c>{ auto, manual };
 
         Assert.areEqual(95, [SELECT Match_Score__c FROM Job_Opening__c WHERE Id = :auto.Id].Match_Score__c);
-        Assert.areEqual(7, [SELECT Match_Score__c FROM Job_Opening__c WHERE Id = :manual.Id].Match_Score__c,
-            'A score you typed yourself is never overwritten.');
+        Assert.areEqual(
+            7,
+            [SELECT Match_Score__c FROM Job_Opening__c WHERE Id = :manual.Id].Match_Score__c,
+            'A score you typed yourself is never overwritten.'
+        );
     }
     @IsTest
     static void aSeniorRoleAtAPreferredCompanyCanNeverReachTheDigestThreshold() {
         Job_Opening__c o = opening('Salesforce Technical Architect - Revenue Cloud', 'Hyderabad');
-        Assert.areEqual(40, score(o, 'Infosys', infosys()), '30 + 30 + 12 = 72 would be too high; capped at 40');
+        Assert.areEqual(
+            40,
+            score(o, 'Infosys', infosys()),
+            '30 + 30 + 12 = 72 would be too high; capped at 40'
+        );
     }
 
     @IsTest

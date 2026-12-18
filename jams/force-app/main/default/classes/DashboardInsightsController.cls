@@ -3,41 +3,66 @@
  * new openings this week and upcoming interviews. Every query runs in user mode.
  */
 public with sharing class DashboardInsightsController {
-
-    @TestVisible private static final Integer TOP_MATCHES = 6;
-    @TestVisible private static final Integer SOURCE_DAYS = 30;
-    private static final List<String> REVIEWABLE = new List<String>{ 'Verification Pending', 'Open', 'Shortlisted' };
+    @TestVisible
+    private static final Integer TOP_MATCHES = 6;
+    @TestVisible
+    private static final Integer SOURCE_DAYS = 30;
+    private static final List<String> REVIEWABLE = new List<String>{
+        'Verification Pending',
+        'Open',
+        'Shortlisted'
+    };
 
     public class Match {
-        @AuraEnabled public Id id;
-        @AuraEnabled public String title;
-        @AuraEnabled public String company;
-        @AuraEnabled public String location;
-        @AuraEnabled public String source;
-        @AuraEnabled public String status;
-        @AuraEnabled public Integer score;
-        @AuraEnabled public String url;
+        @AuraEnabled
+        public Id id;
+        @AuraEnabled
+        public String title;
+        @AuraEnabled
+        public String company;
+        @AuraEnabled
+        public String location;
+        @AuraEnabled
+        public String source;
+        @AuraEnabled
+        public String status;
+        @AuraEnabled
+        public Integer score;
+        @AuraEnabled
+        public String url;
     }
 
     public class SourceCount {
-        @AuraEnabled public String source;
-        @AuraEnabled public Integer total;
+        @AuraEnabled
+        public String source;
+        @AuraEnabled
+        public Integer total;
     }
 
     public class UpcomingInterview {
-        @AuraEnabled public Id id;
-        @AuraEnabled public String round;
-        @AuraEnabled public String company;
-        @AuraEnabled public Datetime scheduledAt;
+        @AuraEnabled
+        public Id id;
+        @AuraEnabled
+        public String round;
+        @AuraEnabled
+        public String company;
+        @AuraEnabled
+        public Datetime scheduledAt;
     }
 
     public class Insights {
-        @AuraEnabled public List<Match> topMatches = new List<Match>();
-        @AuraEnabled public List<SourceCount> sources = new List<SourceCount>();
-        @AuraEnabled public Integer newOpenings7Days = 0;
-        @AuraEnabled public Integer openingsTotal = 0;
-        @AuraEnabled public Integer strongMatches = 0;
-        @AuraEnabled public List<UpcomingInterview> interviews = new List<UpcomingInterview>();
+        @AuraEnabled
+        public List<Match> topMatches = new List<Match>();
+        @AuraEnabled
+        public List<SourceCount> sources = new List<SourceCount>();
+        @AuraEnabled
+        public Integer newOpenings7Days = 0;
+        @AuraEnabled
+        public Integer openingsTotal = 0;
+        @AuraEnabled
+        public Integer strongMatches = 0;
+        @AuraEnabled
+        public List<UpcomingInterview> interviews = new List<UpcomingInterview>();
     }
 
     @AuraEnabled(cacheable=true)
@@ -51,7 +76,7 @@ public with sharing class DashboardInsightsController {
         for (Job_Opening__c o : [
             SELECT Id, Name, Company__r.Name, Location__c, Source__c, Status__c, Match_Score__c, Job_URL__c
             FROM Job_Opening__c
-            WHERE Status__c IN :REVIEWABLE AND Match_Score__c != null
+            WHERE Status__c IN :REVIEWABLE AND Match_Score__c != NULL
             WITH USER_MODE
             ORDER BY Match_Score__c DESC, CreatedDate DESC
             LIMIT :topLimit
@@ -69,7 +94,8 @@ public with sharing class DashboardInsightsController {
         }
 
         for (AggregateResult row : [
-            SELECT Source__c src, COUNT(Id) cnt FROM Job_Opening__c
+            SELECT Source__c src, COUNT(Id) cnt
+            FROM Job_Opening__c
             WHERE Date_Discovered__c >= :sourceSince
             WITH USER_MODE
             GROUP BY Source__c
@@ -82,11 +108,15 @@ public with sharing class DashboardInsightsController {
         }
 
         result.newOpenings7Days = [
-            SELECT COUNT() FROM Job_Opening__c WHERE Date_Discovered__c >= :weekAgo WITH USER_MODE
+            SELECT COUNT()
+            FROM Job_Opening__c
+            WHERE Date_Discovered__c >= :weekAgo
+            WITH USER_MODE
         ];
         result.openingsTotal = [SELECT COUNT() FROM Job_Opening__c WITH USER_MODE];
         result.strongMatches = [
-            SELECT COUNT() FROM Job_Opening__c
+            SELECT COUNT()
+            FROM Job_Opening__c
             WHERE Status__c IN :REVIEWABLE AND Match_Score__c >= 70
             WITH USER_MODE
         ];
@@ -104,8 +134,10 @@ public with sharing class DashboardInsightsController {
             u.id = i.Id;
             u.round = i.Round__c;
             u.scheduledAt = i.Scheduled_At__c;
-            u.company = i.Job_Application__r == null || i.Job_Application__r.Company__r == null
-                ? null : i.Job_Application__r.Company__r.Name;
+            u.company = i.Job_Application__r == null ||
+                i.Job_Application__r.Company__r == null
+                ? null
+                : i.Job_Application__r.Company__r.Name;
             result.interviews.add(u);
         }
         return result;

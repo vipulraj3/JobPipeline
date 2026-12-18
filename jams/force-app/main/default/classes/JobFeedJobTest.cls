@@ -1,6 +1,5 @@
 @IsTest
 private class JobFeedJobTest {
-
     private static void automation(Boolean enabled) {
         JamsSettings.testOverride = new JAMS_Setting__mdt(Automation_Enabled__c = enabled);
     }

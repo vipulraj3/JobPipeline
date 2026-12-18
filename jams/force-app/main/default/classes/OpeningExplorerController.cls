@@ -4,23 +4,33 @@
  * Job_Opening__c; nothing here creates applications or sends email.
  */
 public with sharing class OpeningExplorerController {
-
     @TestVisible
     private static Integer maxRows = 200;
     private static final Integer MAX_IDS = 200;
 
     public class Row {
-        @AuraEnabled public Id id;
-        @AuraEnabled public String name;
-        @AuraEnabled public String company;
-        @AuraEnabled public String location;
-        @AuraEnabled public String source;
-        @AuraEnabled public String status;
-        @AuraEnabled public Decimal matchScore;
-        @AuraEnabled public Decimal experienceMin;
-        @AuraEnabled public Decimal experienceMax;
-        @AuraEnabled public Date dateDiscovered;
-        @AuraEnabled public String jobUrl;
+        @AuraEnabled
+        public Id id;
+        @AuraEnabled
+        public String name;
+        @AuraEnabled
+        public String company;
+        @AuraEnabled
+        public String location;
+        @AuraEnabled
+        public String source;
+        @AuraEnabled
+        public String status;
+        @AuraEnabled
+        public Decimal matchScore;
+        @AuraEnabled
+        public Decimal experienceMin;
+        @AuraEnabled
+        public Decimal experienceMax;
+        @AuraEnabled
+        public Date dateDiscovered;
+        @AuraEnabled
+        public String jobUrl;
 
         public Row(Job_Opening__c opening) {
             this.id = opening.Id;
@@ -38,16 +48,23 @@ public with sharing class OpeningExplorerController {
     }
 
     public class Result {
-        @AuraEnabled public List<Row> rows = new List<Row>();
-        @AuraEnabled public List<String> statuses = new List<String>();
-        @AuraEnabled public Boolean truncated = false;
-        @AuraEnabled public Integer limitUsed = 0;
+        @AuraEnabled
+        public List<Row> rows = new List<Row>();
+        @AuraEnabled
+        public List<String> statuses = new List<String>();
+        @AuraEnabled
+        public Boolean truncated = false;
+        @AuraEnabled
+        public Integer limitUsed = 0;
     }
 
     public class UpdateResult {
-        @AuraEnabled public Integer updated = 0;
-        @AuraEnabled public Integer failed = 0;
-        @AuraEnabled public String firstError;
+        @AuraEnabled
+        public Integer updated = 0;
+        @AuraEnabled
+        public Integer failed = 0;
+        @AuraEnabled
+        public String firstError;
     }
 
     @AuraEnabled
@@ -64,21 +81,26 @@ public with sharing class OpeningExplorerController {
             binds.put('status', status);
         }
         if (String.isNotBlank(search)) {
-            conditions.add('(Name LIKE :pattern OR Company__r.Name LIKE :pattern OR Location__c LIKE :pattern)');
+            conditions.add(
+                '(Name LIKE :pattern OR Company__r.Name LIKE :pattern OR Location__c LIKE :pattern)'
+            );
             binds.put('pattern', '%' + escapeLike(search.trim()) + '%');
         }
 
         // Only fixed text and an Integer are concatenated; user values travel as binds.
-        String soql = 'SELECT Id, Name, Company__r.Name, Location__c, Source__c, Status__c, '
-            + 'Match_Score__c, Experience_Min__c, Experience_Max__c, Date_Discovered__c, Job_URL__c '
-            + 'FROM Job_Opening__c';
+        String soql =
+            'SELECT Id, Name, Company__r.Name, Location__c, Source__c, Status__c, ' +
+            'Match_Score__c, Experience_Min__c, Experience_Max__c, Date_Discovered__c, Job_URL__c ' +
+            'FROM Job_Opening__c';
         if (!conditions.isEmpty()) {
             soql += ' WHERE ' + String.join(conditions, ' AND ');
         }
         soql += ' ORDER BY Date_Discovered__c DESC NULLS LAST, CreatedDate DESC LIMIT ' + (maxRows + 1);
 
         List<Job_Opening__c> openings = (List<Job_Opening__c>) Database.queryWithBinds(
-            soql, binds, AccessLevel.USER_MODE
+            soql,
+            binds,
+            AccessLevel.USER_MODE
         );
 
         result.truncated = openings.size() > maxRows;
@@ -101,9 +123,7 @@ public with sharing class OpeningExplorerController {
             throw fail('Unknown status: ' + newStatus);
         }
 
-        List<Job_Opening__c> openings = [
-            SELECT Id FROM Job_Opening__c WHERE Id IN :ids WITH USER_MODE
-        ];
+        List<Job_Opening__c> openings = [SELECT Id FROM Job_Opening__c WHERE Id IN :ids WITH USER_MODE];
         for (Job_Opening__c opening : openings) {
             opening.Status__c = newStatus;
         }

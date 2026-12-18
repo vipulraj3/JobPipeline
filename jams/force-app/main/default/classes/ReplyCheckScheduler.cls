@@ -6,7 +6,6 @@
  * It only hands off to ReplyCheckJob, because a scheduled job may not make Gmail calls itself.
  */
 public with sharing class ReplyCheckScheduler implements Schedulable {
-
     public static final String JOB_NAME = 'JAMS reply check';
     // At 15 minutes past 00:00, 04:00, 08:00, 12:00, 16:00 and 20:00.
     public static final String CRON = '0 15 0,4,8,12,16,20 * * ?';

@@ -1,9 +1,9 @@
 @IsTest
 private class InterviewTimelineControllerTest {
-
     private static Job_Application__c makeApplication() {
         Job_Application__c app = new Job_Application__c(
-            Status__c = 'Applied', Applied_Date__c = Date.today().addDays(-3)
+            Status__c = 'Applied',
+            Applied_Date__c = Date.today().addDays(-3)
         );
         insert app;
         return app;
@@ -11,7 +11,10 @@ private class InterviewTimelineControllerTest {
 
     private static Interview__c makeInterview(Id appId, String round, String status, Datetime startsAt) {
         return new Interview__c(
-            Job_Application__c = appId, Round__c = round, Status__c = status, Scheduled_At__c = startsAt
+            Job_Application__c = appId,
+            Round__c = round,
+            Status__c = status,
+            Scheduled_At__c = startsAt
         );
     }
 
@@ -56,7 +59,9 @@ private class InterviewTimelineControllerTest {
         Company__c company = new Company__c(Name = 'Other Co');
         insert company;
         Job_Application__c second = new Job_Application__c(
-            Status__c = 'Applied', Applied_Date__c = Date.today().addDays(-3), Company__c = company.Id
+            Status__c = 'Applied',
+            Applied_Date__c = Date.today().addDays(-3),
+            Company__c = company.Id
         );
         insert second;
         insert new List<Interview__c>{
@@ -82,14 +87,18 @@ private class InterviewTimelineControllerTest {
         insert interview;
 
         InterviewTimelineController.Item item = InterviewTimelineController.recordOutcome(
-            interview.Id, 'Positive', 'Went well. Next round is technical.'
+            interview.Id,
+            'Positive',
+            'Went well. Next round is technical.'
         );
 
         Assert.areEqual('Completed', item.status);
         Assert.areEqual('Positive', item.result);
         Assert.isFalse(item.needsOutcome);
         Interview__c saved = [
-            SELECT Status__c, Result__c, Outcome_Notes__c, Round__c FROM Interview__c WHERE Id = :interview.Id
+            SELECT Status__c, Result__c, Outcome_Notes__c, Round__c
+            FROM Interview__c
+            WHERE Id = :interview.Id
         ];
         Assert.areEqual('Completed', saved.Status__c);
         Assert.areEqual('Positive', saved.Result__c);
@@ -112,10 +121,7 @@ private class InterviewTimelineControllerTest {
             }
             Assert.isTrue(rejected, 'Should reject result: ' + bad);
         }
-        Assert.areEqual(
-            'Scheduled',
-            [SELECT Status__c FROM Interview__c WHERE Id = :interview.Id].Status__c
-        );
+        Assert.areEqual('Scheduled', [SELECT Status__c FROM Interview__c WHERE Id = :interview.Id].Status__c);
     }
 
     @IsTest

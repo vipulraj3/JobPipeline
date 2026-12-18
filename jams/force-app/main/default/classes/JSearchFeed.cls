@@ -9,14 +9,20 @@
  * 200 requests a month, so this makes one request per run and at most one run per 20 hours.
  */
 public with sharing class JSearchFeed {
-
-    @TestVisible private static final String BASE = 'https://api.openwebninja.com/jsearch/search-v2';
-    @TestVisible private static final String QUERY = 'salesforce developer jobs in India';
-    @TestVisible private static final Integer MAX_JOBS = 50;
-    @TestVisible private static final Integer MIN_HOURS_BETWEEN_FETCHES = 20;
-    @TestVisible private static final String LOG_PREFIX = 'JSearch fetch: ';
-    @TestVisible private static final String RUN_KEY = 'feedrun:jsearch';
-    @TestVisible private static final String SOURCE = 'JSearch';
+    @TestVisible
+    private static final String BASE = 'https://api.openwebninja.com/jsearch/search-v2';
+    @TestVisible
+    private static final String QUERY = 'salesforce developer jobs in India';
+    @TestVisible
+    private static final Integer MAX_JOBS = 50;
+    @TestVisible
+    private static final Integer MIN_HOURS_BETWEEN_FETCHES = 20;
+    @TestVisible
+    private static final String LOG_PREFIX = 'JSearch fetch: ';
+    @TestVisible
+    private static final String RUN_KEY = 'feedrun:jsearch';
+    @TestVisible
+    private static final String SOURCE = 'JSearch';
     private static final String CREDIT = 'Source: JSearch by OpenWeb Ninja (Google for Jobs).';
 
     public static FeedOpeningSaver.Summary run() {
@@ -25,12 +31,16 @@ public with sharing class JSearchFeed {
         // JAMS_JSearch external credential and the platform injects it at callout time; Apex
         // never holds it. JamsCredentials.jsearchKey() stays only as a configuration check.
         if (!namedCredentialReady()) {
-            s.message = 'The JSearch key is not set yet. Add the ApiKey parameter to the '
-                + 'JAMS_JSearch external credential in Setup. Nothing was fetched.';
+            s.message =
+                'The JSearch key is not set yet. Add the ApiKey parameter to the ' +
+                'JAMS_JSearch external credential in Setup. Nothing was fetched.';
             return s;
         }
         if (FeedOpeningSaver.fetchedWithin(RUN_KEY, MIN_HOURS_BETWEEN_FETCHES)) {
-            s.message = 'JSearch was already fetched in the last ' + MIN_HOURS_BETWEEN_FETCHES + ' hours. Nothing was fetched.';
+            s.message =
+                'JSearch was already fetched in the last ' +
+                MIN_HOURS_BETWEEN_FETCHES +
+                ' hours. Nothing was fetched.';
             return s;
         }
 
@@ -38,15 +48,25 @@ public with sharing class JSearchFeed {
         try {
             res = send();
         } catch (Exception e) {
-            FeedOpeningSaver.logRun('Warning', RUN_KEY, LOG_PREFIX + 'could not reach JSearch (' + e.getTypeName() + ').');
+            FeedOpeningSaver.logRun(
+                'Warning',
+                RUN_KEY,
+                LOG_PREFIX + 'could not reach JSearch (' + e.getTypeName() + ').'
+            );
             s.message = 'Could not reach JSearch. Nothing was saved.';
             return s;
         }
         Integer code = res.getStatusCode();
         if (code != 200) {
-            String advice = (code == 401 || code == 403) ? ' Check the JSearch key in Setup.'
+            String advice = (code == 401 ||
+                code == 403)
+                ? ' Check the JSearch key in Setup.'
                 : (code == 429 ? ' The monthly request limit may be used up.' : '');
-            FeedOpeningSaver.logRun('Warning', RUN_KEY, LOG_PREFIX + 'JSearch answered with status ' + code + '.' + advice);
+            FeedOpeningSaver.logRun(
+                'Warning',
+                RUN_KEY,
+                LOG_PREFIX + 'JSearch answered with status ' + code + '.' + advice
+            );
             s.message = 'JSearch answered with status ' + code + '.' + advice + ' Nothing was saved.';
             return s;
         }
@@ -56,8 +76,13 @@ public with sharing class JSearchFeed {
         s.matched = candidates.size();
         FeedOpeningSaver.save(candidates, SOURCE, CREDIT, s);
 
-        s.message = s.created + ' new opening(s) saved from JSearch, ' + s.duplicates
-            + ' already known, ' + s.invalid + ' skipped. They are marked Verification Pending.';
+        s.message =
+            s.created +
+            ' new opening(s) saved from JSearch, ' +
+            s.duplicates +
+            ' already known, ' +
+            s.invalid +
+            ' skipped. They are marked Verification Pending.';
         FeedOpeningSaver.logRun('Info', RUN_KEY, LOG_PREFIX + s.message);
         return s;
     }
@@ -76,9 +101,12 @@ public with sharing class JSearchFeed {
     @TestVisible
     private static HttpResponse send() {
         HttpRequest req = new HttpRequest();
-        req.setEndpoint('callout:JAMS_JSearch/jsearch/search-v2'
-            + '?query=' + EncodingUtil.urlEncode(QUERY, 'UTF-8')
-            + '&country=in&date_posted=week');
+        req.setEndpoint(
+            'callout:JAMS_JSearch/jsearch/search-v2' +
+                '?query=' +
+                EncodingUtil.urlEncode(QUERY, 'UTF-8') +
+                '&country=in&date_posted=week'
+        );
         req.setMethod('GET');
         // Resolved by the platform from the external credential; the literal below is a merge
         // field, not the key, so neither the key nor this class ever sees the secret.
@@ -133,7 +161,9 @@ public with sharing class JSearchFeed {
                     parts.add(part);
                 }
             }
-            String place = parts.isEmpty() ? FeedOpeningSaver.text(job.get('job_location'), 200) : String.join(parts, ', ');
+            String place = parts.isEmpty()
+                ? FeedOpeningSaver.text(job.get('job_location'), 200)
+                : String.join(parts, ', ');
             Object remote = job.get('job_is_remote');
             if (remote instanceof Boolean && (Boolean) remote) {
                 place = 'Remote' + (place == null ? '' : ', ' + place);
@@ -156,7 +186,12 @@ public with sharing class JSearchFeed {
             Map<String, Object> m = (Map<String, Object>) value;
             value = m.containsKey('min') ? m.get('min') : m.get('minimum');
         }
-        if (value instanceof Decimal || value instanceof Integer || value instanceof Long || value instanceof Double) {
+        if (
+            value instanceof Decimal ||
+            value instanceof Integer ||
+            value instanceof Long ||
+            value instanceof Double
+        ) {
             return Decimal.valueOf(String.valueOf(value));
         }
         if (value instanceof String) {

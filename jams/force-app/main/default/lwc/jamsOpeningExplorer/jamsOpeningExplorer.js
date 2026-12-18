@@ -1,53 +1,53 @@
-import { LightningElement } from 'lwc';
-import { ShowToastEvent } from 'lightning/platformShowToastEvent';
-import getOpenings from '@salesforce/apex/OpeningExplorerController.getOpenings';
-import setStatus from '@salesforce/apex/OpeningExplorerController.setStatus';
-import createDrafts from '@salesforce/apex/ApplicationDraftController.createDrafts';
+import { LightningElement } from "lwc";
+import { ShowToastEvent } from "lightning/platformShowToastEvent";
+import getOpenings from "@salesforce/apex/OpeningExplorerController.getOpenings";
+import setStatus from "@salesforce/apex/OpeningExplorerController.setStatus";
+import createDrafts from "@salesforce/apex/ApplicationDraftController.createDrafts";
 
-const ALL = 'ALL';
-const DEFAULT_FILTER = 'Verification Pending';
+const ALL = "ALL";
+const DEFAULT_FILTER = "Verification Pending";
 
 const COLUMNS = [
     {
-        label: 'Opening',
-        fieldName: 'recordUrl',
-        type: 'url',
+        label: "Opening",
+        fieldName: "recordUrl",
+        type: "url",
         sortable: true,
         initialWidth: 240,
-        typeAttributes: { label: { fieldName: 'name' }, target: '_blank' }
+        typeAttributes: { label: { fieldName: "name" }, target: "_blank" }
     },
-    { label: 'Company', fieldName: 'company', type: 'text', sortable: true },
-    { label: 'Location', fieldName: 'location', type: 'text', sortable: true },
-    { label: 'Experience', fieldName: 'experience', type: 'text', initialWidth: 120 },
-    { label: 'Source', fieldName: 'source', type: 'text', sortable: true, initialWidth: 120 },
-    { label: 'Status', fieldName: 'status', type: 'text', sortable: true, initialWidth: 160 },
-    { label: 'Match', fieldName: 'matchScore', type: 'number', sortable: true, initialWidth: 90 },
-    { label: 'Found', fieldName: 'dateDiscovered', type: 'date-local', sortable: true, initialWidth: 120 },
+    { label: "Company", fieldName: "company", type: "text", sortable: true },
+    { label: "Location", fieldName: "location", type: "text", sortable: true },
+    { label: "Experience", fieldName: "experience", type: "text", initialWidth: 120 },
+    { label: "Source", fieldName: "source", type: "text", sortable: true, initialWidth: 120 },
+    { label: "Status", fieldName: "status", type: "text", sortable: true, initialWidth: 160 },
+    { label: "Match", fieldName: "matchScore", type: "number", sortable: true, initialWidth: 90 },
+    { label: "Found", fieldName: "dateDiscovered", type: "date-local", sortable: true, initialWidth: 120 },
     {
-        label: 'Posting',
-        fieldName: 'jobUrl',
-        type: 'url',
+        label: "Posting",
+        fieldName: "jobUrl",
+        type: "url",
         initialWidth: 100,
-        typeAttributes: { label: 'Open', target: '_blank' }
+        typeAttributes: { label: "Open", target: "_blank" }
     }
 ];
 
 // Which column field sorts by which row property.
-const SORT_KEYS = { recordUrl: 'name' };
+const SORT_KEYS = { recordUrl: "name" };
 
 // Status buttons only change the opening. Drafts have their own button.
 const ACTIONS = [
-    { label: 'Mark verified (Open)', status: 'Open', variant: 'neutral' },
-    { label: 'Shortlist', status: 'Shortlisted', variant: 'brand' },
-    { label: 'Skip', status: 'Skipped', variant: 'neutral' },
-    { label: 'Close', status: 'Closed', variant: 'neutral' }
+    { label: "Mark verified (Open)", status: "Open", variant: "neutral" },
+    { label: "Shortlist", status: "Shortlisted", variant: "brand" },
+    { label: "Skip", status: "Skipped", variant: "neutral" },
+    { label: "Close", status: "Closed", variant: "neutral" }
 ];
 
 function experienceText(min, max) {
     const hasMin = min !== null && min !== undefined;
     const hasMax = max !== null && max !== undefined;
     if (!hasMin && !hasMax) {
-        return '';
+        return "";
     }
     if (!hasMax) {
         return `${min}+ yrs`;
@@ -65,12 +65,12 @@ export default class JamsOpeningExplorer extends LightningElement {
     rawRows = [];
     statuses = [];
     statusFilter = DEFAULT_FILTER;
-    search = '';
+    search = "";
     truncated = false;
     limitUsed = 0;
     selectedIds = [];
     sortedBy;
-    sortedDirection = 'asc';
+    sortedDirection = "asc";
     busy = false;
     loadedOnce = false;
     error;
@@ -125,7 +125,7 @@ export default class JamsOpeningExplorer extends LightningElement {
             return mapped;
         }
         const key = SORT_KEYS[this.sortedBy] || this.sortedBy;
-        const direction = this.sortedDirection === 'asc' ? 1 : -1;
+        const direction = this.sortedDirection === "asc" ? 1 : -1;
         return mapped.sort((a, b) => {
             const left = a[key];
             const right = b[key];
@@ -133,13 +133,13 @@ export default class JamsOpeningExplorer extends LightningElement {
                 return 0;
             }
             // Empty values always sort last.
-            if (left === null || left === undefined || left === '') {
+            if (left === null || left === undefined || left === "") {
                 return 1;
             }
-            if (right === null || right === undefined || right === '') {
+            if (right === null || right === undefined || right === "") {
                 return -1;
             }
-            if (typeof left === 'number' && typeof right === 'number') {
+            if (typeof left === "number" && typeof right === "number") {
                 return (left - right) * direction;
             }
             return String(left).localeCompare(String(right)) * direction;
@@ -148,7 +148,7 @@ export default class JamsOpeningExplorer extends LightningElement {
 
     get statusOptions() {
         return [
-            { label: 'All statuses', value: ALL },
+            { label: "All statuses", value: ALL },
             ...this.statuses.map((status) => ({ label: status, value: status }))
         ];
     }
@@ -160,7 +160,7 @@ export default class JamsOpeningExplorer extends LightningElement {
     get countText() {
         const total = this.rawRows.length;
         const selected = this.selectedIds.length;
-        const base = `${total} opening${total === 1 ? '' : 's'}`;
+        const base = `${total} opening${total === 1 ? "" : "s"}`;
         return selected ? `${base}, ${selected} selected` : base;
     }
 
@@ -169,11 +169,11 @@ export default class JamsOpeningExplorer extends LightningElement {
     }
 
     get errorMessage() {
-        return this.messageOf(this.error) || 'Unable to load openings.';
+        return this.messageOf(this.error) || "Unable to load openings.";
     }
 
     messageOf(e) {
-        return (e && e.body && e.body.message) || (e && e.message) || '';
+        return (e && e.body && e.body.message) || (e && e.message) || "";
     }
 
     handleStatusChange(event) {
@@ -216,16 +216,16 @@ export default class JamsOpeningExplorer extends LightningElement {
             const outcome = await setStatus({ ids: this.selectedIds, newStatus });
             if (outcome.failed > 0) {
                 this.toast(
-                    'Some openings were not updated',
-                    `${outcome.updated} updated, ${outcome.failed} failed. ${outcome.firstError || ''}`,
-                    'warning'
+                    "Some openings were not updated",
+                    `${outcome.updated} updated, ${outcome.failed} failed. ${outcome.firstError || ""}`,
+                    "warning"
                 );
             } else {
-                this.toast('Updated', `${outcome.updated} opening(s) set to ${newStatus}.`, 'success');
+                this.toast("Updated", `${outcome.updated} opening(s) set to ${newStatus}.`, "success");
             }
             this.selectedIds = [];
         } catch (e) {
-            this.toast('Could not update the openings', this.messageOf(e), 'error');
+            this.toast("Could not update the openings", this.messageOf(e), "error");
         }
         await this.load();
     }
@@ -248,18 +248,18 @@ export default class JamsOpeningExplorer extends LightningElement {
                 parts.push(`${r.notShortlisted} skipped (only Shortlisted openings qualify)`);
             }
             if (r.failed) {
-                parts.push(`${r.failed} failed. ${r.firstError || ''}`);
+                parts.push(`${r.failed} failed. ${r.firstError || ""}`);
             }
-            let variant = 'success';
+            let variant = "success";
             if (r.failed) {
-                variant = 'error';
+                variant = "error";
             } else if (!r.created) {
-                variant = 'warning';
+                variant = "warning";
             }
-            this.toast('Draft applications', parts.join('; ') || 'Nothing to do.', variant);
+            this.toast("Draft applications", parts.join("; ") || "Nothing to do.", variant);
             this.selectedIds = [];
         } catch (e) {
-            this.toast('Could not create drafts', this.messageOf(e), 'error');
+            this.toast("Could not create drafts", this.messageOf(e), "error");
         }
         await this.load();
     }

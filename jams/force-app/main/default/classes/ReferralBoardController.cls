@@ -4,20 +4,28 @@
  * Moving a card only changes Status__c. It never sends an email or message.
  */
 public with sharing class ReferralBoardController {
-
     @TestVisible
     private static Integer maxCards = 200;
 
     public class Card {
-        @AuraEnabled public Id id;
-        @AuraEnabled public String name;
-        @AuraEnabled public String status;
-        @AuraEnabled public String relationship;
-        @AuraEnabled public String company;
-        @AuraEnabled public String jobTitle;
-        @AuraEnabled public String applicationName;
-        @AuraEnabled public Date dateAsked;
-        @AuraEnabled public String notesPreview;
+        @AuraEnabled
+        public Id id;
+        @AuraEnabled
+        public String name;
+        @AuraEnabled
+        public String status;
+        @AuraEnabled
+        public String relationship;
+        @AuraEnabled
+        public String company;
+        @AuraEnabled
+        public String jobTitle;
+        @AuraEnabled
+        public String applicationName;
+        @AuraEnabled
+        public Date dateAsked;
+        @AuraEnabled
+        public String notesPreview;
 
         public Card(Referral__c referral) {
             this.id = referral.Id;
@@ -33,10 +41,14 @@ public with sharing class ReferralBoardController {
     }
 
     public class Board {
-        @AuraEnabled public List<String> statuses = new List<String>();
-        @AuraEnabled public List<Card> cards = new List<Card>();
-        @AuraEnabled public Boolean truncated = false;
-        @AuraEnabled public Integer limitUsed = 0;
+        @AuraEnabled
+        public List<String> statuses = new List<String>();
+        @AuraEnabled
+        public List<Card> cards = new List<Card>();
+        @AuraEnabled
+        public Boolean truncated = false;
+        @AuraEnabled
+        public Integer limitUsed = 0;
     }
 
     @AuraEnabled
@@ -47,8 +59,16 @@ public with sharing class ReferralBoardController {
 
         Integer queryLimit = maxCards + 1;
         List<Referral__c> rows = [
-            SELECT Id, Name, Status__c, Relationship__c, Company__r.Name, Job_Opening__r.Name,
-                   Job_Application__r.Name, Date_Asked__c, Notes__c
+            SELECT
+                Id,
+                Name,
+                Status__c,
+                Relationship__c,
+                Company__r.Name,
+                Job_Opening__r.Name,
+                Job_Application__r.Name,
+                Date_Asked__c,
+                Notes__c
             FROM Referral__c
             WITH USER_MODE
             ORDER BY LastModifiedDate DESC
@@ -69,9 +89,7 @@ public with sharing class ReferralBoardController {
             throw fail('Unknown status: ' + newStatus);
         }
 
-        List<Referral__c> rows = [
-            SELECT Id FROM Referral__c WHERE Id = :referralId WITH USER_MODE LIMIT 1
-        ];
+        List<Referral__c> rows = [SELECT Id FROM Referral__c WHERE Id = :referralId WITH USER_MODE LIMIT 1];
         if (rows.isEmpty()) {
             throw fail('Referral not found, or you do not have access to it.');
         }
@@ -86,8 +104,16 @@ public with sharing class ReferralBoardController {
         }
 
         List<Referral__c> saved = [
-            SELECT Id, Name, Status__c, Relationship__c, Company__r.Name, Job_Opening__r.Name,
-                   Job_Application__r.Name, Date_Asked__c, Notes__c
+            SELECT
+                Id,
+                Name,
+                Status__c,
+                Relationship__c,
+                Company__r.Name,
+                Job_Opening__r.Name,
+                Job_Application__r.Name,
+                Date_Asked__c,
+                Notes__c
             FROM Referral__c
             WHERE Id = :referralId
             WITH USER_MODE

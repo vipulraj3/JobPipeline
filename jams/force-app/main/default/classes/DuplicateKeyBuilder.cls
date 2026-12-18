@@ -3,7 +3,6 @@
  * Pure functions: no SOQL, no DML.
  */
 public with sharing class DuplicateKeyBuilder {
-
     // Job_Opening__c.Duplicate_Key__c is 100 characters long.
     public static final Integer OPENING_KEY_MAX = 100;
 
@@ -33,9 +32,8 @@ public with sharing class DuplicateKeyBuilder {
         if (key.length() <= maxLength) {
             return key;
         }
-        String digest = EncodingUtil.convertToHex(
-            Crypto.generateDigest('SHA-256', Blob.valueOf(key))
-        ).left(40);
+        String digest = EncodingUtil.convertToHex(Crypto.generateDigest('SHA-256', Blob.valueOf(key)))
+            .left(40);
         return key.left(maxLength - 41) + '#' + digest;
     }
 }

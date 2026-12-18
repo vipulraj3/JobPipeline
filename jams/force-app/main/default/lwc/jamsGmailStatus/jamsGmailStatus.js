@@ -1,5 +1,5 @@
-import { LightningElement } from 'lwc';
-import getStatus from '@salesforce/apex/GmailConnection.getStatus';
+import { LightningElement } from "lwc";
+import getStatus from "@salesforce/apex/GmailConnection.getStatus";
 
 export default class JamsGmailStatus extends LightningElement {
     status;
@@ -37,10 +37,10 @@ export default class JamsGmailStatus extends LightningElement {
 
     get connectedText() {
         const email = this.status?.email;
-        return email ? 'Gmail connected as ' + email : 'Gmail connected';
+        return email ? "Gmail connected as " + email : "Gmail connected";
     }
 
     get problemText() {
-        return this.failed ? 'Could not check the Gmail connection.' : this.status?.message;
+        return this.failed ? "Could not check the Gmail connection." : this.status?.message;
     }
 }

@@ -9,25 +9,30 @@
  * ApplicationLifecycle logic. This class never sends an email.
  */
 public with sharing class InterviewTriggerHandler {
-
     private static final Set<String> PROMOTABLE_APPLICATION_STATUSES = new Set<String>{
-        'Applied', 'Follow-up Due', 'Replied'
+        'Applied',
+        'Follow-up Due',
+        'Replied'
     };
     private static final Set<String> LIVE_INTERVIEW_STATUSES = new Set<String>{
-        'Scheduled', 'Rescheduled', 'Completed'
+        'Scheduled',
+        'Rescheduled',
+        'Completed'
     };
 
     public static void afterSave(List<Interview__c> interviews, Map<Id, Interview__c> oldMap) {
         Set<Id> applicationIds = new Set<Id>();
         for (Interview__c interview : interviews) {
-            if (interview.Job_Application__c == null
-                || !LIVE_INTERVIEW_STATUSES.contains(interview.Status__c)) {
+            if (
+                interview.Job_Application__c == null || !LIVE_INTERVIEW_STATUSES.contains(interview.Status__c)
+            ) {
                 continue;
             }
             Interview__c previous = oldMap == null ? null : oldMap.get(interview.Id);
-            Boolean relevant = previous == null
-                || previous.Status__c != interview.Status__c
-                || previous.Job_Application__c != interview.Job_Application__c;
+            Boolean relevant =
+                previous == null ||
+                previous.Status__c != interview.Status__c ||
+                previous.Job_Application__c != interview.Job_Application__c;
             if (relevant) {
                 applicationIds.add(interview.Job_Application__c);
             }
@@ -40,8 +45,7 @@ public with sharing class InterviewTriggerHandler {
         for (Job_Application__c application : [
             SELECT Id
             FROM Job_Application__c
-            WHERE Id IN :applicationIds
-              AND Status__c IN :PROMOTABLE_APPLICATION_STATUSES
+            WHERE Id IN :applicationIds AND Status__c IN :PROMOTABLE_APPLICATION_STATUSES
             WITH USER_MODE
         ]) {
             toUpdate.add(new Job_Application__c(Id = application.Id, Status__c = 'Interview'));

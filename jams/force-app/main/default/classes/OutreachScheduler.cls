@@ -3,11 +3,11 @@
  * unless Automation Enabled and Outreach Enabled are both on. Scheduling is opt-in.
  */
 public with sharing class OutreachScheduler implements Schedulable {
-
     public static final String JOB_NAME = 'JAMS hiring manager outreach';
     public static final String CRON = '0 30 10 ? * MON-FRI';
 
-    @TestVisible private static String lastMessage;
+    @TestVisible
+    private static String lastMessage;
 
     public void execute(SchedulableContext context) {
         if (!JamsSettings.automationEnabled() || !OutreachConfig.enabled()) {
@@ -16,11 +16,22 @@ public with sharing class OutreachScheduler implements Schedulable {
         try {
             lastMessage = OutreachPlanner.run().message;
         } catch (Exception e) {
-            Database.insert(new Integration_Log__c(
-                Source__c = 'Gmail Send', Level__c = 'Error',
-                Message__c = ('Outreach run failed: ' + e.getTypeName() + ': ' + e.getMessage()
-                    + ' (line ' + e.getLineNumber() + ')').left(250)
-            ), false, AccessLevel.USER_MODE);
+            Database.insert(
+                new Integration_Log__c(
+                    Source__c = 'Gmail Send',
+                    Level__c = 'Error',
+                    Message__c = ('Outreach run failed: ' +
+                        e.getTypeName() +
+                        ': ' +
+                        e.getMessage() +
+                        ' (line ' +
+                        e.getLineNumber() +
+                        ')')
+                        .left(250)
+                ),
+                false,
+                AccessLevel.USER_MODE
+            );
         }
     }
 

@@ -12,18 +12,24 @@
         </div>
 
         <template lwc:if={loaded}>
-            <div class="slds-p-horizontal_medium slds-p-bottom_x-small slds-text-body_small slds-text-color_weak">
-                Drag a card to another column, or use the card menu. Moving a card only changes its status;
-                it never contacts anyone.
+            <div
+                class="slds-p-horizontal_medium slds-p-bottom_x-small slds-text-body_small slds-text-color_weak"
+            >
+                Drag a card to another column, or use the card menu. Moving a card only changes its status; it
+                never contacts anyone.
             </div>
             <template lwc:if={truncated}>
-                <div class="slds-p-horizontal_medium slds-p-bottom_x-small slds-text-color_error slds-text-body_small">
+                <div
+                    class="slds-p-horizontal_medium slds-p-bottom_x-small slds-text-color_error slds-text-body_small"
+                >
                     Showing the {limitUsed} most recently changed referrals. Older ones are not on the board.
                 </div>
             </template>
             <template lwc:if={hasNoCards}>
                 <div class="slds-p-horizontal_medium slds-p-bottom_x-small">
-                    <div class="empty">No referrals yet. Use New referral when you ask someone to refer you.</div>
+                    <div class="empty">
+                        No referrals yet. Use New referral when you ask someone to refer you.
+                    </div>
                 </div>
             </template>
 
@@ -51,7 +57,9 @@
                                 ondragend={handleDragEnd}
                             >
                                 <div class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
-                                    <a href="#" class="card-name" data-id={card.id} onclick={handleOpen}>{card.name}</a>
+                                    <a href="#" class="card-name" data-id={card.id} onclick={handleOpen}
+                                        >{card.name}</a
+                                    >
                                     <lightning-button-menu
                                         alternative-text="Move to"
                                         icon-size="x-small"

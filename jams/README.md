@@ -12,7 +12,7 @@ Two things in here send email, and they are not guarded the same way.
 
 - **Recruiter email** (drafts, follow-ups, the digest) is test-mode only. Every message goes to the
   test recipient (JAMS Test Setting) or your own mailbox, never to a recruiter.
-- **Hiring manager outreach** (Phase 25) *can* email real people. It is off by default and needs
+- **Hiring manager outreach** (Phase 25) _can_ email real people. It is off by default and needs
   three switches: `Automation Enabled`, `Outreach Enabled`, and `Send To Real Hiring Managers`.
   With the third on, emails go to the hiring manager. **JAMS test mode does not gate this path** —
   see [ADR 0001](docs/adr/0001-test-mode-only-sending.md).
@@ -24,28 +24,28 @@ Everything else stays off until you turn it on.
 
 ## What's in the app
 
-| Tab / place | What it does |
-|---|---|
-| Dashboard | Counts, follow-ups due, replies, status breakdown, Gmail status |
-| Opening Explorer | Search, filter and shortlist job openings; create application drafts |
-| Import Openings | CSV import of openings, with duplicate detection |
-| Pipeline | Kanban of applications by status |
-| Interview Panel | Upcoming interviews, outcomes to record, round counts |
-| Referral Board | Kanban of referral requests |
-| Ops Center | Health, drafts to approve and test-send, emails to check, recent problems, retries |
-| Job Application page | Email composer, interview timeline, reply suggestions |
-| Reports / Dashboards | JAMS Reports folder (8 reports) and the JAMS Overview dashboard |
+| Tab / place          | What it does                                                                       |
+| -------------------- | ---------------------------------------------------------------------------------- |
+| Dashboard            | Counts, follow-ups due, replies, status breakdown, Gmail status                    |
+| Opening Explorer     | Search, filter and shortlist job openings; create application drafts               |
+| Import Openings      | CSV import of openings, with duplicate detection                                   |
+| Pipeline             | Kanban of applications by status                                                   |
+| Interview Panel      | Upcoming interviews, outcomes to record, round counts                              |
+| Referral Board       | Kanban of referral requests                                                        |
+| Ops Center           | Health, drafts to approve and test-send, emails to check, recent problems, retries |
+| Job Application page | Email composer, interview timeline, reply suggestions                              |
+| Reports / Dashboards | JAMS Reports folder (8 reports) and the JAMS Overview dashboard                    |
 
 Five background jobs sit behind all of this. Deploying the code does not start any of them; you
 schedule each one yourself.
 
-| Job | When | What it does |
-|---|---|---|
-| Daily job search | 08:30 | Remotive, Adzuna, Jooble, JSearch in turn, then a digest to your own mailbox |
-| Reply check | every 4 hours | Reads Gmail threads and records replies |
-| Follow-up planner | daily | Writes follow-up drafts; sends nothing |
-| Hiring manager outreach | weekdays 10:30 | The only job that can email someone else |
-| Retry runner | hourly | Re-runs failed reads only, never a send |
+| Job                     | When           | What it does                                                                 |
+| ----------------------- | -------------- | ---------------------------------------------------------------------------- |
+| Daily job search        | 08:30          | Remotive, Adzuna, Jooble, JSearch in turn, then a digest to your own mailbox |
+| Reply check             | every 4 hours  | Reads Gmail threads and records replies                                      |
+| Follow-up planner       | daily          | Writes follow-up drafts; sends nothing                                       |
+| Hiring manager outreach | weekdays 10:30 | The only job that can email someone else                                     |
+| Retry runner            | hourly         | Re-runs failed reads only, never a send                                      |
 
 ## Repository layout
 
@@ -80,12 +80,12 @@ or it refuses to run.
 
 ## Where the keys live
 
-| Key | Stored in | Seen by Apex? |
-|---|---|---|
-| Gmail OAuth | `Gmail_API` named credential | no |
-| JSearch | `JAMS_JSearch` external credential, parameter `ApiKey` | no |
-| Adzuna App Key, Jooble | `JAMS Credential` record `Default`, Encrypted Text | yes — their APIs need the key in the URL |
-| Adzuna App Id | same record, plain text (a public identifier, not a secret) | yes |
+| Key                    | Stored in                                                   | Seen by Apex?                            |
+| ---------------------- | ----------------------------------------------------------- | ---------------------------------------- |
+| Gmail OAuth            | `Gmail_API` named credential                                | no                                       |
+| JSearch                | `JAMS_JSearch` external credential, parameter `ApiKey`      | no                                       |
+| Adzuna App Key, Jooble | `JAMS Credential` record `Default`, Encrypted Text          | yes — their APIs need the key in the URL |
+| Adzuna App Id          | same record, plain text (a public identifier, not a secret) | yes                                      |
 
 The old `Adzuna Credential` and `Job Feed Keys` custom settings are dead now and safe to delete in
 Setup. Don't move the keys back into a custom setting: a custom setting cannot hold an Encrypted

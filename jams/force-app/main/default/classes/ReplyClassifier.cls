@@ -4,7 +4,6 @@
  * nothing in JAMS acts on it unless the user accepts it.
  */
 public with sharing class ReplyClassifier {
-
     public static final String INTERVIEW = 'Interview invite';
     public static final String REJECTION = 'Rejection';
     public static final String OFFER = 'Offer';
@@ -14,30 +13,70 @@ public with sharing class ReplyClassifier {
 
     // Checked in this order, so on a tie the earlier category wins.
     private static final List<String> PRIORITY = new List<String>{
-        AUTO_REPLY, OFFER, REJECTION, INTERVIEW, INFO
+        AUTO_REPLY,
+        OFFER,
+        REJECTION,
+        INTERVIEW,
+        INFO
     };
 
     private static final Map<String, List<String>> PHRASES = new Map<String, List<String>>{
         AUTO_REPLY => new List<String>{
-            'out of office', 'out of the office', 'automatic reply', 'auto-reply', 'autoreply',
-            'auto reply', 'away from the office', 'on annual leave', 'limited access to email'
+            'out of office',
+            'out of the office',
+            'automatic reply',
+            'auto-reply',
+            'autoreply',
+            'auto reply',
+            'away from the office',
+            'on annual leave',
+            'limited access to email'
         },
         OFFER => new List<String>{
-            'offer letter', 'pleased to offer', 'job offer', 'offer of employment',
-            'compensation package', 'extend an offer', 'welcome aboard'
+            'offer letter',
+            'pleased to offer',
+            'job offer',
+            'offer of employment',
+            'compensation package',
+            'extend an offer',
+            'welcome aboard'
         },
         REJECTION => new List<String>{
-            'unfortunately', 'not moving forward', 'not be moving forward', 'other candidates',
-            'decided to proceed with', 'position has been filled', 'not been selected',
-            'regret to inform', 'will not be proceeding', 'not to proceed', 'not a fit'
+            'unfortunately',
+            'not moving forward',
+            'not be moving forward',
+            'other candidates',
+            'decided to proceed with',
+            'position has been filled',
+            'not been selected',
+            'regret to inform',
+            'will not be proceeding',
+            'not to proceed',
+            'not a fit'
         },
         INTERVIEW => new List<String>{
-            'interview', 'schedule a call', 'your availability', 'available for a call',
-            'calendly', 'next round', 'technical round', 'phone screen', 'meet with', 'time slot'
+            'interview',
+            'schedule a call',
+            'your availability',
+            'available for a call',
+            'calendly',
+            'next round',
+            'technical round',
+            'phone screen',
+            'meet with',
+            'time slot'
         },
         INFO => new List<String>{
-            'could you share', 'please share', 'please send', 'updated resume', 'updated cv',
-            'notice period', 'expected ctc', 'current ctc', 'salary expectation', 'portfolio'
+            'could you share',
+            'please share',
+            'please send',
+            'updated resume',
+            'updated cv',
+            'notice period',
+            'expected ctc',
+            'current ctc',
+            'salary expectation',
+            'portfolio'
         }
     };
 

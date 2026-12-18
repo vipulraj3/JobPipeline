@@ -3,7 +3,6 @@
  * Every getter has a safe fallback: automation OFF, test mode ON.
  */
 public with sharing class JamsSettings {
-
     public static final String RECORD_NAME = 'Default';
 
     @TestVisible
@@ -66,9 +65,9 @@ public with sharing class JamsSettings {
 
     @TestVisible
     private static final String DEFAULT_PREFERRED_COMPANIES =
-        'Accenture, Deloitte, Infosys, Tata Consultancy Services, TCS, Wipro, Cognizant, Capgemini, IBM, '
-        + 'Salesforce, PwC, EY, KPMG, HCL Technologies, HCLTech, Tech Mahindra, Genpact, Oracle, Microsoft, '
-        + 'Google, Amazon, Cisco, SAP, Adobe, Persistent Systems, LTIMindtree, Mphasis, NTT Data, Coforge';
+        'Accenture, Deloitte, Infosys, Tata Consultancy Services, TCS, Wipro, Cognizant, Capgemini, IBM, ' +
+        'Salesforce, PwC, EY, KPMG, HCL Technologies, HCLTech, Tech Mahindra, Genpact, Oracle, Microsoft, ' +
+        'Google, Amazon, Cisco, SAP, Adobe, Persistent Systems, LTIMindtree, Mphasis, NTT Data, Coforge';
 
     private static Integer asInteger(Decimal value, Integer fallback) {
         return value == null ? fallback : value.intValue();

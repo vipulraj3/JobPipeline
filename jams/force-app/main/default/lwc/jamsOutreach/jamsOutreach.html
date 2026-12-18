@@ -3,7 +3,10 @@
         <section class="hero">
             <div>
                 <h1 class="title">Hiring manager outreach</h1>
-                <p class="sub">First email for openings scoring {minScoreText}+, one follow-up after {followUpText} working days if there is no reply.</p>
+                <p class="sub">
+                    First email for openings scoring {minScoreText}+, one follow-up after {followUpText}
+                    working days if there is no reply.
+                </p>
             </div>
             <div class="actions">
                 <template lwc:if={confirmingRun}>
@@ -14,7 +17,9 @@
                         <template lwc:else>
                             <strong>Trial run to your test address. Continue?</strong>
                         </template>
-                        <button class="btn btn-danger" onclick={handleConfirmRun} disabled={busy}>Yes, run outreach</button>
+                        <button class="btn btn-danger" onclick={handleConfirmRun} disabled={busy}>
+                            Yes, run outreach
+                        </button>
                         <button class="btn" onclick={handleCancelRun}>Cancel</button>
                     </span>
                 </template>
@@ -22,10 +27,16 @@
                     <button class="btn" onclick={handleRun} disabled={busy}>Run now</button>
                 </template>
                 <template lwc:if={scheduledOff}>
-                    <button class="btn" onclick={handleSchedule} disabled={busy}>Schedule weekdays 10:30</button>
+                    <button class="btn" onclick={handleSchedule} disabled={busy}>
+                        Schedule weekdays 10:30
+                    </button>
                 </template>
                 <button class="icon-btn" title="Refresh" aria-label="Refresh" onclick={load}>
-                    <lightning-icon icon-name="utility:refresh" size="x-small" variant="inverse"></lightning-icon>
+                    <lightning-icon
+                        icon-name="utility:refresh"
+                        size="x-small"
+                        variant="inverse"
+                    ></lightning-icon>
                 </button>
             </div>
         </section>
@@ -46,17 +57,38 @@
             </template>
 
             <section class="kpis">
-                <div class="kpi"><div class="kpi-label">Sent today</div><div class="kpi-value">{ov.sentToday}<span class="of"> / {ov.dailyLimit}</span></div></div>
-                <div class="kpi"><div class="kpi-label">Hiring managers</div><div class="kpi-value">{ov.managers}</div></div>
-                <div class="kpi"><div class="kpi-label">Waiting for reply</div><div class="kpi-value">{ov.awaitingReply}</div></div>
-                <div class="kpi"><div class="kpi-label">Replied</div><div class="kpi-value">{ov.replied}</div></div>
+                <div class="kpi">
+                    <div class="kpi-label">Sent today</div>
+                    <div class="kpi-value">{ov.sentToday}<span class="of"> / {ov.dailyLimit}</span></div>
+                </div>
+                <div class="kpi">
+                    <div class="kpi-label">Hiring managers</div>
+                    <div class="kpi-value">{ov.managers}</div>
+                </div>
+                <div class="kpi">
+                    <div class="kpi-label">Waiting for reply</div>
+                    <div class="kpi-value">{ov.awaitingReply}</div>
+                </div>
+                <div class="kpi">
+                    <div class="kpi-label">Replied</div>
+                    <div class="kpi-value">{ov.replied}</div>
+                </div>
             </section>
 
             <section class="grid">
                 <div class="panel">
                     <h2 class="panel-title">Import hiring managers</h2>
-                    <p class="muted">CSV with a header row and the columns <b>name</b>, <b>email</b> and <b>company</b>. Addresses already in JAMS are skipped.</p>
-                    <lightning-input type="file" label="CSV file" accept=".csv,text/csv" onchange={handleFile} disabled={busy}></lightning-input>
+                    <p class="muted">
+                        CSV with a header row and the columns <b>name</b>, <b>email</b> and <b>company</b>.
+                        Addresses already in JAMS are skipped.
+                    </p>
+                    <lightning-input
+                        type="file"
+                        label="CSV file"
+                        accept=".csv,text/csv"
+                        onchange={handleFile}
+                        disabled={busy}
+                    ></lightning-input>
                     <template lwc:if={importResult}>
                         <div class="result">
                             <div class="result-line">{importResult.message}</div>
@@ -76,14 +108,24 @@
                     <template lwc:if={hasRows}>
                         <table class="table">
                             <thead>
-                                <tr><th>Company</th><th>Manager</th><th>Email</th><th>Status</th><th>When</th></tr>
+                                <tr>
+                                    <th>Company</th>
+                                    <th>Manager</th>
+                                    <th>Email</th>
+                                    <th>Status</th>
+                                    <th>When</th>
+                                </tr>
                             </thead>
                             <tbody>
                                 <template for:each={rows} for:item="r">
                                     <tr key={r.logId}>
                                         <td><a href={r.appUrl} title={r.jobTitle}>{r.company}</a></td>
                                         <td>{r.manager}</td>
-                                        <td>{r.type}<template lwc:if={r.trial}><span class="tag">trial</span></template></td>
+                                        <td>
+                                            {r.type}<template lwc:if={r.trial}
+                                                ><span class="tag">trial</span></template
+                                            >
+                                        </td>
                                         <td><span class={r.statusClass}>{r.statusText}</span></td>
                                         <td class="muted">{r.when}</td>
                                     </tr>
@@ -101,7 +143,9 @@
             <div class="panel error">{errorText}</div>
         </template>
         <template lwc:else>
-            <div class="loading"><lightning-spinner alternative-text="Loading" size="small"></lightning-spinner></div>
+            <div class="loading">
+                <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+            </div>
         </template>
     </div>
 </template>

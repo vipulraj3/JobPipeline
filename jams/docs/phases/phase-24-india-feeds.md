@@ -2,16 +2,16 @@
 
 ## What it adds
 
-| Piece | What it does |
-|---|---|
-| `JoobleFeed` | Jooble's official REST API, India (`in.jooble.org`), keywords "salesforce developer", location India, up to 50 jobs. Source = Jooble. |
-| `JSearchFeed` | JSearch by OpenWeb Ninja (Google for Jobs), `country=in`, jobs from the last week. Covers listings first posted on LinkedIn, Naukri, Indeed and company career pages. One request per run (free plan: 200 a month). Source = JSearch. |
-| `FeedOpeningSaver` | Shared relevance check, city mapping, duplicate skip and save for the two new feeds. |
-| `ResumeProfile` | Your resume as skills. Adds up to +15 for resume skills found in a posting (3 each), +10 for fresher wording, and -5 per specialist skill you don't have yet (down to -10). |
-| `JobScorer` | Match Score now includes the resume fit. Existing rules and the senior cap of 40 are unchanged. |
-| `Job_Feed_Key__c` | Hierarchy custom setting "Job Feed Keys" holding your Jooble and JSearch keys. Typed in Setup only. |
-| Remote sites | `https://in.jooble.org`, `https://api.openwebninja.com` |
-| `Source__c` | New values Jooble and JSearch. |
+| Piece              | What it does                                                                                                                                                                                                                          |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `JoobleFeed`       | Jooble's official REST API, India (`in.jooble.org`), keywords "salesforce developer", location India, up to 50 jobs. Source = Jooble.                                                                                                 |
+| `JSearchFeed`      | JSearch by OpenWeb Ninja (Google for Jobs), `country=in`, jobs from the last week. Covers listings first posted on LinkedIn, Naukri, Indeed and company career pages. One request per run (free plan: 200 a month). Source = JSearch. |
+| `FeedOpeningSaver` | Shared relevance check, city mapping, duplicate skip and save for the two new feeds.                                                                                                                                                  |
+| `ResumeProfile`    | Your resume as skills. Adds up to +15 for resume skills found in a posting (3 each), +10 for fresher wording, and -5 per specialist skill you don't have yet (down to -10).                                                           |
+| `JobScorer`        | Match Score now includes the resume fit. Existing rules and the senior cap of 40 are unchanged.                                                                                                                                       |
+| `Job_Feed_Key__c`  | Hierarchy custom setting "Job Feed Keys" holding your Jooble and JSearch keys. Typed in Setup only.                                                                                                                                   |
+| Remote sites       | `https://in.jooble.org`, `https://api.openwebninja.com`                                                                                                                                                                               |
+| `Source__c`        | New values Jooble and JSearch.                                                                                                                                                                                                        |
 
 Daily chain: Remotive, Adzuna, Jooble, JSearch, then the digest. Jooble and JSearch failures are retried like Remotive and Adzuna.
 

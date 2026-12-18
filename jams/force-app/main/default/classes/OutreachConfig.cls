@@ -3,11 +3,22 @@
  * (emails go to your test recipient), 10 a day, Match Score 70+, follow-up after 3 working days.
  */
 public with sharing class OutreachConfig {
-
-    @TestVisible private static Outreach_Setting__c testOverride;
+    @TestVisible
+    private static Outreach_Setting__c testOverride;
 
     private static final Set<String> COMPANY_NOISE = new Set<String>{
-        'limited', 'ltd', 'pvt', 'private', 'inc', 'llc', 'llp', 'india', 'corp', 'corporation', 'co', 'the'
+        'limited',
+        'ltd',
+        'pvt',
+        'private',
+        'inc',
+        'llc',
+        'llp',
+        'india',
+        'corp',
+        'corporation',
+        'co',
+        'the'
     };
 
     private static Outreach_Setting__c current() {

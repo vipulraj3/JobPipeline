@@ -1,12 +1,12 @@
-import { LightningElement } from 'lwc';
-import { NavigationMixin } from 'lightning/navigation';
-import getUpcoming from '@salesforce/apex/InterviewPanelController.getUpcoming';
-import getSummary from '@salesforce/apex/InterviewPanelController.getSummary';
+import { LightningElement } from "lwc";
+import { NavigationMixin } from "lightning/navigation";
+import getUpcoming from "@salesforce/apex/InterviewPanelController.getUpcoming";
+import getSummary from "@salesforce/apex/InterviewPanelController.getSummary";
 
 const MODE_ICONS = {
-    Phone: 'utility:call',
-    Video: 'utility:video',
-    Onsite: 'utility:location'
+    Phone: "utility:call",
+    Video: "utility:video",
+    Onsite: "utility:location"
 };
 
 export default class JamsInterviewPanel extends NavigationMixin(LightningElement) {
@@ -42,10 +42,16 @@ export default class JamsInterviewPanel extends NavigationMixin(LightningElement
     get tiles() {
         const s = this.summary;
         return [
-            this.tile('week', 'Interviews this week', s.interviewsThisWeek, 'Next 7 days', false),
-            this.tile('outcome', 'Awaiting outcome', s.awaitingOutcome, 'Held, result not recorded', s.awaitingOutcome > 0),
-            this.tile('refs', 'Referrals open', s.referralsOpen, 'Asked, agreed or submitted', false),
-            this.tile('offers', 'Offers', s.offers, 'Applications at Offer', false)
+            this.tile("week", "Interviews this week", s.interviewsThisWeek, "Next 7 days", false),
+            this.tile(
+                "outcome",
+                "Awaiting outcome",
+                s.awaitingOutcome,
+                "Held, result not recorded",
+                s.awaitingOutcome > 0
+            ),
+            this.tile("refs", "Referrals open", s.referralsOpen, "Asked, agreed or submitted", false),
+            this.tile("offers", "Offers", s.offers, "Applications at Offer", false)
         ];
     }
 
@@ -55,7 +61,7 @@ export default class JamsInterviewPanel extends NavigationMixin(LightningElement
             label,
             value,
             hint,
-            valueClass: alert ? 'tile-value tile-alert' : 'tile-value'
+            valueClass: alert ? "tile-value tile-alert" : "tile-value"
         };
     }
 
@@ -79,23 +85,23 @@ export default class JamsInterviewPanel extends NavigationMixin(LightningElement
             return {
                 id: item.id,
                 name: item.name,
-                company: item.company || 'No company',
-                jobTitle: item.jobTitle || item.applicationName || '',
-                round: item.round || 'Round not set',
+                company: item.company || "No company",
+                jobTitle: item.jobTitle || item.applicationName || "",
+                round: item.round || "Round not set",
                 interviewer: item.interviewer,
                 prepPreview: item.prepPreview,
-                modeLabel: item.mode || 'Mode not set',
-                modeIcon: MODE_ICONS[item.mode] || 'utility:event',
+                modeLabel: item.mode || "Mode not set",
+                modeIcon: MODE_ICONS[item.mode] || "utility:event",
                 scheduledAt: item.scheduledAt,
                 hasDate: !!when,
-                day: when ? String(when.getDate()) : '–',
-                month: when ? when.toLocaleString(undefined, { month: 'short' }) : '',
+                day: when ? String(when.getDate()) : "–",
+                month: when ? when.toLocaleString(undefined, { month: "short" }) : "",
                 needsOutcome: item.needsOutcome,
-                statusLabel: item.needsOutcome ? 'Needs outcome' : 'Scheduled',
+                statusLabel: item.needsOutcome ? "Needs outcome" : "Scheduled",
                 statusClass: item.needsOutcome
-                    ? 'slds-badge slds-theme_warning'
-                    : 'slds-badge slds-theme_info',
-                cardClass: item.needsOutcome ? 'card card-warn' : 'card'
+                    ? "slds-badge slds-theme_warning"
+                    : "slds-badge slds-theme_info",
+                cardClass: item.needsOutcome ? "card card-warn" : "card"
             };
         });
     }
@@ -105,7 +111,7 @@ export default class JamsInterviewPanel extends NavigationMixin(LightningElement
     }
 
     get errorMessage() {
-        return (this.error && this.error.body && this.error.body.message) || 'Unable to load interviews.';
+        return (this.error && this.error.body && this.error.body.message) || "Unable to load interviews.";
     }
 
     handleRefresh() {
@@ -114,19 +120,19 @@ export default class JamsInterviewPanel extends NavigationMixin(LightningElement
 
     handleNew() {
         this[NavigationMixin.Navigate]({
-            type: 'standard__objectPage',
-            attributes: { objectApiName: 'Interview__c', actionName: 'new' }
+            type: "standard__objectPage",
+            attributes: { objectApiName: "Interview__c", actionName: "new" }
         });
     }
 
     handleOpen(event) {
         event.preventDefault();
         this[NavigationMixin.Navigate]({
-            type: 'standard__recordPage',
+            type: "standard__recordPage",
             attributes: {
                 recordId: event.currentTarget.dataset.id,
-                objectApiName: 'Interview__c',
-                actionName: 'view'
+                objectApiName: "Interview__c",
+                actionName: "view"
             }
         });
     }

@@ -11,7 +11,9 @@
 
         <template lwc:if={ready}>
             <div class="slds-p-horizontal_medium slds-p-bottom_medium">
-                <div class="note">Suggestions are rule-based guesses. Nothing changes unless you accept one.</div>
+                <div class="note">
+                    Suggestions are rule-based guesses. Nothing changes unless you accept one.
+                </div>
                 <template lwc:if={isEmpty}>
                     <div class="empty">No replies yet.</div>
                 </template>
@@ -100,7 +102,9 @@
         </template>
 
         <template lwc:if={hasError}>
-            <div class="slds-p-horizontal_medium slds-p-bottom_medium slds-text-color_error">{errorMessage}</div>
+            <div class="slds-p-horizontal_medium slds-p-bottom_medium slds-text-color_error">
+                {errorMessage}
+            </div>
         </template>
 
         <template lwc:if={busy}>

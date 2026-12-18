@@ -9,18 +9,25 @@
  * contacting this person is appropriate. The importer cannot do either, so it must not claim to.
  */
 public with sharing class RecruiterCsvImporter {
-
-    @TestVisible private static final Integer MAX_ROWS = 500;
-    private static final Pattern EMAIL_PATTERN =
-        Pattern.compile('^[A-Za-z0-9._%+\\-]+@[A-Za-z0-9.\\-]+\\.[A-Za-z]{2,}$');
+    @TestVisible
+    private static final Integer MAX_ROWS = 500;
+    private static final Pattern EMAIL_PATTERN = Pattern.compile(
+        '^[A-Za-z0-9._%+\\-]+@[A-Za-z0-9.\\-]+\\.[A-Za-z]{2,}$'
+    );
 
     public class Result {
-        @AuraEnabled public Integer created = 0;
-        @AuraEnabled public Integer duplicates = 0;
-        @AuraEnabled public Integer invalid = 0;
-        @AuraEnabled public Integer companiesCreated = 0;
-        @AuraEnabled public List<String> problems = new List<String>();
-        @AuraEnabled public String message;
+        @AuraEnabled
+        public Integer created = 0;
+        @AuraEnabled
+        public Integer duplicates = 0;
+        @AuraEnabled
+        public Integer invalid = 0;
+        @AuraEnabled
+        public Integer companiesCreated = 0;
+        @AuraEnabled
+        public List<String> problems = new List<String>();
+        @AuraEnabled
+        public String message;
     }
 
     private class Row {
@@ -50,7 +57,9 @@ public with sharing class RecruiterCsvImporter {
             String h = header[i].toLowerCase().trim();
             if (emailCol < 0 && h.contains('mail')) {
                 emailCol = i;
-            } else if (companyCol < 0 && (h.contains('company') || h.contains('organi') || h.contains('employer'))) {
+            } else if (
+                companyCol < 0 && (h.contains('company') || h.contains('organi') || h.contains('employer'))
+            ) {
                 companyCol = i;
             } else if (nameCol < 0 && h.contains('name')) {
                 nameCol = i;
@@ -77,10 +86,13 @@ public with sharing class RecruiterCsvImporter {
             row.name = cell(cells, nameCol);
             row.email = cell(cells, emailCol) == null ? null : cell(cells, emailCol).toLowerCase();
             row.company = cell(cells, companyCol);
-            String problem = row.name == null ? 'name is missing'
-                : row.company == null ? 'company is missing'
-                : (row.email == null || !EMAIL_PATTERN.matcher(row.email).matches()) ? 'email is not valid'
-                : null;
+            String problem = row.name == null
+                ? 'name is missing'
+                : row.company == null
+                      ? 'company is missing'
+                      : (row.email == null || !EMAIL_PATTERN.matcher(row.email).matches())
+                            ? 'email is not valid'
+                            : null;
             if (problem != null) {
                 r.invalid++;
                 addProblem(r, 'Row ' + row.line + ': ' + problem + '.');
@@ -99,7 +111,12 @@ public with sharing class RecruiterCsvImporter {
         }
 
         Set<String> known = new Set<String>();
-        for (Recruiter__c existing : [SELECT Email__c FROM Recruiter__c WHERE Email__c IN :seen WITH USER_MODE]) {
+        for (Recruiter__c existing : [
+            SELECT Email__c
+            FROM Recruiter__c
+            WHERE Email__c IN :seen
+            WITH USER_MODE
+        ]) {
             known.add(existing.Email__c.toLowerCase());
         }
         List<Row> fresh = new List<Row>();
@@ -116,7 +133,13 @@ public with sharing class RecruiterCsvImporter {
         }
 
         Map<String, Id> companyByKey = new Map<String, Id>();
-        for (Company__c c : [SELECT Id, Name FROM Company__c WITH USER_MODE ORDER BY CreatedDate ASC LIMIT 10000]) {
+        for (Company__c c : [
+            SELECT Id, Name
+            FROM Company__c
+            WITH USER_MODE
+            ORDER BY CreatedDate ASC
+            LIMIT 10000
+        ]) {
             String key = OutreachConfig.normalizeCompany(c.Name);
             if (key != '' && !companyByKey.containsKey(key)) {
                 companyByKey.put(key, c.Id);
@@ -157,13 +180,18 @@ public with sharing class RecruiterCsvImporter {
                 addProblem(r, 'Row ' + row.line + ': the company could not be saved.');
                 continue;
             }
-            recruiters.add(new Recruiter__c(
-                Name = row.name.left(80), Email__c = row.email, Company__c = companyId,
-                // NOT verified. Email_Verified__c is the only gate between outreach and a real
-                // person's inbox; a format regex is not verification. Tick it per record once
-                // you have actually confirmed the address.
-                Email_Verified__c = false, Email_Source__c = 'Other'
-            ));
+            recruiters.add(
+                new Recruiter__c(
+                    Name = row.name.left(80),
+                    Email__c = row.email,
+                    Company__c = companyId,
+                    // NOT verified. Email_Verified__c is the only gate between outreach and a real
+                    // person's inbox; a format regex is not verification. Tick it per record once
+                    // you have actually confirmed the address.
+                    Email_Verified__c = false,
+                    Email_Source__c = 'Other'
+                )
+            );
             pending.add(row);
         }
         List<Database.SaveResult> results = Database.insert(recruiters, false, AccessLevel.USER_MODE);
@@ -181,13 +209,18 @@ public with sharing class RecruiterCsvImporter {
 
     @TestVisible
     private static String verifyReminder(Result r) {
-        return r.created == 0 ? '' :
-            ' They are not verified yet: tick "Email Verified" on each one you have checked before outreach can email it.';
+        return r.created == 0
+            ? ''
+            : ' They are not verified yet: tick "Email Verified" on each one you have checked before outreach can email it.';
     }
 
     private static String summary(Result r) {
-        return r.created + ' hiring manager(s) added, ' + r.duplicates + ' already known, '
-            + r.invalid + ' row(s) skipped.';
+        return r.created +
+            ' hiring manager(s) added, ' +
+            r.duplicates +
+            ' already known, ' +
+            r.invalid +
+            ' row(s) skipped.';
     }
 
     private static void addProblem(Result r, String problem) {

@@ -5,19 +5,26 @@
  * ApplicationLifecycle trigger logic fills the follow-up dates.
  */
 public with sharing class PipelineController {
-
     @TestVisible
     private static Integer maxCards = 200;
 
     public class Card {
-        @AuraEnabled public Id id;
-        @AuraEnabled public String name;
-        @AuraEnabled public String status;
-        @AuraEnabled public String company;
-        @AuraEnabled public String jobTitle;
-        @AuraEnabled public String channel;
-        @AuraEnabled public Date appliedDate;
-        @AuraEnabled public Date nextFollowUpDate;
+        @AuraEnabled
+        public Id id;
+        @AuraEnabled
+        public String name;
+        @AuraEnabled
+        public String status;
+        @AuraEnabled
+        public String company;
+        @AuraEnabled
+        public String jobTitle;
+        @AuraEnabled
+        public String channel;
+        @AuraEnabled
+        public Date appliedDate;
+        @AuraEnabled
+        public Date nextFollowUpDate;
 
         public Card(Job_Application__c application) {
             this.id = application.Id;
@@ -32,10 +39,14 @@ public with sharing class PipelineController {
     }
 
     public class Board {
-        @AuraEnabled public List<String> statuses = new List<String>();
-        @AuraEnabled public List<Card> cards = new List<Card>();
-        @AuraEnabled public Boolean truncated = false;
-        @AuraEnabled public Integer limitUsed = 0;
+        @AuraEnabled
+        public List<String> statuses = new List<String>();
+        @AuraEnabled
+        public List<Card> cards = new List<Card>();
+        @AuraEnabled
+        public Boolean truncated = false;
+        @AuraEnabled
+        public Integer limitUsed = 0;
     }
 
     @AuraEnabled
@@ -46,8 +57,15 @@ public with sharing class PipelineController {
 
         Integer queryLimit = maxCards + 1;
         List<Job_Application__c> rows = [
-            SELECT Id, Name, Status__c, Company__r.Name, Job_Opening__r.Name,
-                   Channel__c, Applied_Date__c, Next_Follow_Up_Date__c
+            SELECT
+                Id,
+                Name,
+                Status__c,
+                Company__r.Name,
+                Job_Opening__r.Name,
+                Channel__c,
+                Applied_Date__c,
+                Next_Follow_Up_Date__c
             FROM Job_Application__c
             WITH USER_MODE
             ORDER BY LastModifiedDate DESC
@@ -69,7 +87,11 @@ public with sharing class PipelineController {
         }
 
         List<Job_Application__c> rows = [
-            SELECT Id FROM Job_Application__c WHERE Id = :applicationId WITH USER_MODE LIMIT 1
+            SELECT Id
+            FROM Job_Application__c
+            WHERE Id = :applicationId
+            WITH USER_MODE
+            LIMIT 1
         ];
         if (rows.isEmpty()) {
             throw fail('Application not found, or you do not have access to it.');
@@ -85,8 +107,15 @@ public with sharing class PipelineController {
         }
 
         List<Job_Application__c> saved = [
-            SELECT Id, Name, Status__c, Company__r.Name, Job_Opening__r.Name,
-                   Channel__c, Applied_Date__c, Next_Follow_Up_Date__c
+            SELECT
+                Id,
+                Name,
+                Status__c,
+                Company__r.Name,
+                Job_Opening__r.Name,
+                Channel__c,
+                Applied_Date__c,
+                Next_Follow_Up_Date__c
             FROM Job_Application__c
             WHERE Id = :applicationId
             WITH USER_MODE

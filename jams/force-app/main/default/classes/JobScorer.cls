@@ -16,38 +16,89 @@
  * No score (left blank for your review): no location at all.
  */
 public with sharing class JobScorer {
-
     public class Result {
         public Integer score;
         public List<String> reasons = new List<String>();
     }
 
-    @TestVisible private static final Integer NOT_FRESHER_CAP = 40;
+    @TestVisible
+    private static final Integer NOT_FRESHER_CAP = 40;
 
     private static final Map<String, Integer> CITY_POINTS = new Map<String, Integer>{
-        'Pune' => 15, 'Hyderabad' => 12, 'Bengaluru' => 10, 'Noida' => 8, 'Gurugram' => 6
+        'Pune' => 15,
+        'Hyderabad' => 12,
+        'Bengaluru' => 10,
+        'Noida' => 8,
+        'Gurugram' => 6
     };
     private static final List<String> SKILL_WORDS = new List<String>{
-        'salesforce', 'sfdc', 'apex', 'lwc', 'lightning web'
+        'salesforce',
+        'sfdc',
+        'apex',
+        'lwc',
+        'lightning web'
     };
     private static final List<String> OPEN_TO_INDIA = new List<String>{
-        'worldwide', 'anywhere', 'global', 'india', 'asia', 'apac', 'not stated'
+        'worldwide',
+        'anywhere',
+        'global',
+        'india',
+        'asia',
+        'apac',
+        'not stated'
     };
     private static final List<String> INDIAN_PLACES = new List<String>{
-        'india', 'mumbai', 'chennai', 'delhi', 'kolkata', 'ahmedabad', 'kochi', 'cochin', 'coimbatore',
-        'chandigarh', 'jaipur', 'indore', 'nagpur', 'vadodara', 'thiruvananthapuram', 'trivandrum',
-        'bhubaneswar', 'mysuru', 'mysore', 'lucknow', 'visakhapatnam', 'vizag', 'navi mumbai', 'thane',
-        'pune', 'hyderabad', 'bengaluru', 'bangalore', 'noida', 'gurugram', 'gurgaon'
+        'india',
+        'mumbai',
+        'chennai',
+        'delhi',
+        'kolkata',
+        'ahmedabad',
+        'kochi',
+        'cochin',
+        'coimbatore',
+        'chandigarh',
+        'jaipur',
+        'indore',
+        'nagpur',
+        'vadodara',
+        'thiruvananthapuram',
+        'trivandrum',
+        'bhubaneswar',
+        'mysuru',
+        'mysore',
+        'lucknow',
+        'visakhapatnam',
+        'vizag',
+        'navi mumbai',
+        'thane',
+        'pune',
+        'hyderabad',
+        'bengaluru',
+        'bangalore',
+        'noida',
+        'gurugram',
+        'gurgaon'
     };
     private static final Set<String> COMPANY_NOISE = new Set<String>{
-        'limited', 'ltd', 'pvt', 'private', 'inc', 'llc', 'india', 'corp', 'corporation'
+        'limited',
+        'ltd',
+        'pvt',
+        'private',
+        'inc',
+        'llc',
+        'india',
+        'corp',
+        'corporation'
     };
 
     // Compiled once, not once per opening (see ResumeProfile for the same fix).
     private static final Pattern SENIOR_TITLE = Pattern.compile(
-        '(?i)\\b(senior|sr|lead|principal|architect|manager|head|director|staff)\\b');
+        '(?i)\\b(senior|sr|lead|principal|architect|manager|head|director|staff)\\b'
+    );
     private static final Pattern YEARS = Pattern.compile(
-        '(?i)(\\d{1,2})\\s*(?:\\+|\\s*(?:-|to)\\s*\\d{1,2})?\\s*(?:years?|yrs?)\\b');
+        '(?i)(\\d{1,2})\\s*(?:\\+|\\s*(?:-|to)\\s*\\d{1,2})?\\s*(?:years?|yrs?)\\b'
+    );
     private static final Pattern WHO_CAN_APPLY = Pattern.compile('Who can apply: ([^\\n]*)');
     private static final Pattern LISTED_LOCATION = Pattern.compile('Location \\(as listed\\): ([^\\n]*)');
 
@@ -105,8 +156,10 @@ public with sharing class JobScorer {
             r.reasons.add('Preferred company (+30)');
         }
 
-        String titleAndSkills = ((opening.Name == null ? '' : opening.Name) + ' '
-            + (opening.Skills_Required__c == null ? '' : opening.Skills_Required__c)).toLowerCase();
+        String titleAndSkills = ((opening.Name == null ? '' : opening.Name) +
+            ' ' +
+            (opening.Skills_Required__c == null ? '' : opening.Skills_Required__c))
+            .toLowerCase();
         if (containsAny(titleAndSkills, SKILL_WORDS)) {
             total += 30;
             r.reasons.add('Salesforce skills in title or skills (+30)');
@@ -115,7 +168,9 @@ public with sharing class JobScorer {
             r.reasons.add('Salesforce mentioned in the description (+15)');
         }
 
-        Decimal years = opening.Experience_Min__c != null ? opening.Experience_Min__c : opening.Experience_Max__c;
+        Decimal years = opening.Experience_Min__c != null
+            ? opening.Experience_Min__c
+            : opening.Experience_Max__c;
         if (years == null) {
             years = derivedYears(opening.Name, description);
         }
@@ -130,7 +185,9 @@ public with sharing class JobScorer {
             r.reasons.add('Experience not stated (+10)');
         }
 
-        ResumeProfile.Fit fit = ResumeProfile.evaluate(titleAndSkills + ' ' + (description == null ? '' : description));
+        ResumeProfile.Fit fit = ResumeProfile.evaluate(
+            titleAndSkills + ' ' + (description == null ? '' : description)
+        );
         if (fit.points != 0) {
             total += fit.points;
             r.reasons.addAll(fit.reasons);

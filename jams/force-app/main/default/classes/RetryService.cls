@@ -10,12 +10,16 @@
  * the log stays as a plain error. Nothing runs while Automation Enabled is off.
  */
 public with sharing class RetryService {
-
     public static final String PREFIX = 'retry:';
     public static final String REPLY_CHECK_KEY = 'retry:replycheck';
     public static final Integer MAX_RETRIES = 3;
     private static final List<Integer> DELAY_MINUTES = new List<Integer>{ 15, 60, 240 };
-    private static final Set<String> RETRYABLE_FEED_STEPS = new Set<String>{ 'remotive', 'adzuna', 'jooble', 'jsearch' };
+    private static final Set<String> RETRYABLE_FEED_STEPS = new Set<String>{
+        'remotive',
+        'adzuna',
+        'jooble',
+        'jsearch'
+    };
 
     @TestVisible
     private static Integer maxPerRun = 10;
@@ -38,14 +42,20 @@ public with sharing class RetryService {
      * An Error log for a failed run. "attempt" is how many retries have already run (0 for the
      * first failure). When a retry is left, Next Retry At is set; otherwise it stays empty.
      */
-    public static Integration_Log__c failureLog(String source, String message, String retryKey, Integer attempt) {
+    public static Integration_Log__c failureLog(
+        String source,
+        String message,
+        String retryKey,
+        Integer attempt
+    ) {
         Integer done = attempt == null ? 0 : attempt;
         Integer delay = delayAfter(done);
         return new Integration_Log__c(
             Source__c = source,
             Level__c = 'Error',
             Message__c = FeedOpeningSaver.redact(message) == null
-                ? null : FeedOpeningSaver.redact(message).left(250),
+                ? null
+                : FeedOpeningSaver.redact(message).left(250),
             Correlation_Id__c = retryKey,
             Retry_Count__c = done,
             Next_Retry_At__c = delay == null ? null : Datetime.now().addMinutes(delay)
@@ -53,9 +63,12 @@ public with sharing class RetryService {
     }
 
     public class RunResult {
-        @AuraEnabled public Integer queued = 0;
-        @AuraEnabled public Integer skipped = 0;
-        @AuraEnabled public String message;
+        @AuraEnabled
+        public Integer queued = 0;
+        @AuraEnabled
+        public Integer skipped = 0;
+        @AuraEnabled
+        public String message;
     }
 
     /** Queues every retry that is due. Safe to call often: each log is taken once. */
@@ -71,7 +84,7 @@ public with sharing class RetryService {
         List<Integration_Log__c> due = [
             SELECT Id, Correlation_Id__c, Retry_Count__c
             FROM Integration_Log__c
-            WHERE Next_Retry_At__c != null AND Next_Retry_At__c <= :now AND Correlation_Id__c LIKE :likeKey
+            WHERE Next_Retry_At__c != NULL AND Next_Retry_At__c <= :now AND Correlation_Id__c LIKE :likeKey
             WITH USER_MODE
             ORDER BY Next_Retry_At__c ASC
             LIMIT :rowLimit

@@ -1,6 +1,5 @@
 @IsTest
 private class JobOpeningTriggerTest {
-
     @IsTest
     static void setsKeyStatusAndDiscoveryDate() {
         Company__c company = new Company__c(Name = 'Acme Corp');
@@ -15,7 +14,8 @@ private class JobOpeningTriggerTest {
 
         Job_Opening__c saved = [
             SELECT Duplicate_Key__c, Status__c, Date_Discovered__c
-            FROM Job_Opening__c WHERE Id = :opening.Id
+            FROM Job_Opening__c
+            WHERE Id = :opening.Id
         ];
         Assert.areEqual('acme corp|salesforce developer|pune', saved.Duplicate_Key__c);
         Assert.areEqual('Verification Pending', saved.Status__c);
@@ -35,14 +35,21 @@ private class JobOpeningTriggerTest {
         insert opening;
         opening.Location__c = 'Noida';
         update opening;
-        Assert.areEqual('|dev|noida', [SELECT Duplicate_Key__c FROM Job_Opening__c WHERE Id = :opening.Id].Duplicate_Key__c);
+        Assert.areEqual(
+            '|dev|noida',
+            [SELECT Duplicate_Key__c FROM Job_Opening__c WHERE Id = :opening.Id].Duplicate_Key__c
+        );
     }
 
     @IsTest
     static void duplicateOpeningIsRejectedIgnoringCase() {
         Company__c company = new Company__c(Name = 'Acme Corp');
         insert company;
-        insert new Job_Opening__c(Name = 'Salesforce Developer', Company__c = company.Id, Location__c = 'Pune');
+        insert new Job_Opening__c(
+            Name = 'Salesforce Developer',
+            Company__c = company.Id,
+            Location__c = 'Pune'
+        );
 
         Database.SaveResult result = Database.insert(
             new Job_Opening__c(Name = 'SALESFORCE DEVELOPER', Company__c = company.Id, Location__c = 'Pune'),
@@ -58,7 +65,9 @@ private class JobOpeningTriggerTest {
         insert company;
         List<Job_Opening__c> openings = new List<Job_Opening__c>();
         for (Integer i = 0; i < 200; i++) {
-            openings.add(new Job_Opening__c(Name = 'Role ' + i, Company__c = company.Id, Location__c = 'Pune'));
+            openings.add(
+                new Job_Opening__c(Name = 'Role ' + i, Company__c = company.Id, Location__c = 'Pune')
+            );
         }
 
         Test.startTest();

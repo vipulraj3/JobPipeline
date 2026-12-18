@@ -2,7 +2,6 @@
  * Weekend-aware date maths. Public holidays are not considered.
  */
 public with sharing class BusinessDayCalculator {
-
     public static Date addBusinessDays(Date start, Integer days) {
         Date result = start;
         Integer remaining = days;

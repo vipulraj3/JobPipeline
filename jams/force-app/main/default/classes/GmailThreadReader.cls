@@ -6,7 +6,6 @@
  * Tokens never pass through this class: the Named Credential adds them to the request.
  */
 public with sharing class GmailThreadReader {
-
     public class ThreadMessage {
         public String messageId;
         public String rfc822Id;
@@ -34,8 +33,11 @@ public with sharing class GmailThreadReader {
         }
 
         HttpRequest req = new HttpRequest();
-        req.setEndpoint('callout:Gmail_API/gmail/v1/users/me/threads/' + threadId
-            + '?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Message-ID');
+        req.setEndpoint(
+            'callout:Gmail_API/gmail/v1/users/me/threads/' +
+                threadId +
+                '?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Message-ID'
+        );
         req.setMethod('GET');
         req.setTimeout(10000);
 

@@ -5,14 +5,16 @@
  * first and stop when it returns false.
  */
 public with sharing class GmailConnection {
-
     @TestVisible
     private static final String PROFILE_ENDPOINT = 'callout:Gmail_API/gmail/v1/users/me/profile';
 
     public class Status {
-        @AuraEnabled public Boolean connected = false;
-        @AuraEnabled public String email;
-        @AuraEnabled public String message;
+        @AuraEnabled
+        public Boolean connected = false;
+        @AuraEnabled
+        public String email;
+        @AuraEnabled
+        public String message;
     }
 
     @AuraEnabled

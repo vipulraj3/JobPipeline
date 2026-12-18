@@ -6,9 +6,10 @@
  * never applies for anything and never touches an application.
  */
 public with sharing class JobFeedJob implements Queueable, Database.AllowsCallouts {
-
-    @TestVisible private static Boolean forceFailure = false;
-    @TestVisible private static String lastMessage;
+    @TestVisible
+    private static Boolean forceFailure = false;
+    @TestVisible
+    private static String lastMessage;
 
     private final String step;
     // 0 for the daily run. A retry carries its attempt number and runs only its own step.
@@ -36,12 +37,21 @@ public with sharing class JobFeedJob implements Queueable, Database.AllowsCallou
             // Include the message and line: a bare type name makes a background failure
             // impossible to diagnose. Feed keys no longer travel in URLs (see AdzunaFeed),
             // so a callout message is safe to record.
-            String message = 'Daily job search failed at ' + step + ': ' + e.getTypeName()
-                + ': ' + e.getMessage() + ' (line ' + e.getLineNumber() + ')';
+            String message =
+                'Daily job search failed at ' +
+                step +
+                ': ' +
+                e.getTypeName() +
+                ': ' +
+                e.getMessage() +
+                ' (line ' +
+                e.getLineNumber() +
+                ')';
             if (RetryService.isRetryableFeedStep(step)) {
                 Database.insert(
                     RetryService.failureLog('Other', message, RetryService.feedKey(step), attempt),
-                    false, AccessLevel.USER_MODE
+                    false,
+                    AccessLevel.USER_MODE
                 );
             } else {
                 write('Error', message);
@@ -52,8 +62,11 @@ public with sharing class JobFeedJob implements Queueable, Database.AllowsCallou
         // the chain cannot run here. The ORDER is covered directly by nextStep() in JobFeedJobTest.
         // Limits check is the production safeguard.
         String next = attempt > 0 ? null : nextStep(step);
-        if (next != null && !Test.isRunningTest()
-            && Limits.getQueueableJobs() < Limits.getLimitQueueableJobs()) {
+        if (
+            next != null &&
+            !Test.isRunningTest() &&
+            Limits.getQueueableJobs() < Limits.getLimitQueueableJobs()
+        ) {
             System.enqueueJob(new JobFeedJob(next));
         }
     }

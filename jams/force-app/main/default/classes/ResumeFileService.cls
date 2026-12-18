@@ -6,8 +6,8 @@
  * It only reads. It never changes any record.
  */
 public with sharing class ResumeFileService {
-
-    public class ResumeException extends Exception {}
+    public class ResumeException extends Exception {
+    }
 
     public class ResumeFile {
         public String fileName;
@@ -27,8 +27,10 @@ public with sharing class ResumeFileService {
         }
         Set<Id> documentIds = new Set<Id>();
         for (ContentDocumentLink link : [
-            SELECT ContentDocumentId FROM ContentDocumentLink
-            WHERE LinkedEntityId = :resumeVersionId WITH USER_MODE
+            SELECT ContentDocumentId
+            FROM ContentDocumentLink
+            WHERE LinkedEntityId = :resumeVersionId
+            WITH USER_MODE
         ]) {
             documentIds.add(link.ContentDocumentId);
         }
@@ -40,7 +42,7 @@ public with sharing class ResumeFileService {
         List<ContentVersion> newest = [
             SELECT Id, Title, FileExtension, ContentSize
             FROM ContentVersion
-            WHERE ContentDocumentId IN :documentIds AND IsLatest = true
+            WHERE ContentDocumentId IN :documentIds AND IsLatest = TRUE
             WITH USER_MODE
             ORDER BY CreatedDate DESC, Id DESC
             LIMIT 1
@@ -56,13 +58,12 @@ public with sharing class ResumeFileService {
             throw new ResumeException('The resume file is empty.');
         }
         if (meta.ContentSize > maxBytes) {
-            throw new ResumeException('The resume file is larger than ' + describeLimit()
-                + '. Save a smaller PDF.');
+            throw new ResumeException(
+                'The resume file is larger than ' + describeLimit() + '. Save a smaller PDF.'
+            );
         }
 
-        ContentVersion full = [
-            SELECT Id, VersionData FROM ContentVersion WHERE Id = :meta.Id WITH USER_MODE
-        ];
+        ContentVersion full = [SELECT Id, VersionData FROM ContentVersion WHERE Id = :meta.Id WITH USER_MODE];
         ResumeFile file = new ResumeFile();
         file.contentVersionId = meta.Id;
         file.content = full.VersionData;

@@ -1,6 +1,5 @@
 @IsTest
 private class OpsCenterControllerTest {
-
     private class GmailMock implements HttpCalloutMock {
         Integer profileCode = 200;
 
@@ -19,7 +18,9 @@ private class OpsCenterControllerTest {
 
     private static void settings(Boolean testMode, Integer cap) {
         JamsSettings.testOverride = new JAMS_Setting__mdt(
-            Automation_Enabled__c = false, Test_Mode__c = testMode, Daily_Send_Cap__c = cap
+            Automation_Enabled__c = false,
+            Test_Mode__c = testMode,
+            Daily_Send_Cap__c = cap
         );
     }
 
@@ -31,8 +32,12 @@ private class OpsCenterControllerTest {
 
     private static Communication_Log__c outbound(Id appId, String status) {
         Communication_Log__c log = new Communication_Log__c(
-            Job_Application__c = appId, Direction__c = 'Outbound', Type__c = 'Initial Application',
-            Status__c = status, Subject__c = 'Application', Body__c = 'Hello',
+            Job_Application__c = appId,
+            Direction__c = 'Outbound',
+            Type__c = 'Initial Application',
+            Status__c = status,
+            Subject__c = 'Application',
+            Body__c = 'Hello',
             To_Email__c = 'recruiter@example.com'
         );
         if (status == 'Sent') {
@@ -85,7 +90,8 @@ private class OpsCenterControllerTest {
         Assert.isTrue(result.ok, result.message);
         Communication_Log__c saved = [
             SELECT Status__c, To_Email__c, Intended_Recipient__c, Test_Mode__c, Gmail_Message_Id__c
-            FROM Communication_Log__c WHERE Id = :draft.Id
+            FROM Communication_Log__c
+            WHERE Id = :draft.Id
         ];
         Assert.areEqual('Sent', saved.Status__c);
         Assert.areEqual('me@example.com', saved.To_Email__c);
@@ -149,11 +155,18 @@ private class OpsCenterControllerTest {
         Assert.isTrue(OpsCenterController.markSent(first.Id).ok);
         Assert.isTrue(OpsCenterController.markFailed(second.Id).ok);
 
-        Communication_Log__c sent = [SELECT Status__c, Sent_At__c, Error_Message__c FROM Communication_Log__c WHERE Id = :first.Id];
+        Communication_Log__c sent = [
+            SELECT Status__c, Sent_At__c, Error_Message__c
+            FROM Communication_Log__c
+            WHERE Id = :first.Id
+        ];
         Assert.areEqual('Sent', sent.Status__c);
         Assert.isNotNull(sent.Sent_At__c);
         Assert.isTrue(sent.Error_Message__c.startsWith('Marked Sent by the user'));
-        Assert.areEqual('Failed', [SELECT Status__c FROM Communication_Log__c WHERE Id = :second.Id].Status__c);
+        Assert.areEqual(
+            'Failed',
+            [SELECT Status__c FROM Communication_Log__c WHERE Id = :second.Id].Status__c
+        );
     }
 
     @IsTest
@@ -164,7 +177,10 @@ private class OpsCenterControllerTest {
         Assert.isFalse(OpsCenterController.markSent(draft.Id).ok);
 
         Communication_Log__c inbound = new Communication_Log__c(
-            Job_Application__c = app.Id, Direction__c = 'Inbound', Type__c = 'Reply', Status__c = 'Received'
+            Job_Application__c = app.Id,
+            Direction__c = 'Inbound',
+            Type__c = 'Reply',
+            Status__c = 'Received'
         );
         insert inbound;
         try {

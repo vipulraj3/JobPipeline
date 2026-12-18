@@ -7,16 +7,22 @@
  * At most one digest per 20 hours, however it is started. Callouts first, then saving.
  */
 public with sharing class JobDigest {
-
-    @TestVisible private static final Integer MIN_SCORE = 60;
-    @TestVisible private static final Integer MAX_JOBS = 10;
-    @TestVisible private static final Integer MIN_HOURS_BETWEEN_DIGESTS = 20;
-    @TestVisible private static final String SENT_PREFIX = 'Job digest sent: ';
-    @TestVisible private static final String UNCLEAR_PREFIX = 'Job digest unclear: ';
-    @TestVisible private static final String FAILED_PREFIX = 'Job digest failed: ';
+    @TestVisible
+    private static final Integer MIN_SCORE = 60;
+    @TestVisible
+    private static final Integer MAX_JOBS = 10;
+    @TestVisible
+    private static final Integer MIN_HOURS_BETWEEN_DIGESTS = 20;
+    @TestVisible
+    private static final String SENT_PREFIX = 'Job digest sent: ';
+    @TestVisible
+    private static final String UNCLEAR_PREFIX = 'Job digest unclear: ';
+    @TestVisible
+    private static final String FAILED_PREFIX = 'Job digest failed: ';
     // Marks a digest whose outcome was sent-or-unknown. A clear failure is NOT marked, so it
     // can be attempted again; anything unclear blocks a resend until a person looks.
-    @TestVisible private static final String DONE_KEY = 'digest:done';
+    @TestVisible
+    private static final String DONE_KEY = 'digest:done';
     private static final String SEND_ENDPOINT = 'callout:Gmail_API/gmail/v1/users/me/messages/send';
 
     public class Summary {
@@ -34,12 +40,18 @@ public with sharing class JobDigest {
     public static Summary sendNow() {
         Summary s = new Summary();
         if (sentRecently()) {
-            s.message = 'A digest was already sent in the last ' + MIN_HOURS_BETWEEN_DIGESTS + ' hours. Nothing was sent.';
+            s.message =
+                'A digest was already sent in the last ' +
+                MIN_HOURS_BETWEEN_DIGESTS +
+                ' hours. Nothing was sent.';
             return s;
         }
         Content content = build();
         if (content.openingIds.isEmpty()) {
-            s.message = 'No new important jobs right now (score ' + MIN_SCORE + ' or more). Nothing was sent.';
+            s.message =
+                'No new important jobs right now (score ' +
+                MIN_SCORE +
+                ' or more). Nothing was sent.';
             return s;
         }
 
@@ -82,8 +94,14 @@ public with sharing class JobDigest {
             s.message = 'Digest sent to your own mailbox with ' + s.jobsIncluded + ' job(s).';
             write('Info', SENT_PREFIX + s.jobsIncluded + ' job(s).');
         } else if (code >= 500 || code == 408) {
-            write('Warning', UNCLEAR_PREFIX + 'Gmail answered HTTP ' + code + '. Check your Gmail Sent folder.');
-            s.message = 'Gmail answered HTTP ' + code + ', so the result is unknown. Check your Gmail Sent folder.';
+            write(
+                'Warning',
+                UNCLEAR_PREFIX + 'Gmail answered HTTP ' + code + '. Check your Gmail Sent folder.'
+            );
+            s.message =
+                'Gmail answered HTTP ' +
+                code +
+                ', so the result is unknown. Check your Gmail Sent folder.';
         } else {
             write('Warning', FAILED_PREFIX + 'Gmail refused the message (HTTP ' + code + ').');
             s.message = 'Gmail refused the message (HTTP ' + code + '). Nothing was marked as sent.';
@@ -98,9 +116,10 @@ public with sharing class JobDigest {
         List<Job_Opening__c> openings = [
             SELECT Id, Name, Company__r.Name, Location__c, Source__c, Match_Score__c, Job_URL__c
             FROM Job_Opening__c
-            WHERE Match_Score__c >= :minScore
-              AND Digest_Sent_On__c = NULL
-              AND Status__c IN ('Verification Pending', 'Open', 'Shortlisted')
+            WHERE
+                Match_Score__c >= :minScore
+                AND Digest_Sent_On__c = NULL
+                AND Status__c IN ('Verification Pending', 'Open', 'Shortlisted')
             WITH USER_MODE
             ORDER BY Match_Score__c DESC, CreatedDate DESC
             LIMIT :maxJobs
@@ -116,9 +135,17 @@ public with sharing class JobDigest {
         Integer n = 1;
         for (Job_Opening__c o : openings) {
             c.openingIds.add(o.Id);
-            lines.add(n + '. ' + o.Name + ' - ' + (o.Company__r == null ? 'Unknown company' : o.Company__r.Name));
-            lines.add('   Score ' + o.Match_Score__c + ' | ' + (o.Location__c == null ? 'No location' : o.Location__c)
-                + ' | Source: ' + (o.Source__c == null ? 'not set' : o.Source__c));
+            lines.add(
+                n + '. ' + o.Name + ' - ' + (o.Company__r == null ? 'Unknown company' : o.Company__r.Name)
+            );
+            lines.add(
+                '   Score ' +
+                    o.Match_Score__c +
+                    ' | ' +
+                    (o.Location__c == null ? 'No location' : o.Location__c) +
+                    ' | Source: ' +
+                    (o.Source__c == null ? 'not set' : o.Source__c)
+            );
             if (String.isNotBlank(o.Job_URL__c)) {
                 lines.add('   Job link: ' + o.Job_URL__c);
             }
@@ -127,9 +154,17 @@ public with sharing class JobDigest {
             n++;
         }
         lines.add('These are suggestions only. Nothing was applied for and nothing was sent to anyone else.');
-        lines.add('Review each opening in JAMS before you apply. Scores are rule-based: preferred company, Salesforce skills, 0-2 years, your cities, remote jobs open to India.');
-        c.subject = 'JAMS: ' + openings.size() + ' new job match' + (openings.size() == 1 ? '' : 'es')
-            + ' (' + Datetime.now().format('d MMM yyyy') + ')';
+        lines.add(
+            'Review each opening in JAMS before you apply. Scores are rule-based: preferred company, Salesforce skills, 0-2 years, your cities, remote jobs open to India.'
+        );
+        c.subject =
+            'JAMS: ' +
+            openings.size() +
+            ' new job match' +
+            (openings.size() == 1 ? '' : 'es') +
+            ' (' +
+            Datetime.now().format('d MMM yyyy') +
+            ')';
         c.body = String.join(lines, '\n');
         return c;
     }
@@ -150,7 +185,9 @@ public with sharing class JobDigest {
 
     private static void write(String level, String message) {
         // Only a sent or unclear outcome marks the digest done.
-        String runKey = (message.startsWith(SENT_PREFIX) || message.startsWith(UNCLEAR_PREFIX)) ? DONE_KEY : null;
+        String runKey = (message.startsWith(SENT_PREFIX) || message.startsWith(UNCLEAR_PREFIX))
+            ? DONE_KEY
+            : null;
         FeedOpeningSaver.log(level, message, runKey);
     }
 }

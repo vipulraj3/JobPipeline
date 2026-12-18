@@ -1,6 +1,5 @@
 @IsTest
 private class PipelineControllerTest {
-
     @IsTest
     static void boardListsEveryPicklistStatusAndTheCards() {
         Company__c company = new Company__c(Name = 'Board Co');
@@ -8,7 +7,9 @@ private class PipelineControllerTest {
         Job_Opening__c opening = new Job_Opening__c(Name = 'Board Role', Company__c = company.Id);
         insert opening;
         insert new Job_Application__c(
-            Status__c = 'Draft Prepared', Company__c = company.Id, Job_Opening__c = opening.Id
+            Status__c = 'Draft Prepared',
+            Company__c = company.Id,
+            Job_Opening__c = opening.Id
         );
 
         PipelineController.Board board = PipelineController.getBoard();
@@ -55,7 +56,8 @@ private class PipelineControllerTest {
     @IsTest
     static void movingToRepliedStopsFollowUps() {
         Job_Application__c application = new Job_Application__c(
-            Status__c = 'Applied', Applied_Date__c = Date.today().addDays(-6)
+            Status__c = 'Applied',
+            Applied_Date__c = Date.today().addDays(-6)
         );
         insert application;
 
@@ -64,7 +66,9 @@ private class PipelineControllerTest {
         Assert.areEqual('Replied', card.status);
         Assert.isNull(card.nextFollowUpDate);
         Job_Application__c saved = [
-            SELECT Last_Reply_Date__c FROM Job_Application__c WHERE Id = :application.Id
+            SELECT Last_Reply_Date__c
+            FROM Job_Application__c
+            WHERE Id = :application.Id
         ];
         Assert.areEqual(Date.today(), saved.Last_Reply_Date__c);
     }

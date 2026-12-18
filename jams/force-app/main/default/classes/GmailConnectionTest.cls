@@ -1,6 +1,5 @@
 @IsTest
 private class GmailConnectionTest {
-
     private class Mock implements HttpCalloutMock {
         private Integer code;
         private String body;

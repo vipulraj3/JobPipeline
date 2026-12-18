@@ -9,16 +9,16 @@
 
 ## Common situations
 
-| Situation | What to do |
-|---|---|
-| Gmail says reconnect / sends fail with 401 | The Google token expired (about every 7 days while the Google app is in Testing). Reconnect Gmail, then use Check Gmail in the Ops Center. |
-| An email shows **Needs Review** | The send result is unknown. Look in the Gmail Sent folder. Found it: **mark Sent**. Not there: **mark Failed**, then make a new draft. Never send again before checking. |
-| An email shows **Failed** | Read its error. Fix the cause (template, resume, recipient), then save a new draft. |
-| "Resume problem" | The application's Resume Version has no PDF, or it isn't a PDF, or it's over 1 MB. Upload a smaller PDF to that record's Files list. |
-| "Daily send cap reached" | Wait 24 hours or raise Daily Send Cap in the JAMS Setting (keep it low). |
-| Feed errors with "Retry n queued" | Nothing to do; the retry runner will try again (when automation and the retry job are on). After 3 retries it stops. |
-| Draft not created: "already Approved/Sent/Needs Review" | One live email per type per application. Resolve the existing one first. |
-| Follow-up drafts not appearing | Application must be Applied or Follow-up Due, have Automated Follow Up Enabled, a verified recruiter email and an active Follow-up template. |
+| Situation                                               | What to do                                                                                                                                                               |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Gmail says reconnect / sends fail with 401              | The Google token expired (about every 7 days while the Google app is in Testing). Reconnect Gmail, then use Check Gmail in the Ops Center.                               |
+| An email shows **Needs Review**                         | The send result is unknown. Look in the Gmail Sent folder. Found it: **mark Sent**. Not there: **mark Failed**, then make a new draft. Never send again before checking. |
+| An email shows **Failed**                               | Read its error. Fix the cause (template, resume, recipient), then save a new draft.                                                                                      |
+| "Resume problem"                                        | The application's Resume Version has no PDF, or it isn't a PDF, or it's over 1 MB. Upload a smaller PDF to that record's Files list.                                     |
+| "Daily send cap reached"                                | Wait 24 hours or raise Daily Send Cap in the JAMS Setting (keep it low).                                                                                                 |
+| Feed errors with "Retry n queued"                       | Nothing to do; the retry runner will try again (when automation and the retry job are on). After 3 retries it stops.                                                     |
+| Draft not created: "already Approved/Sent/Needs Review" | One live email per type per application. Resolve the existing one first.                                                                                                 |
+| Follow-up drafts not appearing                          | Application must be Applied or Follow-up Due, have Automated Follow Up Enabled, a verified recruiter email and an active Follow-up template.                             |
 
 ## Checks you can run any time
 

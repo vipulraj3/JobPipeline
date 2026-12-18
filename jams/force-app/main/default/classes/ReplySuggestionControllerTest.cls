@@ -1,16 +1,23 @@
 @IsTest
 private class ReplySuggestionControllerTest {
-
     private static Job_Application__c makeApplication() {
-        Job_Application__c app = new Job_Application__c(Status__c = 'Replied', Applied_Date__c = Date.today().addDays(-7));
+        Job_Application__c app = new Job_Application__c(
+            Status__c = 'Replied',
+            Applied_Date__c = Date.today().addDays(-7)
+        );
         insert app;
         return app;
     }
 
     private static Communication_Log__c makeReply(Id appId, String subject, Boolean testMode) {
         Communication_Log__c log = new Communication_Log__c(
-            Job_Application__c = appId, Direction__c = 'Inbound', Type__c = 'Reply',
-            Status__c = 'Received', Subject__c = subject, Sent_At__c = System.now(), Test_Mode__c = testMode
+            Job_Application__c = appId,
+            Direction__c = 'Inbound',
+            Type__c = 'Reply',
+            Status__c = 'Received',
+            Subject__c = subject,
+            Sent_At__c = System.now(),
+            Test_Mode__c = testMode
         );
         insert log;
         return log;
@@ -21,7 +28,10 @@ private class ReplySuggestionControllerTest {
         Job_Application__c app = makeApplication();
         makeReply(app.Id, 'Interview invitation', false);
         insert new Communication_Log__c(
-            Job_Application__c = app.Id, Direction__c = 'Outbound', Type__c = 'Initial Application', Status__c = 'Draft'
+            Job_Application__c = app.Id,
+            Direction__c = 'Outbound',
+            Type__c = 'Initial Application',
+            Status__c = 'Draft'
         );
         Job_Application__c other = makeApplication();
         makeReply(other.Id, 'Unfortunately', false);
@@ -54,7 +64,10 @@ private class ReplySuggestionControllerTest {
         ReplySuggestionController.accept(log.Id, false);
 
         Assert.areEqual('Replied', [SELECT Status__c FROM Job_Application__c WHERE Id = :app.Id].Status__c);
-        Assert.areEqual('Accepted', [SELECT Suggestion_Status__c FROM Communication_Log__c WHERE Id = :log.Id].Suggestion_Status__c);
+        Assert.areEqual(
+            'Accepted',
+            [SELECT Suggestion_Status__c FROM Communication_Log__c WHERE Id = :log.Id].Suggestion_Status__c
+        );
     }
 
     @IsTest
@@ -82,7 +95,10 @@ private class ReplySuggestionControllerTest {
     static void outboundOrMissingRecordsAreRejected() {
         Job_Application__c app = makeApplication();
         Communication_Log__c outbound = new Communication_Log__c(
-            Job_Application__c = app.Id, Direction__c = 'Outbound', Type__c = 'Initial Application', Status__c = 'Draft'
+            Job_Application__c = app.Id,
+            Direction__c = 'Outbound',
+            Type__c = 'Initial Application',
+            Status__c = 'Draft'
         );
         insert outbound;
 

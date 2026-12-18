@@ -1,31 +1,47 @@
 @IsTest
 private class FollowUpPlannerTest {
-
     private static Integer counter = 0;
 
     private static Recruiter__c makeRecruiter(Company__c company, Boolean verified, Boolean optOut) {
         Recruiter__c recruiter = new Recruiter__c(
-            Name = 'Asha Rao', Company__c = company.Id, Email__c = 'asha' + counter + '@example.com',
-            Email_Verified__c = verified, Opt_Out__c = optOut, Email_Source__c = verified ? 'Job post' : null
+            Name = 'Asha Rao',
+            Company__c = company.Id,
+            Email__c = 'asha' + counter + '@example.com',
+            Email_Verified__c = verified,
+            Opt_Out__c = optOut,
+            Email_Source__c = verified ? 'Job post' : null
         );
         insert recruiter;
         return recruiter;
     }
 
-    private static Job_Application__c makeApp(String status, Integer followUpCount, Date nextDate, Boolean automated, Boolean recruiterOptOut) {
+    private static Job_Application__c makeApp(
+        String status,
+        Integer followUpCount,
+        Date nextDate,
+        Boolean automated,
+        Boolean recruiterOptOut
+    ) {
         counter++;
         Company__c company = new Company__c(Name = 'Acme ' + counter);
         insert company;
         Recruiter__c recruiter = makeRecruiter(company, true, recruiterOptOut);
         Job_Opening__c opening = new Job_Opening__c(
-            Name = 'Salesforce Developer ' + counter, Company__c = company.Id,
-            Recruiter__c = recruiter.Id, Status__c = 'Shortlisted'
+            Name = 'Salesforce Developer ' + counter,
+            Company__c = company.Id,
+            Recruiter__c = recruiter.Id,
+            Status__c = 'Shortlisted'
         );
         insert opening;
         Job_Application__c app = new Job_Application__c(
-            Job_Opening__c = opening.Id, Company__c = company.Id, Recruiter__c = recruiter.Id,
-            Status__c = status, Channel__c = 'Email', Applied_Date__c = Date.today().addDays(-10),
-            Follow_Up_Count__c = followUpCount, Next_Follow_Up_Date__c = nextDate,
+            Job_Opening__c = opening.Id,
+            Company__c = company.Id,
+            Recruiter__c = recruiter.Id,
+            Status__c = status,
+            Channel__c = 'Email',
+            Applied_Date__c = Date.today().addDays(-10),
+            Follow_Up_Count__c = followUpCount,
+            Next_Follow_Up_Date__c = nextDate,
             Automated_Follow_Up_Enabled__c = automated
         );
         insert app;
@@ -38,16 +54,29 @@ private class FollowUpPlannerTest {
 
     private static void makeTemplates() {
         insert new List<Email_Template__c>{
-            new Email_Template__c(Name = 'F1', Template_Type__c = 'Follow-up 1', Active__c = true,
-                Subject__c = 'Following up: {{Job_Title}}', Body__c = 'Hi {{Recruiter_First_Name}}, first nudge about {{Company}}.'),
-            new Email_Template__c(Name = 'F2', Template_Type__c = 'Follow-up 2', Active__c = true,
-                Subject__c = 'Last follow-up: {{Job_Title}}', Body__c = 'Hi {{Recruiter_First_Name}}, final note about {{Company}}.')
+            new Email_Template__c(
+                Name = 'F1',
+                Template_Type__c = 'Follow-up 1',
+                Active__c = true,
+                Subject__c = 'Following up: {{Job_Title}}',
+                Body__c = 'Hi {{Recruiter_First_Name}}, first nudge about {{Company}}.'
+            ),
+            new Email_Template__c(
+                Name = 'F2',
+                Template_Type__c = 'Follow-up 2',
+                Active__c = true,
+                Subject__c = 'Last follow-up: {{Job_Title}}',
+                Body__c = 'Hi {{Recruiter_First_Name}}, final note about {{Company}}.'
+            )
         };
     }
 
     private static List<Communication_Log__c> logsFor(Id appId) {
-        return [SELECT Id, Type__c, Status__c, Subject__c, Body__c, To_Email__c, Direction__c, Test_Mode__c
-                FROM Communication_Log__c WHERE Job_Application__c = :appId];
+        return [
+            SELECT Id, Type__c, Status__c, Subject__c, Body__c, To_Email__c, Direction__c, Test_Mode__c
+            FROM Communication_Log__c
+            WHERE Job_Application__c = :appId
+        ];
     }
 
     private static String statusOf(Id appId) {
@@ -72,7 +101,10 @@ private class FollowUpPlannerTest {
         Assert.areEqual('Draft', logs[0].Status__c);
         Assert.areEqual('Outbound', logs[0].Direction__c);
         Assert.isTrue(logs[0].Test_Mode__c);
-        Assert.isTrue(logs[0].Subject__c.startsWith('Following up: Salesforce Developer'), logs[0].Subject__c);
+        Assert.isTrue(
+            logs[0].Subject__c.startsWith('Following up: Salesforce Developer'),
+            logs[0].Subject__c
+        );
         Assert.isTrue(logs[0].Body__c.contains('Hi Asha'), logs[0].Body__c);
         Assert.areEqual('Follow-up Due', statusOf(app.Id));
     }
@@ -162,8 +194,12 @@ private class FollowUpPlannerTest {
         makeTemplates();
         Job_Application__c app = makeDueApp();
         insert new Communication_Log__c(
-            Job_Application__c = app.Id, Direction__c = 'Outbound', Type__c = 'Follow-up 1',
-            Status__c = 'Sent', Sent_At__c = Datetime.now().addDays(-1), To_Email__c = 'asha@example.com',
+            Job_Application__c = app.Id,
+            Direction__c = 'Outbound',
+            Type__c = 'Follow-up 1',
+            Status__c = 'Sent',
+            Sent_At__c = Datetime.now().addDays(-1),
+            To_Email__c = 'asha@example.com',
             Idempotency_Key__c = 'old-send-key'
         );
 
@@ -179,7 +215,11 @@ private class FollowUpPlannerTest {
     @IsTest
     static void manyDueApplicationsAreHandledInOneRun() {
         makeTemplates();
-        List<Job_Application__c> apps = new List<Job_Application__c>{ makeDueApp(), makeDueApp(), makeDueApp() };
+        List<Job_Application__c> apps = new List<Job_Application__c>{
+            makeDueApp(),
+            makeDueApp(),
+            makeDueApp()
+        };
 
         Test.startTest();
         FollowUpPlanner.Summary s = FollowUpPlanner.run();

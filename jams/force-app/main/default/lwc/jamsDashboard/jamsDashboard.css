@@ -107,7 +107,9 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: transform 0.3s ease, background 0.2s ease;
+    transition:
+        transform 0.3s ease,
+        background 0.2s ease;
 }
 
 .refresh:hover {
@@ -144,7 +146,9 @@
     border: 1px solid var(--line);
     border-radius: 0.9rem;
     box-shadow: 0 1px 2px rgba(24, 27, 37, 0.04);
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    transition:
+        transform 0.15s ease,
+        box-shadow 0.15s ease;
 }
 
 .kpi:hover {
@@ -167,10 +171,18 @@
     justify-content: center;
 }
 
-.tone-blue { background: linear-gradient(135deg, #1b96ff, var(--blue)); }
-.tone-violet { background: linear-gradient(135deg, #8b74f0, var(--violet)); }
-.tone-aqua { background: linear-gradient(135deg, #1fd1ad, var(--aqua)); }
-.tone-orange { background: linear-gradient(135deg, #ff9a5a, var(--orange)); }
+.tone-blue {
+    background: linear-gradient(135deg, #1b96ff, var(--blue));
+}
+.tone-violet {
+    background: linear-gradient(135deg, #8b74f0, var(--violet));
+}
+.tone-aqua {
+    background: linear-gradient(135deg, #1fd1ad, var(--aqua));
+}
+.tone-orange {
+    background: linear-gradient(135deg, #ff9a5a, var(--orange));
+}
 
 .kpi-label {
     font-size: 0.75rem;

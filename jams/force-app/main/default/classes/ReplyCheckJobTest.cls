@@ -1,12 +1,18 @@
 @IsTest
 private class ReplyCheckJobTest {
-
     private static void setAutomation(Boolean enabled) {
-        JamsSettings.testOverride = new JAMS_Setting__mdt(Automation_Enabled__c = enabled, Test_Mode__c = true);
+        JamsSettings.testOverride = new JAMS_Setting__mdt(
+            Automation_Enabled__c = enabled,
+            Test_Mode__c = true
+        );
     }
 
     private static Integer queuedJobs() {
-        return [SELECT COUNT() FROM AsyncApexJob WHERE JobType = 'Queueable' AND ApexClass.Name = 'ReplyCheckJob'];
+        return [
+            SELECT COUNT()
+            FROM AsyncApexJob
+            WHERE JobType = 'Queueable' AND ApexClass.Name = 'ReplyCheckJob'
+        ];
     }
 
     @IsTest
@@ -58,10 +64,17 @@ private class ReplyCheckJobTest {
         new ReplyCheckJob().execute((QueueableContext) null);
         Test.stopTest();
 
-        List<Integration_Log__c> logs = [SELECT Level__c, Message__c FROM Integration_Log__c WHERE Source__c = 'Gmail Sync'];
+        List<Integration_Log__c> logs = [
+            SELECT Level__c, Message__c
+            FROM Integration_Log__c
+            WHERE Source__c = 'Gmail Sync'
+        ];
         Assert.areEqual(1, logs.size());
         Assert.areEqual('Error', logs[0].Level__c);
-        Assert.isFalse(logs[0].Message__c.contains('simulated failure'), 'Only the error type is written, never its text.');
+        Assert.isFalse(
+            logs[0].Message__c.contains('simulated failure'),
+            'Only the error type is written, never its text.'
+        );
     }
 
     @IsTest
@@ -74,7 +87,10 @@ private class ReplyCheckJobTest {
 
         Assert.isTrue(first.startsWith('Scheduled'), first);
         Assert.areEqual('Already scheduled.', second);
-        Assert.areEqual(1, [SELECT COUNT() FROM CronTrigger WHERE CronJobDetail.Name = :ReplyCheckScheduler.JOB_NAME]);
+        Assert.areEqual(
+            1,
+            [SELECT COUNT() FROM CronTrigger WHERE CronJobDetail.Name = :ReplyCheckScheduler.JOB_NAME]
+        );
     }
 
     @IsTest
@@ -86,6 +102,9 @@ private class ReplyCheckJobTest {
         Test.stopTest();
 
         Assert.areEqual('1 schedule(s) removed.', result);
-        Assert.areEqual(0, [SELECT COUNT() FROM CronTrigger WHERE CronJobDetail.Name = :ReplyCheckScheduler.JOB_NAME]);
+        Assert.areEqual(
+            0,
+            [SELECT COUNT() FROM CronTrigger WHERE CronJobDetail.Name = :ReplyCheckScheduler.JOB_NAME]
+        );
     }
 }

@@ -1,6 +1,5 @@
 @IsTest
 private class DashboardInsightsControllerTest {
-
     @IsTest
     static void emptyOrgGivesEmptyInsights() {
         DashboardInsightsController.Insights r = DashboardInsightsController.getInsights();
@@ -16,22 +15,37 @@ private class DashboardInsightsControllerTest {
         insert company;
         List<Job_Opening__c> openings = new List<Job_Opening__c>();
         for (Integer i = 0; i < 8; i++) {
-            openings.add(new Job_Opening__c(
-                Name = 'Insight Role ' + i, Company__c = company.Id, Location__c = 'Pune',
-                Source__c = Math.mod(i, 2) == 0 ? 'Jooble' : 'JSearch', Match_Score__c = 40 + i * 5,
-                Job_URL__c = 'https://example.com/' + i
-            ));
+            openings.add(
+                new Job_Opening__c(
+                    Name = 'Insight Role ' + i,
+                    Company__c = company.Id,
+                    Location__c = 'Pune',
+                    Source__c = Math.mod(i, 2) == 0 ? 'Jooble' : 'JSearch',
+                    Match_Score__c = 40 + i * 5,
+                    Job_URL__c = 'https://example.com/' + i
+                )
+            );
         }
-        openings.add(new Job_Opening__c(
-            Name = 'Applied Role', Company__c = company.Id, Location__c = 'Pune', Source__c = 'Adzuna',
-            Match_Score__c = 99, Status__c = 'Applied'
-        ));
+        openings.add(
+            new Job_Opening__c(
+                Name = 'Applied Role',
+                Company__c = company.Id,
+                Location__c = 'Pune',
+                Source__c = 'Adzuna',
+                Match_Score__c = 99,
+                Status__c = 'Applied'
+            )
+        );
         insert openings;
 
         DashboardInsightsController.Insights r = DashboardInsightsController.getInsights();
 
         Assert.areEqual(DashboardInsightsController.TOP_MATCHES, r.topMatches.size());
-        Assert.areEqual('Insight Role 7', r.topMatches[0].title, 'Highest score first; applied ones are left out.');
+        Assert.areEqual(
+            'Insight Role 7',
+            r.topMatches[0].title,
+            'Highest score first; applied ones are left out.'
+        );
         Assert.areEqual(75, r.topMatches[0].score);
         Assert.areEqual('Insight Co', r.topMatches[0].company);
         Assert.areEqual(9, r.newOpenings7Days);

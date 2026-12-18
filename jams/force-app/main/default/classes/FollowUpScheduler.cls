@@ -7,7 +7,6 @@
  * The planner makes no Gmail calls, so the timer can run it directly.
  */
 public with sharing class FollowUpScheduler implements Schedulable {
-
     public static final String JOB_NAME = 'JAMS follow-up planner';
     // Every day at 09:10, in the time zone of the user who schedules it.
     public static final String CRON = '0 10 9 * * ?';
@@ -27,9 +26,18 @@ public with sharing class FollowUpScheduler implements Schedulable {
             }
             lastSummary = FollowUpPlanner.run();
             if (lastSummary.draftsCreated + lastSummary.draftsRefreshed > 0 || lastSummary.problems > 0) {
-                write('Info', 'Follow-up check: ' + lastSummary.draftsCreated + ' draft(s) created, '
-                    + lastSummary.draftsRefreshed + ' refreshed, ' + lastSummary.skipped + ' skipped, '
-                    + lastSummary.problems + ' problem(s).');
+                write(
+                    'Info',
+                    'Follow-up check: ' +
+                        lastSummary.draftsCreated +
+                        ' draft(s) created, ' +
+                        lastSummary.draftsRefreshed +
+                        ' refreshed, ' +
+                        lastSummary.skipped +
+                        ' skipped, ' +
+                        lastSummary.problems +
+                        ' problem(s).'
+                );
             }
         } catch (Exception e) {
             write('Error', 'Follow-up job failed: ' + e.getTypeName());
@@ -38,8 +46,13 @@ public with sharing class FollowUpScheduler implements Schedulable {
 
     private static void write(String level, String message) {
         Database.insert(
-            new Integration_Log__c(Source__c = 'Follow-up Job', Level__c = level, Message__c = message.left(250)),
-            false, AccessLevel.USER_MODE
+            new Integration_Log__c(
+                Source__c = 'Follow-up Job',
+                Level__c = level,
+                Message__c = message.left(250)
+            ),
+            false,
+            AccessLevel.USER_MODE
         );
     }
 

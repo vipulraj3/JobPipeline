@@ -8,12 +8,15 @@
  * - Failed emails do not block a new draft.
  */
 public with sharing class EmailDraftService {
-
     public class DraftResult {
-        @AuraEnabled public Boolean saved = false;
-        @AuraEnabled public Boolean refreshed = false;
-        @AuraEnabled public Id logId;
-        @AuraEnabled public String message;
+        @AuraEnabled
+        public Boolean saved = false;
+        @AuraEnabled
+        public Boolean refreshed = false;
+        @AuraEnabled
+        public Id logId;
+        @AuraEnabled
+        public String message;
     }
 
     @AuraEnabled
@@ -31,19 +34,26 @@ public with sharing class EmailDraftService {
         }
 
         List<Communication_Log__c> existing = [
-            SELECT Id, Status__c FROM Communication_Log__c
-            WHERE Job_Application__c = :applicationId AND Direction__c = 'Outbound'
-              AND Type__c = :templateType
-              AND Status__c IN ('Draft', 'Approved', 'Sent', 'Needs Review')
-            WITH USER_MODE ORDER BY CreatedDate DESC LIMIT 20
+            SELECT Id, Status__c
+            FROM Communication_Log__c
+            WHERE
+                Job_Application__c = :applicationId
+                AND Direction__c = 'Outbound'
+                AND Type__c = :templateType
+                AND Status__c IN ('Draft', 'Approved', 'Sent', 'Needs Review')
+            WITH USER_MODE
+            ORDER BY CreatedDate DESC
+            LIMIT 20
         ];
         Id draftId;
         for (Communication_Log__c log : existing) {
             if (log.Status__c == 'Draft') {
                 draftId = draftId == null ? log.Id : draftId;
             } else {
-                result.message = 'An email of this type is already ' + log.Status__c
-                    + ' for this application, so no new draft was made.';
+                result.message =
+                    'An email of this type is already ' +
+                    log.Status__c +
+                    ' for this application, so no new draft was made.';
                 return result;
             }
         }
@@ -52,8 +62,11 @@ public with sharing class EmailDraftService {
             // Update a fresh record with only the changed fields (user-mode update rejects
             // non-editable fields such as the master-detail parent).
             Communication_Log__c refreshedLog = new Communication_Log__c(
-                Id = draftId, Subject__c = preview.subject, Body__c = preview.body,
-                To_Email__c = preview.recipient, Test_Mode__c = JamsSettings.testMode()
+                Id = draftId,
+                Subject__c = preview.subject,
+                Body__c = preview.body,
+                To_Email__c = preview.recipient,
+                Test_Mode__c = JamsSettings.testMode()
             );
             Database.SaveResult sr = Database.update(refreshedLog, false, AccessLevel.USER_MODE);
             if (!sr.isSuccess()) {
@@ -76,7 +89,12 @@ public with sharing class EmailDraftService {
             Body__c = preview.body,
             To_Email__c = preview.recipient,
             Test_Mode__c = JamsSettings.testMode(),
-            Idempotency_Key__c = 'draft:' + applicationId + ':' + templateType + ':' + Datetime.now().getTime()
+            Idempotency_Key__c = 'draft:' +
+                applicationId +
+                ':' +
+                templateType +
+                ':' +
+                Datetime.now().getTime()
         );
         Database.SaveResult sr = Database.insert(draft, false, AccessLevel.USER_MODE);
         if (!sr.isSuccess()) {

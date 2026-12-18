@@ -12,7 +12,6 @@
  * All Gmail calls happen first, then all saving, because Salesforce refuses a call after a save.
  */
 public with sharing class ReplyDetector {
-
     public class Summary {
         public Integer threadsChecked = 0;
         public Integer repliesSaved = 0;
@@ -38,13 +37,24 @@ public with sharing class ReplyDetector {
         Datetime cutoff = Datetime.now().addDays(-LOOK_BACK_DAYS);
 
         List<Communication_Log__c> candidates = [
-            SELECT Id, Job_Application__c, Job_Application__r.Status__c, Gmail_Thread_Id__c,
-                   Sent_At__c, Test_Mode__c
+            SELECT
+                Id,
+                Job_Application__c,
+                Job_Application__r.Status__c,
+                Gmail_Thread_Id__c,
+                Sent_At__c,
+                Test_Mode__c
             FROM Communication_Log__c
-            WHERE Direction__c = 'Outbound' AND Status__c = 'Sent'
-              AND Gmail_Thread_Id__c != null AND Sent_At__c >= :cutoff
-              AND (Test_Mode__c = true OR Job_Application__r.Status__c IN :waiting)
-            WITH USER_MODE ORDER BY Reply_Checked_At__c ASC NULLS FIRST, Sent_At__c DESC LIMIT 200
+            WHERE
+                Direction__c = 'Outbound'
+                AND Status__c = 'Sent'
+                AND Gmail_Thread_Id__c != NULL
+                AND Sent_At__c >= :cutoff
+                AND (Test_Mode__c = TRUE
+                OR Job_Application__r.Status__c IN :waiting)
+            WITH USER_MODE
+            ORDER BY Reply_Checked_At__c ASC NULLS FIRST, Sent_At__c DESC
+            LIMIT 200
         ];
 
         // One entry per Gmail thread: newest emails first, capped so one run stays within limits.
@@ -74,8 +84,11 @@ public with sharing class ReplyDetector {
             // method for time spent, so measure it. Stop while there is room for one more 10s
             // request rather than letting an uncaught LimitException kill the whole run and lose
             // every reply found so far.
-            if (Limits.getCallouts() >= Limits.getLimitCallouts() - 1
-                || System.currentTimeMillis() - startedAtMs > CALLOUT_BUDGET_MS - 20000) {
+            if (
+                Limits.getCallouts() >= Limits.getLimitCallouts() - 1 ||
+                System.currentTimeMillis() - startedAtMs >
+                CALLOUT_BUDGET_MS - 20000
+            ) {
                 summary.stoppedEarly = true;
                 break;
             }
@@ -124,8 +137,10 @@ public with sharing class ReplyDetector {
         if (!keys.isEmpty()) {
             Set<String> alreadySaved = new Set<String>();
             for (Communication_Log__c existing : [
-                SELECT Idempotency_Key__c FROM Communication_Log__c
-                WHERE Idempotency_Key__c IN :keys WITH USER_MODE
+                SELECT Idempotency_Key__c
+                FROM Communication_Log__c
+                WHERE Idempotency_Key__c IN :keys
+                WITH USER_MODE
             ]) {
                 alreadySaved.add(existing.Idempotency_Key__c);
             }
@@ -147,8 +162,9 @@ public with sharing class ReplyDetector {
             List<Communication_Log__c> checked = new List<Communication_Log__c>();
             Datetime now = Datetime.now();
             for (String threadId : results.keySet()) {
-                checked.add(new Communication_Log__c(
-                    Id = logByThread.get(threadId).Id, Reply_Checked_At__c = now));
+                checked.add(
+                    new Communication_Log__c(Id = logByThread.get(threadId).Id, Reply_Checked_At__c = now)
+                );
             }
             Database.update(checked, false, AccessLevel.USER_MODE);
         }
@@ -166,25 +182,31 @@ public with sharing class ReplyDetector {
         GmailThreadReader.ThreadMessage message;
     }
 
-    private static void saveReplies(List<ReplyToSave> toSave, Summary summary, List<Integration_Log__c> notes) {
+    private static void saveReplies(
+        List<ReplyToSave> toSave,
+        Summary summary,
+        List<Integration_Log__c> notes
+    ) {
         if (toSave.isEmpty()) {
             return;
         }
         List<Communication_Log__c> inserts = new List<Communication_Log__c>();
         for (ReplyToSave item : toSave) {
-            inserts.add(new Communication_Log__c(
-                Job_Application__c = item.source.Job_Application__c,
-                Direction__c = 'Inbound',
-                Type__c = 'Reply',
-                Status__c = 'Received',
-                Subject__c = item.message.subject == null ? null : item.message.subject.left(255),
-                Gmail_Message_Id__c = item.message.messageId,
-                Gmail_Thread_Id__c = item.threadId,
-                Rfc822_Message_Id__c = item.message.rfc822Id,
-                Sent_At__c = item.message.receivedAt,
-                Test_Mode__c = item.source.Test_Mode__c == true,
-                Idempotency_Key__c = item.key
-            ));
+            inserts.add(
+                new Communication_Log__c(
+                    Job_Application__c = item.source.Job_Application__c,
+                    Direction__c = 'Inbound',
+                    Type__c = 'Reply',
+                    Status__c = 'Received',
+                    Subject__c = item.message.subject == null ? null : item.message.subject.left(255),
+                    Gmail_Message_Id__c = item.message.messageId,
+                    Gmail_Thread_Id__c = item.threadId,
+                    Rfc822_Message_Id__c = item.message.rfc822Id,
+                    Sent_At__c = item.message.receivedAt,
+                    Test_Mode__c = item.source.Test_Mode__c == true,
+                    Idempotency_Key__c = item.key
+                )
+            );
         }
         List<Database.SaveResult> saved = Database.insert(inserts, false, AccessLevel.USER_MODE);
 
@@ -198,8 +220,9 @@ public with sharing class ReplyDetector {
                 continue;
             }
             summary.repliesSaved++;
-            Boolean waiting = item.source.Job_Application__r.Status__c == 'Applied'
-                || item.source.Job_Application__r.Status__c == 'Follow-up Due';
+            Boolean waiting =
+                item.source.Job_Application__r.Status__c == 'Applied' ||
+                item.source.Job_Application__r.Status__c == 'Follow-up Due';
             if (item.source.Test_Mode__c != true && waiting) {
                 Date day = item.message.receivedAt == null ? Date.today() : item.message.receivedAt.date();
                 Date current = repliedOn.get(item.source.Job_Application__c);
@@ -212,9 +235,13 @@ public with sharing class ReplyDetector {
         if (!repliedOn.isEmpty()) {
             List<Job_Application__c> updates = new List<Job_Application__c>();
             for (Id applicationId : repliedOn.keySet()) {
-                updates.add(new Job_Application__c(
-                    Id = applicationId, Status__c = 'Replied', Last_Reply_Date__c = repliedOn.get(applicationId)
-                ));
+                updates.add(
+                    new Job_Application__c(
+                        Id = applicationId,
+                        Status__c = 'Replied',
+                        Last_Reply_Date__c = repliedOn.get(applicationId)
+                    )
+                );
             }
             for (Database.SaveResult result : Database.update(updates, false, AccessLevel.USER_MODE)) {
                 if (result.isSuccess()) {
@@ -232,8 +259,10 @@ public with sharing class ReplyDetector {
 
     private static Integration_Log__c note(Id applicationId, String message) {
         return new Integration_Log__c(
-            Source__c = 'Gmail Sync', Level__c = 'Warning',
-            Message__c = message.left(250), Application__c = applicationId
+            Source__c = 'Gmail Sync',
+            Level__c = 'Warning',
+            Message__c = message.left(250),
+            Application__c = applicationId
         );
     }
 }

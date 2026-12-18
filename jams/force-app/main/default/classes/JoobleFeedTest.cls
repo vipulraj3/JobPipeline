@@ -1,6 +1,5 @@
 @IsTest
 private class JoobleFeedTest {
-
     private static String lastEndpoint;
     private static String lastBody;
 
@@ -30,10 +29,24 @@ private class JoobleFeedTest {
         JamsCredentials.testOverride = new JAMS_Credential__c(Jooble_Key__c = 'test-jooble-key');
     }
 
-    private static Map<String, Object> job(String title, String company, String link, String place, String snippet) {
+    private static Map<String, Object> job(
+        String title,
+        String company,
+        String link,
+        String place,
+        String snippet
+    ) {
         return new Map<String, Object>{
-            'id' => 1, 'title' => title, 'company' => company, 'link' => link, 'location' => place,
-            'snippet' => snippet, 'type' => 'Full-time', 'salary' => '', 'source' => 'naukri', 'updated' => '2026-12-16'
+            'id' => 1,
+            'title' => title,
+            'company' => company,
+            'link' => link,
+            'location' => place,
+            'snippet' => snippet,
+            'type' => 'Full-time',
+            'salary' => '',
+            'source' => 'naukri',
+            'updated' => '2026-12-16'
         };
     }
 
@@ -42,14 +55,27 @@ private class JoobleFeedTest {
     }
 
     private static String goodFeed() {
-        return feed(new List<Object>{
-            job('<b>Salesforce</b> Developer', 'Infosys Limited', 'https://in.jooble.org/desc/1', 'Pune, Maharashtra',
-                '&nbsp;Freshers welcome. Apex, LWC, SOQL and Flows.'),
-            job('Salesforce Administrator', 'Acme', 'https://in.jooble.org/desc/2', 'Chennai, Tamil Nadu', 'Admin role.'),
-            job('Java Developer', 'Third Co', 'https://in.jooble.org/desc/3', 'Pune', 'Pure Java.'),
-            job('Salesforce Tester', 'Bad Url Co', 'http://insecure.example.com/x', 'Pune', 'x'),
-            job('Salesforce Lead', '', 'https://in.jooble.org/desc/5', 'Pune', 'x')
-        });
+        return feed(
+            new List<Object>{
+                job(
+                    '<b>Salesforce</b> Developer',
+                    'Infosys Limited',
+                    'https://in.jooble.org/desc/1',
+                    'Pune, Maharashtra',
+                    '&nbsp;Freshers welcome. Apex, LWC, SOQL and Flows.'
+                ),
+                job(
+                    'Salesforce Administrator',
+                    'Acme',
+                    'https://in.jooble.org/desc/2',
+                    'Chennai, Tamil Nadu',
+                    'Admin role.'
+                ),
+                job('Java Developer', 'Third Co', 'https://in.jooble.org/desc/3', 'Pune', 'Pure Java.'),
+                job('Salesforce Tester', 'Bad Url Co', 'http://insecure.example.com/x', 'Pune', 'x'),
+                job('Salesforce Lead', '', 'https://in.jooble.org/desc/5', 'Pune', 'x')
+            }
+        );
     }
 
     @IsTest
@@ -105,7 +131,8 @@ private class JoobleFeedTest {
 
         Job_Opening__c o = [
             SELECT Location__c, Source__c, Status__c, Job_URL__c, Job_Description__c, Match_Score__c
-            FROM Job_Opening__c WHERE Name = 'Salesforce Developer'
+            FROM Job_Opening__c
+            WHERE Name = 'Salesforce Developer'
         ];
         Assert.areEqual('Jooble', o.Source__c);
         Assert.areEqual('Verification Pending', o.Status__c);
@@ -114,8 +141,15 @@ private class JoobleFeedTest {
         // Infosys 30 + skills 30 + Pune 15 + experience unknown 10 + resume SOQL, Flows 6 + fresher 10 = 101, capped at 100
         Assert.areEqual(100, o.Match_Score__c);
 
-        Job_Opening__c chennai = [SELECT Job_Description__c FROM Job_Opening__c WHERE Name = 'Salesforce Administrator'];
-        Assert.isTrue(chennai.Job_Description__c.contains('Location (as listed): Chennai, Tamil Nadu'), chennai.Job_Description__c);
+        Job_Opening__c chennai = [
+            SELECT Job_Description__c
+            FROM Job_Opening__c
+            WHERE Name = 'Salesforce Administrator'
+        ];
+        Assert.isTrue(
+            chennai.Job_Description__c.contains('Location (as listed): Chennai, Tamil Nadu'),
+            chennai.Job_Description__c
+        );
         for (Integration_Log__c entry : [SELECT Message__c FROM Integration_Log__c]) {
             Assert.isFalse(entry.Message__c.contains('test-jooble-key'), 'The key must never reach a log.');
         }
@@ -126,7 +160,11 @@ private class JoobleFeedTest {
         keys();
         Company__c company = new Company__c(Name = 'Infosys Limited');
         insert company;
-        insert new Job_Opening__c(Name = 'Salesforce Developer', Company__c = company.Id, Location__c = 'Pune');
+        insert new Job_Opening__c(
+            Name = 'Salesforce Developer',
+            Company__c = company.Id,
+            Location__c = 'Pune'
+        );
 
         Test.setMock(HttpCalloutMock.class, new FeedMock(200, goodFeed(), false));
         Test.startTest();
@@ -141,8 +179,11 @@ private class JoobleFeedTest {
     static void aSecondFetchInsideTheWindowIsRefused() {
         keys();
         insert new Integration_Log__c(
-            Source__c = 'Other', Level__c = 'Info',
-            Message__c = JoobleFeed.LOG_PREFIX + 'earlier', Correlation_Id__c = JoobleFeed.RUN_KEY);
+            Source__c = 'Other',
+            Level__c = 'Info',
+            Message__c = JoobleFeed.LOG_PREFIX + 'earlier',
+            Correlation_Id__c = JoobleFeed.RUN_KEY
+        );
 
         Test.startTest();
         FeedOpeningSaver.Summary s = JoobleFeed.run();

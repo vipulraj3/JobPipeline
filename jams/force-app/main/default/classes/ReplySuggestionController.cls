@@ -5,21 +5,30 @@
  * chooses that, and never for test-mode replies. Runs in user mode. Never sends email.
  */
 public with sharing class ReplySuggestionController {
-
     @TestVisible
     private static Integer maxRows = 20;
 
     public class Item {
-        @AuraEnabled public Id id;
-        @AuraEnabled public String name;
-        @AuraEnabled public String subject;
-        @AuraEnabled public Datetime receivedAt;
-        @AuraEnabled public String category;
-        @AuraEnabled public Integer confidence;
-        @AuraEnabled public String reason;
-        @AuraEnabled public String status;
-        @AuraEnabled public Boolean testMode;
-        @AuraEnabled public String suggestedApplicationStatus;
+        @AuraEnabled
+        public Id id;
+        @AuraEnabled
+        public String name;
+        @AuraEnabled
+        public String subject;
+        @AuraEnabled
+        public Datetime receivedAt;
+        @AuraEnabled
+        public String category;
+        @AuraEnabled
+        public Integer confidence;
+        @AuraEnabled
+        public String reason;
+        @AuraEnabled
+        public String status;
+        @AuraEnabled
+        public Boolean testMode;
+        @AuraEnabled
+        public String suggestedApplicationStatus;
 
         public Item(Communication_Log__c log) {
             this.id = log.Id;
@@ -27,7 +36,9 @@ public with sharing class ReplySuggestionController {
             this.subject = log.Subject__c;
             this.receivedAt = log.Sent_At__c;
             this.category = log.Suggested_Category__c;
-            this.confidence = log.Suggestion_Confidence__c == null ? null : log.Suggestion_Confidence__c.intValue();
+            this.confidence = log.Suggestion_Confidence__c == null
+                ? null
+                : log.Suggestion_Confidence__c.intValue();
             this.reason = log.Suggestion_Reason__c;
             this.status = log.Suggestion_Status__c;
             this.testMode = log.Test_Mode__c == true;
@@ -45,8 +56,16 @@ public with sharing class ReplySuggestionController {
         }
         Integer rowLimit = maxRows;
         for (Communication_Log__c log : [
-            SELECT Id, Name, Subject__c, Sent_At__c, Suggested_Category__c, Suggestion_Confidence__c,
-                   Suggestion_Reason__c, Suggestion_Status__c, Test_Mode__c
+            SELECT
+                Id,
+                Name,
+                Subject__c,
+                Sent_At__c,
+                Suggested_Category__c,
+                Suggestion_Confidence__c,
+                Suggestion_Reason__c,
+                Suggestion_Status__c,
+                Test_Mode__c
             FROM Communication_Log__c
             WHERE Job_Application__c = :applicationId AND Direction__c = 'Inbound'
             WITH USER_MODE
@@ -69,12 +88,16 @@ public with sharing class ReplySuggestionController {
         try {
             if (updateApplicationStatus == true && newStatus != null) {
                 Database.update(
-                    new List<Job_Application__c>{ new Job_Application__c(Id = log.Job_Application__c, Status__c = newStatus) },
+                    new List<Job_Application__c>{
+                        new Job_Application__c(Id = log.Job_Application__c, Status__c = newStatus)
+                    },
                     AccessLevel.USER_MODE
                 );
             }
             Database.update(
-                new List<Communication_Log__c>{ new Communication_Log__c(Id = log.Id, Suggestion_Status__c = 'Accepted') },
+                new List<Communication_Log__c>{
+                    new Communication_Log__c(Id = log.Id, Suggestion_Status__c = 'Accepted')
+                },
                 AccessLevel.USER_MODE
             );
         } catch (DmlException e) {
@@ -92,7 +115,9 @@ public with sharing class ReplySuggestionController {
         Communication_Log__c log = load(logId);
         try {
             Database.update(
-                new List<Communication_Log__c>{ new Communication_Log__c(Id = log.Id, Suggestion_Status__c = 'Dismissed') },
+                new List<Communication_Log__c>{
+                    new Communication_Log__c(Id = log.Id, Suggestion_Status__c = 'Dismissed')
+                },
                 AccessLevel.USER_MODE
             );
         } catch (DmlException e) {
@@ -108,9 +133,18 @@ public with sharing class ReplySuggestionController {
             throw fail('Choose a reply first.');
         }
         List<Communication_Log__c> rows = [
-            SELECT Id, Name, Job_Application__c, Direction__c, Subject__c, Sent_At__c,
-                   Suggested_Category__c, Suggestion_Confidence__c, Suggestion_Reason__c,
-                   Suggestion_Status__c, Test_Mode__c
+            SELECT
+                Id,
+                Name,
+                Job_Application__c,
+                Direction__c,
+                Subject__c,
+                Sent_At__c,
+                Suggested_Category__c,
+                Suggestion_Confidence__c,
+                Suggestion_Reason__c,
+                Suggestion_Status__c,
+                Test_Mode__c
             FROM Communication_Log__c
             WHERE Id = :logId
             WITH USER_MODE

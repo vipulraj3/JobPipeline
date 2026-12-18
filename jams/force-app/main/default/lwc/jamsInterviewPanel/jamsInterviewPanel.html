@@ -40,7 +40,9 @@
                                     </div>
                                     <div class="card-body">
                                         <div class="card-title">
-                                            <a href="#" data-id={card.id} onclick={handleOpen}>{card.company}</a>
+                                            <a href="#" data-id={card.id} onclick={handleOpen}
+                                                >{card.company}</a
+                                            >
                                         </div>
                                         <div class="card-sub">{card.jobTitle}</div>
                                         <div class="card-meta">
@@ -77,7 +79,9 @@
                             </template>
                         </template>
                         <template lwc:else>
-                            <div class="empty">No interviews scheduled. Use New interview when one is booked.</div>
+                            <div class="empty">
+                                No interviews scheduled. Use New interview when one is booked.
+                            </div>
                         </template>
                     </div>
 
@@ -85,12 +89,17 @@
                         <h3 class="section-title">Interviews by round</h3>
                         <template lwc:if={hasRounds}>
                             <template for:each={roundRows} for:item="row">
-                                <div key={row.round} class="slds-grid slds-grid_vertical-align-center slds-m-bottom_xx-small">
+                                <div
+                                    key={row.round}
+                                    class="slds-grid slds-grid_vertical-align-center slds-m-bottom_xx-small"
+                                >
                                     <div class="round-label slds-text-body_small">{row.round}</div>
                                     <div class="bar-track slds-col">
                                         <div class="bar-fill" style={row.barStyle}></div>
                                     </div>
-                                    <div class="round-total slds-text-body_small slds-text-align_right">{row.total}</div>
+                                    <div class="round-total slds-text-body_small slds-text-align_right">
+                                        {row.total}
+                                    </div>
                                 </div>
                             </template>
                         </template>

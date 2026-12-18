@@ -1,6 +1,5 @@
 @IsTest
 private class OutreachSchedulerTest {
-
     @IsTest
     static void schedulingTwiceKeepsOneScheduleAndUnscheduleRemovesIt() {
         OutreachScheduler.unschedule(); // start clean even when the real job is scheduled
@@ -25,8 +24,14 @@ private class OutreachSchedulerTest {
         new OutreachScheduler().execute(null);
         Assert.isNull(OutreachScheduler.lastMessage);
 
-        OutreachConfig.testOverride = new Outreach_Setting__c(Enabled__c = true, Send_To_Real_Recipients__c = true);
+        OutreachConfig.testOverride = new Outreach_Setting__c(
+            Enabled__c = true,
+            Send_To_Real_Recipients__c = true
+        );
         new OutreachScheduler().execute(null);
-        Assert.isTrue(OutreachScheduler.lastMessage.contains('0 new email(s)'), OutreachScheduler.lastMessage);
+        Assert.isTrue(
+            OutreachScheduler.lastMessage.contains('0 new email(s)'),
+            OutreachScheduler.lastMessage
+        );
     }
 }

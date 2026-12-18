@@ -5,7 +5,6 @@
  * starts the chain: Remotive, then Adzuna, then the digest to your own mailbox.
  */
 public with sharing class JobFeedScheduler implements Schedulable {
-
     public static final String JOB_NAME = 'JAMS daily job search';
     // Every day at 08:30, in the time zone of the user who schedules it.
     public static final String CRON = '0 30 8 * * ?';

@@ -10,14 +10,20 @@
  * To change your profile, edit the two lists below. No AI, no callouts.
  */
 public with sharing class ResumeProfile {
-
-    @TestVisible private static final Integer POINTS_PER_SKILL = 3;
-    @TestVisible private static final Integer MAX_SKILL_POINTS = 15;
-    @TestVisible private static final Integer FRESHER_POINTS = 10;
-    @TestVisible private static final Integer POINTS_PER_GAP = 5;
-    @TestVisible private static final Integer MAX_GAP_POINTS = 10;
-    @TestVisible private static final Integer POINTS_PER_OFF_STACK = 10;
-    @TestVisible private static final Integer MAX_OFF_STACK_POINTS = 30;
+    @TestVisible
+    private static final Integer POINTS_PER_SKILL = 3;
+    @TestVisible
+    private static final Integer MAX_SKILL_POINTS = 15;
+    @TestVisible
+    private static final Integer FRESHER_POINTS = 10;
+    @TestVisible
+    private static final Integer POINTS_PER_GAP = 5;
+    @TestVisible
+    private static final Integer MAX_GAP_POINTS = 10;
+    @TestVisible
+    private static final Integer POINTS_PER_OFF_STACK = 10;
+    @TestVisible
+    private static final Integer MAX_OFF_STACK_POINTS = 30;
 
     // Label => pattern (case-insensitive, whole words). From Vipul Raj's resume.
     private static final Map<String, String> RESUME_SKILLS = new Map<String, String>{
@@ -71,8 +77,7 @@ public with sharing class ResumeProfile {
         'Other CRM/ERP' => '\\b(servicenow|workday|sap|dynamics 365|hubspot|zoho)\\b'
     };
 
-    private static final String FRESHER_PATTERN =
-        '\\b(freshers?|trainee|graduate|entry[ -]level|campus|junior|0\\s*(-|to)\\s*[12]\\s*(years?|yrs?))\\b';
+    private static final String FRESHER_PATTERN = '\\b(freshers?|trainee|graduate|entry[ -]level|campus|junior|0\\s*(-|to)\\s*[12]\\s*(years?|yrs?))\\b';
 
     public class Fit {
         public List<String> have = new List<String>();
@@ -106,7 +111,9 @@ public with sharing class ResumeProfile {
         if (!f.gaps.isEmpty()) {
             Integer p = Math.min(MAX_GAP_POINTS, POINTS_PER_GAP * f.gaps.size());
             f.points -= p;
-            f.reasons.add('Asks for skills not on your resume: ' + String.join(f.gaps, ', ') + ' (-' + p + ')');
+            f.reasons.add(
+                'Asks for skills not on your resume: ' + String.join(f.gaps, ', ') + ' (-' + p + ')'
+            );
         }
         if (!f.offStack.isEmpty()) {
             Integer p = Math.min(MAX_OFF_STACK_POINTS, POINTS_PER_OFF_STACK * f.offStack.size());

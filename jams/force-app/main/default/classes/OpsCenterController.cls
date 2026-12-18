@@ -8,77 +8,124 @@
  * checks the Gmail Sent folder and marks it Sent or Failed. Runs in user mode.
  */
 public with sharing class OpsCenterController {
-
     @TestVisible
     private static final List<String> JOB_NAMES = new List<String>{
-        JobFeedScheduler.JOB_NAME, ReplyCheckScheduler.JOB_NAME, FollowUpScheduler.JOB_NAME, RetryScheduler.JOB_NAME
+        JobFeedScheduler.JOB_NAME,
+        ReplyCheckScheduler.JOB_NAME,
+        FollowUpScheduler.JOB_NAME,
+        RetryScheduler.JOB_NAME
     };
     private static final Integer LIST_LIMIT = 20;
     @TestVisible
     private static Integer STUCK_APPROVED_MINUTES = 15;
 
     public class Job {
-        @AuraEnabled public String name;
-        @AuraEnabled public Boolean scheduled = false;
-        @AuraEnabled public Datetime nextRun;
-        @AuraEnabled public String state;
+        @AuraEnabled
+        public String name;
+        @AuraEnabled
+        public Boolean scheduled = false;
+        @AuraEnabled
+        public Datetime nextRun;
+        @AuraEnabled
+        public String state;
     }
 
     public class Draft {
-        @AuraEnabled public Id id;
-        @AuraEnabled public Id applicationId;
-        @AuraEnabled public String applicationName;
-        @AuraEnabled public String company;
-        @AuraEnabled public String type;
-        @AuraEnabled public String recipient;
-        @AuraEnabled public String subject;
-        @AuraEnabled public String bodyPreview;
-        @AuraEnabled public Datetime createdAt;
+        @AuraEnabled
+        public Id id;
+        @AuraEnabled
+        public Id applicationId;
+        @AuraEnabled
+        public String applicationName;
+        @AuraEnabled
+        public String company;
+        @AuraEnabled
+        public String type;
+        @AuraEnabled
+        public String recipient;
+        @AuraEnabled
+        public String subject;
+        @AuraEnabled
+        public String bodyPreview;
+        @AuraEnabled
+        public Datetime createdAt;
     }
 
     public class Attention {
-        @AuraEnabled public Id id;
-        @AuraEnabled public Id applicationId;
-        @AuraEnabled public String applicationName;
-        @AuraEnabled public String status;
-        @AuraEnabled public String subject;
-        @AuraEnabled public String error;
-        @AuraEnabled public Boolean canResolve = false;
-        @AuraEnabled public Datetime createdAt;
+        @AuraEnabled
+        public Id id;
+        @AuraEnabled
+        public Id applicationId;
+        @AuraEnabled
+        public String applicationName;
+        @AuraEnabled
+        public String status;
+        @AuraEnabled
+        public String subject;
+        @AuraEnabled
+        public String error;
+        @AuraEnabled
+        public Boolean canResolve = false;
+        @AuraEnabled
+        public Datetime createdAt;
     }
 
     public class Issue {
-        @AuraEnabled public Id id;
-        @AuraEnabled public String source;
-        @AuraEnabled public String level;
-        @AuraEnabled public String message;
-        @AuraEnabled public Integer retryCount;
-        @AuraEnabled public Datetime nextRetryAt;
-        @AuraEnabled public Datetime createdAt;
+        @AuraEnabled
+        public Id id;
+        @AuraEnabled
+        public String source;
+        @AuraEnabled
+        public String level;
+        @AuraEnabled
+        public String message;
+        @AuraEnabled
+        public Integer retryCount;
+        @AuraEnabled
+        public Datetime nextRetryAt;
+        @AuraEnabled
+        public Datetime createdAt;
     }
 
     public class Overview {
-        @AuraEnabled public Boolean automationEnabled;
-        @AuraEnabled public Boolean testMode;
-        @AuraEnabled public Integer dailySendCap;
-        @AuraEnabled public Integer sentLast24h = 0;
-        @AuraEnabled public Integer draftsWaiting = 0;
-        @AuraEnabled public Integer needsReview = 0;
+        @AuraEnabled
+        public Boolean automationEnabled;
+        @AuraEnabled
+        public Boolean testMode;
+        @AuraEnabled
+        public Integer dailySendCap;
+        @AuraEnabled
+        public Integer sentLast24h = 0;
+        @AuraEnabled
+        public Integer draftsWaiting = 0;
+        @AuraEnabled
+        public Integer needsReview = 0;
         // Approved but still unsent after a grace period: the queued job never ran.
-        @AuraEnabled public Integer stuckApproved = 0;
-        @AuraEnabled public Integer failedLast7d = 0;
-        @AuraEnabled public Integer errorsLast24h = 0;
-        @AuraEnabled public Integer warningsLast24h = 0;
-        @AuraEnabled public Integer retriesPending = 0;
-        @AuraEnabled public List<Job> jobs = new List<Job>();
-        @AuraEnabled public List<Draft> drafts = new List<Draft>();
-        @AuraEnabled public List<Attention> attention = new List<Attention>();
-        @AuraEnabled public List<Issue> issues = new List<Issue>();
+        @AuraEnabled
+        public Integer stuckApproved = 0;
+        @AuraEnabled
+        public Integer failedLast7d = 0;
+        @AuraEnabled
+        public Integer errorsLast24h = 0;
+        @AuraEnabled
+        public Integer warningsLast24h = 0;
+        @AuraEnabled
+        public Integer retriesPending = 0;
+        @AuraEnabled
+        public List<Job> jobs = new List<Job>();
+        @AuraEnabled
+        public List<Draft> drafts = new List<Draft>();
+        @AuraEnabled
+        public List<Attention> attention = new List<Attention>();
+        @AuraEnabled
+        public List<Issue> issues = new List<Issue>();
     }
 
     public class ActionResult {
-        @AuraEnabled public Boolean ok = false;
-        @AuraEnabled public String message;
+        @AuraEnabled
+        public Boolean ok = false;
+        @AuraEnabled
+        public String message;
     }
 
     @AuraEnabled
@@ -96,40 +143,57 @@ public with sharing class OpsCenterController {
 
         o.sentLast24h = sentInLast24h();
         o.draftsWaiting = [
-            SELECT COUNT() FROM Communication_Log__c
-            WHERE Direction__c = 'Outbound' AND Status__c = 'Draft' WITH USER_MODE
+            SELECT COUNT()
+            FROM Communication_Log__c
+            WHERE Direction__c = 'Outbound' AND Status__c = 'Draft'
+            WITH USER_MODE
         ];
         o.needsReview = [
-            SELECT COUNT() FROM Communication_Log__c
-            WHERE Direction__c = 'Outbound' AND Status__c = 'Needs Review' WITH USER_MODE
+            SELECT COUNT()
+            FROM Communication_Log__c
+            WHERE Direction__c = 'Outbound' AND Status__c = 'Needs Review'
+            WITH USER_MODE
         ];
         // An Approved log is meant to be sent within seconds by a queued job. One still sitting
         // here after the grace period means that job never ran: nothing was sent, nothing was
         // logged, and until now nothing on this page said so.
         Datetime stuckBefore = now.addMinutes(-STUCK_APPROVED_MINUTES);
         o.stuckApproved = [
-            SELECT COUNT() FROM Communication_Log__c
+            SELECT COUNT()
+            FROM Communication_Log__c
             WHERE Direction__c = 'Outbound' AND Status__c = 'Approved' AND CreatedDate <= :stuckBefore
             WITH USER_MODE
         ];
         o.failedLast7d = [
-            SELECT COUNT() FROM Communication_Log__c
-            WHERE Direction__c = 'Outbound' AND Status__c = 'Failed' AND CreatedDate >= :weekAgo WITH USER_MODE
+            SELECT COUNT()
+            FROM Communication_Log__c
+            WHERE Direction__c = 'Outbound' AND Status__c = 'Failed' AND CreatedDate >= :weekAgo
+            WITH USER_MODE
         ];
         o.errorsLast24h = [
-            SELECT COUNT() FROM Integration_Log__c WHERE Level__c = 'Error' AND CreatedDate >= :dayAgo WITH USER_MODE
+            SELECT COUNT()
+            FROM Integration_Log__c
+            WHERE Level__c = 'Error' AND CreatedDate >= :dayAgo
+            WITH USER_MODE
         ];
         o.warningsLast24h = [
-            SELECT COUNT() FROM Integration_Log__c WHERE Level__c = 'Warning' AND CreatedDate >= :dayAgo WITH USER_MODE
+            SELECT COUNT()
+            FROM Integration_Log__c
+            WHERE Level__c = 'Warning' AND CreatedDate >= :dayAgo
+            WITH USER_MODE
         ];
         o.retriesPending = [
-            SELECT COUNT() FROM Integration_Log__c
-            WHERE Next_Retry_At__c != null AND Correlation_Id__c LIKE :retryLike WITH USER_MODE
+            SELECT COUNT()
+            FROM Integration_Log__c
+            WHERE Next_Retry_At__c != NULL AND Correlation_Id__c LIKE :retryLike
+            WITH USER_MODE
         ];
 
         Map<String, CronTrigger> byName = new Map<String, CronTrigger>();
         for (CronTrigger ct : [
-            SELECT CronJobDetail.Name, NextFireTime, State FROM CronTrigger WHERE CronJobDetail.Name IN :JOB_NAMES
+            SELECT CronJobDetail.Name, NextFireTime, State
+            FROM CronTrigger
+            WHERE CronJobDetail.Name IN :JOB_NAMES
         ]) {
             byName.put(ct.CronJobDetail.Name, ct);
         }
@@ -148,8 +212,16 @@ public with sharing class OpsCenterController {
         }
 
         for (Communication_Log__c log : [
-            SELECT Id, Job_Application__c, Job_Application__r.Name, Job_Application__r.Company__r.Name,
-                   Type__c, To_Email__c, Subject__c, Body__c, CreatedDate
+            SELECT
+                Id,
+                Job_Application__c,
+                Job_Application__r.Name,
+                Job_Application__r.Company__r.Name,
+                Type__c,
+                To_Email__c,
+                Subject__c,
+                Body__c,
+                CreatedDate
             FROM Communication_Log__c
             WHERE Direction__c = 'Outbound' AND Status__c = 'Draft'
             WITH USER_MODE
@@ -170,12 +242,22 @@ public with sharing class OpsCenterController {
         }
 
         for (Communication_Log__c log : [
-            SELECT Id, Job_Application__c, Job_Application__r.Name, Status__c, Subject__c, Error_Message__c, CreatedDate
+            SELECT
+                Id,
+                Job_Application__c,
+                Job_Application__r.Name,
+                Status__c,
+                Subject__c,
+                Error_Message__c,
+                CreatedDate
             FROM Communication_Log__c
-            WHERE Direction__c = 'Outbound'
-              AND (Status__c = 'Needs Review'
-                   OR (Status__c = 'Approved' AND CreatedDate <= :stuckBefore)
-                   OR (Status__c = 'Failed' AND CreatedDate >= :monthAgo))
+            WHERE
+                Direction__c = 'Outbound'
+                AND (Status__c = 'Needs Review'
+                OR (Status__c = 'Approved'
+                AND CreatedDate <= :stuckBefore)
+                OR (Status__c = 'Failed'
+                AND CreatedDate >= :monthAgo))
             WITH USER_MODE
             ORDER BY CreatedDate DESC
             LIMIT :LIST_LIMIT
@@ -255,7 +337,10 @@ public with sharing class OpsCenterController {
         // loadOutbound() already proved this user can see the record in user mode; FOR UPDATE
         // only takes the row lock.
         Communication_Log__c locked = [
-            SELECT Id, Status__c FROM Communication_Log__c WHERE Id = :draft.Id FOR UPDATE
+            SELECT Id, Status__c
+            FROM Communication_Log__c
+            WHERE Id = :draft.Id
+            FOR UPDATE
         ];
         if (locked.Status__c != 'Draft') {
             result.message = 'This draft was already approved. Nothing new was sent.';
@@ -300,17 +385,22 @@ public with sharing class OpsCenterController {
     private static ActionResult resolve(Id logId, String status, String note) {
         ActionResult result = new ActionResult();
         Communication_Log__c log = loadOutbound(logId);
-        Boolean stuck = log.Status__c == 'Approved'
-            && log.CreatedDate <= Datetime.now().addMinutes(-STUCK_APPROVED_MINUTES);
+        Boolean stuck =
+            log.Status__c == 'Approved' &&
+            log.CreatedDate <= Datetime.now().addMinutes(-STUCK_APPROVED_MINUTES);
         if (log.Status__c != 'Needs Review' && !stuck) {
-            result.message = 'Only an email that Needs Review, or one stuck as Approved, can be resolved here. This one is '
-                + log.Status__c + '.';
+            result.message =
+                'Only an email that Needs Review, or one stuck as Approved, can be resolved here. This one is ' +
+                log.Status__c +
+                '.';
             return result;
         }
         Communication_Log__c change = new Communication_Log__c(
             Id = log.Id,
             Status__c = status,
-            Error_Message__c = (note + (log.Error_Message__c == null ? '' : ' Earlier: ' + log.Error_Message__c)).abbreviate(4000)
+            Error_Message__c = (note +
+                (log.Error_Message__c == null ? '' : ' Earlier: ' + log.Error_Message__c))
+                .abbreviate(4000)
         );
         if (status == 'Sent' && log.Sent_At__c == null) {
             change.Sent_At__c = Datetime.now();
@@ -328,7 +418,8 @@ public with sharing class OpsCenterController {
     private static Integer sentInLast24h() {
         Datetime since = Datetime.now().addHours(-24);
         return [
-            SELECT COUNT() FROM Communication_Log__c
+            SELECT COUNT()
+            FROM Communication_Log__c
             WHERE Direction__c = 'Outbound' AND Status__c IN ('Approved', 'Sent') AND CreatedDate >= :since
             WITH USER_MODE
         ];
@@ -344,8 +435,16 @@ public with sharing class OpsCenterController {
             throw fail('Choose an email first.');
         }
         List<Communication_Log__c> rows = [
-            SELECT Id, Direction__c, Status__c, Subject__c, Body__c, To_Email__c, Sent_At__c,
-                   Error_Message__c, CreatedDate
+            SELECT
+                Id,
+                Direction__c,
+                Status__c,
+                Subject__c,
+                Body__c,
+                To_Email__c,
+                Sent_At__c,
+                Error_Message__c,
+                CreatedDate
             FROM Communication_Log__c
             WHERE Id = :logId
             WITH USER_MODE

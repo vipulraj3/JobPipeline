@@ -5,16 +5,20 @@
  * Job_Application__c stays as a second line of defence against duplicates.
  */
 public with sharing class ApplicationDraftController {
-
     private static final Integer MAX_IDS = 200;
     private static final String ELIGIBLE_STATUS = 'Shortlisted';
 
     public class DraftResult {
-        @AuraEnabled public Integer created = 0;
-        @AuraEnabled public Integer alreadyHadApplication = 0;
-        @AuraEnabled public Integer notShortlisted = 0;
-        @AuraEnabled public Integer failed = 0;
-        @AuraEnabled public String firstError;
+        @AuraEnabled
+        public Integer created = 0;
+        @AuraEnabled
+        public Integer alreadyHadApplication = 0;
+        @AuraEnabled
+        public Integer notShortlisted = 0;
+        @AuraEnabled
+        public Integer failed = 0;
+        @AuraEnabled
+        public String firstError;
     }
 
     @AuraEnabled
@@ -40,7 +44,8 @@ public with sharing class ApplicationDraftController {
 
         Set<Id> withApplication = new Set<Id>();
         for (Job_Application__c existing : [
-            SELECT Job_Opening__c FROM Job_Application__c
+            SELECT Job_Opening__c
+            FROM Job_Application__c
             WHERE Job_Opening__c IN :requested
             WITH USER_MODE
         ]) {
@@ -55,13 +60,15 @@ public with sharing class ApplicationDraftController {
             } else if (withApplication.contains(opening.Id)) {
                 outcome.alreadyHadApplication++;
             } else {
-                drafts.add(new Job_Application__c(
-                    Job_Opening__c = opening.Id,
-                    Company__c = opening.Company__c,
-                    Recruiter__c = opening.Recruiter__c,
-                    Resume_Version__c = resumeId,
-                    Status__c = 'Draft Prepared'
-                ));
+                drafts.add(
+                    new Job_Application__c(
+                        Job_Opening__c = opening.Id,
+                        Company__c = opening.Company__c,
+                        Recruiter__c = opening.Recruiter__c,
+                        Resume_Version__c = resumeId,
+                        Status__c = 'Draft Prepared'
+                    )
+                );
             }
         }
 
@@ -89,7 +96,11 @@ public with sharing class ApplicationDraftController {
     // The resume marked as default, if there is exactly one to choose from.
     private static Id defaultResumeId() {
         List<Resume_Version__c> defaults = [
-            SELECT Id FROM Resume_Version__c WHERE Is_Default__c = true WITH USER_MODE LIMIT 2
+            SELECT Id
+            FROM Resume_Version__c
+            WHERE Is_Default__c = TRUE
+            WITH USER_MODE
+            LIMIT 2
         ];
         return defaults.size() == 1 ? defaults[0].Id : null;
     }

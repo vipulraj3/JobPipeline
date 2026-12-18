@@ -1,6 +1,5 @@
 @IsTest
 private class DashboardControllerTest {
-
     @IsTest
     static void emptyOrgReturnsZerosAndEveryStatusRow() {
         DashboardController.Summary summary = DashboardController.getSummary();
@@ -27,17 +26,29 @@ private class DashboardControllerTest {
 
         insert new List<Job_Application__c>{
             // due today
-            new Job_Application__c(Status__c = 'Applied', Applied_Date__c = today.addDays(-6),
-                                   Next_Follow_Up_Date__c = today),
+            new Job_Application__c(
+                Status__c = 'Applied',
+                Applied_Date__c = today.addDays(-6),
+                Next_Follow_Up_Date__c = today
+            ),
             // overdue
-            new Job_Application__c(Status__c = 'Follow-up Due', Applied_Date__c = today.addDays(-10),
-                                   Next_Follow_Up_Date__c = today.addDays(-1)),
+            new Job_Application__c(
+                Status__c = 'Follow-up Due',
+                Applied_Date__c = today.addDays(-10),
+                Next_Follow_Up_Date__c = today.addDays(-1)
+            ),
             // due this week
-            new Job_Application__c(Status__c = 'Applied', Applied_Date__c = today.addDays(-1),
-                                   Next_Follow_Up_Date__c = today.addDays(3)),
+            new Job_Application__c(
+                Status__c = 'Applied',
+                Applied_Date__c = today.addDays(-1),
+                Next_Follow_Up_Date__c = today.addDays(3)
+            ),
             // replied two days ago
-            new Job_Application__c(Status__c = 'Replied', Applied_Date__c = today.addDays(-8),
-                                   Last_Reply_Date__c = today.addDays(-2)),
+            new Job_Application__c(
+                Status__c = 'Replied',
+                Applied_Date__c = today.addDays(-8),
+                Last_Reply_Date__c = today.addDays(-2)
+            ),
             // draft
             new Job_Application__c(Status__c = 'Draft Prepared')
         };

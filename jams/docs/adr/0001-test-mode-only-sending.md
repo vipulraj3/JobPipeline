@@ -12,15 +12,16 @@ every send path refused unless test mode was on, which was no longer true: outre
 
 **Decision:** There are two independent send paths, with different guards. State them plainly.
 
-| Path | Classes | What stops it | Recipient |
-|---|---|---|---|
-| Recruiter email (drafts, follow-ups, digest) | `GmailSender`, `OpsCenterController`, `EmailDraftService`, `FollowUpPlanner`, `JobDigest` | `JamsSettings.testMode()` must be on | Test recipient or the connected mailbox. Never a recruiter. |
-| Hiring manager outreach | `OutreachPlanner`, `OutreachSender`, `OutreachSendJob` | `Automation Enabled` **and** `Outreach Enabled`, both off by default | Your test recipient while `Send To Real Hiring Managers` is off; **the real hiring manager when it is on** |
+| Path                                         | Classes                                                                                   | What stops it                                                        | Recipient                                                                                                  |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Recruiter email (drafts, follow-ups, digest) | `GmailSender`, `OpsCenterController`, `EmailDraftService`, `FollowUpPlanner`, `JobDigest` | `JamsSettings.testMode()` must be on                                 | Test recipient or the connected mailbox. Never a recruiter.                                                |
+| Hiring manager outreach                      | `OutreachPlanner`, `OutreachSender`, `OutreachSendJob`                                    | `Automation Enabled` **and** `Outreach Enabled`, both off by default | Your test recipient while `Send To Real Hiring Managers` is off; **the real hiring manager when it is on** |
 
 `JamsSettings.testMode()` does **not** gate the outreach path. Turning it on does not make outreach
 safe. The outreach switches are the only thing that matters there.
 
 Guards that apply to outreach whatever the switches say:
+
 - `Recruiter__c.Email_Verified__c` must be ticked, and ticking it is a deliberate per-record act.
   The CSV importer creates managers **unverified** (it can only check the format, not the address).
 - `Recruiter__c.Opt_Out__c` is honoured absolutely.

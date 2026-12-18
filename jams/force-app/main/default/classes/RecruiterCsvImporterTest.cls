@@ -1,17 +1,17 @@
 @IsTest
 private class RecruiterCsvImporterTest {
-
     @IsTest
     static void importsValidRowsAndMatchesExistingCompanies() {
         insert new Company__c(Name = 'Infosys Limited');
-        String csv = 'Hiring Manager Name,Work Email,Company\r\n'
-            + 'Neha Sharma,Neha@Infosys.example.com,Infosys\r\n'
-            + '"Rao, Arjun",arjun@tcs.example.com,"Tata Consultancy Services"\r\n'
-            + 'No Email,,Acme\r\n'
-            + 'Bad Email,not-an-email,Acme\r\n'
-            + 'Missing Company,x@y.example.com,\r\n'
-            + 'Neha Again,neha@infosys.example.com,Infosys\r\n'
-            + ',,\r\n';
+        String csv =
+            'Hiring Manager Name,Work Email,Company\r\n' +
+            'Neha Sharma,Neha@Infosys.example.com,Infosys\r\n' +
+            '"Rao, Arjun",arjun@tcs.example.com,"Tata Consultancy Services"\r\n' +
+            'No Email,,Acme\r\n' +
+            'Bad Email,not-an-email,Acme\r\n' +
+            'Missing Company,x@y.example.com,\r\n' +
+            'Neha Again,neha@infosys.example.com,Infosys\r\n' +
+            ',,\r\n';
 
         RecruiterCsvImporter.Result r = RecruiterCsvImporter.importCsv(csv);
 
@@ -20,7 +20,11 @@ private class RecruiterCsvImporterTest {
         Assert.areEqual(3, r.invalid);
         Assert.areEqual(1, r.companiesCreated, 'Infosys matched the existing Infosys Limited.');
         Assert.areEqual(3, r.problems.size());
-        Recruiter__c neha = [SELECT Email__c, Email_Verified__c, Email_Source__c, Company__r.Name FROM Recruiter__c WHERE Name = 'Neha Sharma'];
+        Recruiter__c neha = [
+            SELECT Email__c, Email_Verified__c, Email_Source__c, Company__r.Name
+            FROM Recruiter__c
+            WHERE Name = 'Neha Sharma'
+        ];
         Assert.areEqual('neha@infosys.example.com', neha.Email__c);
         // An import must NOT grant verification. Email_Verified__c is the only gate between
         // outreach and a real person's inbox, and a format regex is not verification.
@@ -34,7 +38,9 @@ private class RecruiterCsvImporterTest {
     @IsTest
     static void knownAddressesAreSkipped() {
         RecruiterCsvImporter.importCsv('name,email,company\nNeha,neha@infosys.example.com,Infosys');
-        RecruiterCsvImporter.Result again = RecruiterCsvImporter.importCsv('name,email,company\nNeha,NEHA@infosys.example.com,Infosys');
+        RecruiterCsvImporter.Result again = RecruiterCsvImporter.importCsv(
+            'name,email,company\nNeha,NEHA@infosys.example.com,Infosys'
+        );
         Assert.areEqual(0, again.created);
         Assert.areEqual(1, again.duplicates);
         Assert.areEqual(1, [SELECT COUNT() FROM Recruiter__c]);

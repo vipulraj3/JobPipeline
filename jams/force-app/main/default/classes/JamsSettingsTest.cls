@@ -1,6 +1,5 @@
 @IsTest
 private class JamsSettingsTest {
-
     @IsTest
     static void missingRecordFallsBackToSafeDefaults() {
         JamsSettings.simulateMissingRecord = true;

@@ -5,12 +5,12 @@
  * It can attach one PDF (the resume): the message then becomes multipart/mixed.
  */
 public with sharing class MimeMessageBuilder {
-
-    public class MimeException extends Exception {}
+    public class MimeException extends Exception {
+    }
 
     public class Result {
-        public String raw;        // base64url, ready for the Gmail send request
-        public String messageId;  // the Message-ID we put in the header
+        public String raw; // base64url, ready for the Gmail send request
+        public String messageId; // the Message-ID we put in the header
     }
 
     private static final String CRLF = '\r\n';
@@ -21,18 +21,31 @@ public with sharing class MimeMessageBuilder {
     // -> base64 -> 3x replace); at the old 1 MB cap that approached the 12 MB async heap limit.
     @TestVisible
     private static Integer maxAttachmentBytes = 512 * 1024;
-    private static final Pattern PDF_NAME_PATTERN =
-        Pattern.compile('^[A-Za-z0-9._ \\-]{1,100}\\.[Pp][Dd][Ff]$');
-    private static final Pattern EMAIL_PATTERN =
-        Pattern.compile('^[A-Za-z0-9._%+\\-]+@[A-Za-z0-9.\\-]+\\.[A-Za-z]{2,}$');
+    private static final Pattern PDF_NAME_PATTERN = Pattern.compile(
+        '^[A-Za-z0-9._ \\-]{1,100}\\.[Pp][Dd][Ff]$'
+    );
+    private static final Pattern EMAIL_PATTERN = Pattern.compile(
+        '^[A-Za-z0-9._%+\\-]+@[A-Za-z0-9.\\-]+\\.[A-Za-z]{2,}$'
+    );
 
-    public static Result build(String toAddress, String subject, String body, String inReplyTo, String references) {
+    public static Result build(
+        String toAddress,
+        String subject,
+        String body,
+        String inReplyTo,
+        String references
+    ) {
         return build(toAddress, subject, body, inReplyTo, references, null, null);
     }
 
     public static Result build(
-        String toAddress, String subject, String body, String inReplyTo, String references,
-        String attachmentName, Blob attachmentContent
+        String toAddress,
+        String subject,
+        String body,
+        String inReplyTo,
+        String references,
+        String attachmentName,
+        Blob attachmentContent
     ) {
         String to = toAddress == null ? null : toAddress.trim();
         if (String.isBlank(to) || !EMAIL_PATTERN.matcher(to).matches()) {
@@ -69,9 +82,7 @@ public with sharing class MimeMessageBuilder {
 
         if (String.isNotBlank(inReplyTo)) {
             String parent = checkMessageIdHeader(inReplyTo, 'In-Reply-To');
-            String refs = String.isNotBlank(references)
-                ? checkReferences(references)
-                : parent;
+            String refs = String.isNotBlank(references) ? checkReferences(references) : parent;
             headers.add('In-Reply-To: ' + parent);
             headers.add('References: ' + refs);
         }
@@ -79,17 +90,40 @@ public with sharing class MimeMessageBuilder {
         String bodyBase64 = EncodingUtil.base64Encode(Blob.valueOf(body));
         String message;
         if (hasAttachment) {
-            message = String.join(headers, CRLF) + CRLF + CRLF
-                + '--' + boundary + CRLF
-                + 'Content-Type: text/plain; charset="UTF-8"' + CRLF
-                + 'Content-Transfer-Encoding: base64' + CRLF + CRLF
-                + wrap76(bodyBase64) + CRLF
-                + '--' + boundary + CRLF
-                + 'Content-Type: application/pdf; name="' + attachmentName + '"' + CRLF
-                + 'Content-Disposition: attachment; filename="' + attachmentName + '"' + CRLF
-                + 'Content-Transfer-Encoding: base64' + CRLF + CRLF
-                + wrap76(EncodingUtil.base64Encode(attachmentContent)) + CRLF
-                + '--' + boundary + '--' + CRLF;
+            message =
+                String.join(headers, CRLF) +
+                CRLF +
+                CRLF +
+                '--' +
+                boundary +
+                CRLF +
+                'Content-Type: text/plain; charset="UTF-8"' +
+                CRLF +
+                'Content-Transfer-Encoding: base64' +
+                CRLF +
+                CRLF +
+                wrap76(bodyBase64) +
+                CRLF +
+                '--' +
+                boundary +
+                CRLF +
+                'Content-Type: application/pdf; name="' +
+                attachmentName +
+                '"' +
+                CRLF +
+                'Content-Disposition: attachment; filename="' +
+                attachmentName +
+                '"' +
+                CRLF +
+                'Content-Transfer-Encoding: base64' +
+                CRLF +
+                CRLF +
+                wrap76(EncodingUtil.base64Encode(attachmentContent)) +
+                CRLF +
+                '--' +
+                boundary +
+                '--' +
+                CRLF;
         } else {
             message = String.join(headers, CRLF) + CRLF + CRLF + wrap76(bodyBase64) + CRLF;
         }
@@ -114,8 +148,13 @@ public with sharing class MimeMessageBuilder {
             throw new MimeException('The attachment is empty.');
         }
         if (content.size() > maxAttachmentBytes) {
-            throw new MimeException('The attachment is larger than '
-                + (maxAttachmentBytes >= 1024 ? (maxAttachmentBytes / 1024) + ' KB' : maxAttachmentBytes + ' bytes') + '.');
+            throw new MimeException(
+                'The attachment is larger than ' +
+                    (maxAttachmentBytes >= 1024
+                        ? (maxAttachmentBytes / 1024) + ' KB'
+                        : maxAttachmentBytes + ' bytes') +
+                    '.'
+            );
         }
     }
 

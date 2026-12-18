@@ -14,13 +14,22 @@
                             <span class="dot"></span>Automation {automationText}
                         </span>
                         <span class={testChipClass}>
-                            <lightning-icon icon-name="utility:shield" size="xx-small" variant="inverse" class="chip-icon"></lightning-icon>
+                            <lightning-icon
+                                icon-name="utility:shield"
+                                size="xx-small"
+                                variant="inverse"
+                                class="chip-icon"
+                            ></lightning-icon>
                             Test mode {testText}
                         </span>
                     </div>
                 </template>
                 <button class="refresh" title="Refresh" aria-label="Refresh" onclick={handleRefresh}>
-                    <lightning-icon icon-name="utility:refresh" size="x-small" variant="inverse"></lightning-icon>
+                    <lightning-icon
+                        icon-name="utility:refresh"
+                        size="x-small"
+                        variant="inverse"
+                    ></lightning-icon>
                 </button>
             </div>
         </section>
@@ -28,7 +37,11 @@
         <template lwc:if={summary}>
             <template lwc:if={liveWarning}>
                 <div class="live-warning" role="alert">
-                    <lightning-icon icon-name="utility:warning" size="x-small" variant="warning"></lightning-icon>
+                    <lightning-icon
+                        icon-name="utility:warning"
+                        size="x-small"
+                        variant="warning"
+                    ></lightning-icon>
                     Automation is on and test mode is off: real emails can go out.
                 </div>
             </template>
@@ -38,14 +51,23 @@
                 <template for:each={primaryTiles} for:item="tile">
                     <div key={tile.key} class={tile.cardClass}>
                         <div class={tile.iconClass}>
-                            <lightning-icon icon-name={tile.icon} size="small" variant="inverse"></lightning-icon>
+                            <lightning-icon
+                                icon-name={tile.icon}
+                                size="small"
+                                variant="inverse"
+                            ></lightning-icon>
                         </div>
                         <div class="kpi-body">
                             <div class="kpi-label">{tile.label}</div>
                             <div class="kpi-value">{tile.value}</div>
                             <div class="kpi-hint">
                                 <template lwc:if={tile.alert}>
-                                    <lightning-icon icon-name="utility:error" size="xx-small" variant="error" class="hint-icon"></lightning-icon>
+                                    <lightning-icon
+                                        icon-name="utility:error"
+                                        size="xx-small"
+                                        variant="error"
+                                        class="hint-icon"
+                                    ></lightning-icon>
                                 </template>
                                 {tile.hint}
                             </div>
@@ -58,7 +80,11 @@
             <section class="mini-row">
                 <template for:each={secondaryTiles} for:item="tile">
                     <div key={tile.key} class="mini">
-                        <lightning-icon icon-name={tile.icon} size="x-small" class="mini-icon"></lightning-icon>
+                        <lightning-icon
+                            icon-name={tile.icon}
+                            size="x-small"
+                            class="mini-icon"
+                        ></lightning-icon>
                         <span class="mini-value">{tile.value}</span>
                         <span class="mini-label">{tile.label}</span>
                     </div>
@@ -80,7 +106,9 @@
                                         <span class="score-inner">{m.score}</span>
                                     </div>
                                     <div class="match-body">
-                                        <a class="match-title" href={m.recordUrl} title={m.title}>{m.title}</a>
+                                        <a class="match-title" href={m.recordUrl} title={m.title}
+                                            >{m.title}</a
+                                        >
                                         <div class="match-meta">
                                             <span>{m.company}</span>
                                             <span class="sep">·</span>
@@ -89,8 +117,17 @@
                                     </div>
                                     <span class="source-tag">{m.source}</span>
                                     <template lwc:if={m.url}>
-                                        <a class="ext" href={m.url} target="_blank" rel="noopener noreferrer" title="Open the original listing">
-                                            <lightning-icon icon-name="utility:new_window" size="xx-small"></lightning-icon>
+                                        <a
+                                            class="ext"
+                                            href={m.url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            title="Open the original listing"
+                                        >
+                                            <lightning-icon
+                                                icon-name="utility:new_window"
+                                                size="xx-small"
+                                            ></lightning-icon>
                                         </a>
                                     </template>
                                 </li>
@@ -98,7 +135,9 @@
                         </ul>
                     </template>
                     <template lwc:else>
-                        <div class="empty">No scored openings to review yet. The daily job search fills this list.</div>
+                        <div class="empty">
+                            No scored openings to review yet. The daily job search fills this list.
+                        </div>
                     </template>
                 </div>
 
@@ -138,8 +177,16 @@
                             <svg class="donut" viewBox="0 0 42 42" role="img" aria-label={donutLabel}>
                                 <circle class="donut-track" cx="21" cy="21" r="15.9155"></circle>
                                 <template for:each={sourceSegments} for:item="seg">
-                                    <circle key={seg.source} class="donut-seg" cx="21" cy="21" r="15.9155"
-                                        stroke={seg.color} stroke-dasharray={seg.dash} stroke-dashoffset={seg.offset}>
+                                    <circle
+                                        key={seg.source}
+                                        class="donut-seg"
+                                        cx="21"
+                                        cy="21"
+                                        r="15.9155"
+                                        stroke={seg.color}
+                                        stroke-dasharray={seg.dash}
+                                        stroke-dashoffset={seg.offset}
+                                    >
                                         <title>{seg.tooltip}</title>
                                     </circle>
                                 </template>
@@ -186,7 +233,11 @@
                     </template>
                     <template lwc:else>
                         <div class="empty empty-illustrated">
-                            <lightning-icon icon-name="utility:event" size="small" class="empty-icon"></lightning-icon>
+                            <lightning-icon
+                                icon-name="utility:event"
+                                size="small"
+                                class="empty-icon"
+                            ></lightning-icon>
                             No interviews scheduled yet. Keep going!
                         </div>
                     </template>

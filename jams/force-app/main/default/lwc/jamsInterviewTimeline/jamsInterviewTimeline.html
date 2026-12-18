@@ -29,7 +29,9 @@
                             <li key={step.id} class="step">
                                 <span class={step.dotClass}></span>
                                 <div class="step-head">
-                                    <a href="#" class="step-title" data-id={step.id} onclick={handleOpen}>{step.roundLabel}</a>
+                                    <a href="#" class="step-title" data-id={step.id} onclick={handleOpen}
+                                        >{step.roundLabel}</a
+                                    >
                                     <span class={step.stateClass}>{step.stateLabel}</span>
                                 </div>
                                 <template lwc:if={step.scheduledAt}>
@@ -69,7 +71,9 @@
                                                 onchange={handleNotesChange}
                                             ></lightning-textarea>
                                             <template lwc:if={formError}>
-                                                <div class="slds-text-color_error slds-text-body_small">{formError}</div>
+                                                <div class="slds-text-color_error slds-text-body_small">
+                                                    {formError}
+                                                </div>
                                             </template>
                                             <div class="slds-m-top_x-small">
                                                 <lightning-button

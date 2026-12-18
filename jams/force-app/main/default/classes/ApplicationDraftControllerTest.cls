@@ -1,9 +1,16 @@
 @IsTest
 private class ApplicationDraftControllerTest {
-
-    private static Job_Opening__c makeOpening(String name, String status, Company__c company, Recruiter__c recruiter) {
+    private static Job_Opening__c makeOpening(
+        String name,
+        String status,
+        Company__c company,
+        Recruiter__c recruiter
+    ) {
         Job_Opening__c opening = new Job_Opening__c(
-            Name = name, Company__c = company.Id, Recruiter__c = recruiter.Id, Status__c = status
+            Name = name,
+            Company__c = company.Id,
+            Recruiter__c = recruiter.Id,
+            Status__c = status
         );
         insert opening;
         return opening;
@@ -19,14 +26,22 @@ private class ApplicationDraftControllerTest {
         insert resume;
         Job_Opening__c opening = makeOpening('Draft Role', 'Shortlisted', company, recruiter);
 
-        ApplicationDraftController.DraftResult outcome =
-            ApplicationDraftController.createDrafts(new List<Id>{ opening.Id });
+        ApplicationDraftController.DraftResult outcome = ApplicationDraftController.createDrafts(
+            new List<Id>{ opening.Id }
+        );
 
         Assert.areEqual(1, outcome.created);
         Assert.areEqual(0, outcome.failed);
         Job_Application__c draft = [
-            SELECT Status__c, Company__c, Recruiter__c, Resume_Version__c, Job_Opening__c,
-                   Applied_Date__c, Next_Follow_Up_Date__c, Automated_Follow_Up_Enabled__c
+            SELECT
+                Status__c,
+                Company__c,
+                Recruiter__c,
+                Resume_Version__c,
+                Job_Opening__c,
+                Applied_Date__c,
+                Next_Follow_Up_Date__c,
+                Automated_Follow_Up_Enabled__c
             FROM Job_Application__c
         ];
         Assert.areEqual('Draft Prepared', draft.Status__c);
@@ -49,16 +64,14 @@ private class ApplicationDraftControllerTest {
         Job_Opening__c pending = makeOpening('Pending Role', 'Verification Pending', company, recruiter);
         Job_Opening__c shortlisted = makeOpening('Shortlisted Role', 'Shortlisted', company, recruiter);
 
-        ApplicationDraftController.DraftResult outcome =
-            ApplicationDraftController.createDrafts(new List<Id>{ pending.Id, shortlisted.Id });
+        ApplicationDraftController.DraftResult outcome = ApplicationDraftController.createDrafts(
+            new List<Id>{ pending.Id, shortlisted.Id }
+        );
 
         Assert.areEqual(1, outcome.created);
         Assert.areEqual(1, outcome.notShortlisted);
         Assert.areEqual(1, [SELECT COUNT() FROM Job_Application__c]);
-        Assert.areEqual(
-            shortlisted.Id,
-            [SELECT Job_Opening__c FROM Job_Application__c].Job_Opening__c
-        );
+        Assert.areEqual(shortlisted.Id, [SELECT Job_Opening__c FROM Job_Application__c].Job_Opening__c);
     }
 
     @IsTest
@@ -99,8 +112,9 @@ private class ApplicationDraftControllerTest {
     static void unreachableIdCountsAsFailed() {
         Id missing = Id.valueOf(Job_Opening__c.SObjectType.getDescribe().getKeyPrefix() + '000000000001');
 
-        ApplicationDraftController.DraftResult outcome =
-            ApplicationDraftController.createDrafts(new List<Id>{ missing });
+        ApplicationDraftController.DraftResult outcome = ApplicationDraftController.createDrafts(
+            new List<Id>{ missing }
+        );
 
         Assert.areEqual(0, outcome.created);
         Assert.areEqual(1, outcome.failed);

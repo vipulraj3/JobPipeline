@@ -8,14 +8,17 @@
  * Callouts first, then saving (Salesforce does not allow saving before a callout).
  */
 public with sharing class RemotiveFeed {
-
-    @TestVisible private static final String ENDPOINT =
-        'https://remotive.com/api/remote-jobs?category=software-dev&search=salesforce&limit=50';
-    @TestVisible private static final Integer MAX_JOBS = 50;
-    @TestVisible private static final Integer MIN_HOURS_BETWEEN_FETCHES = 6;
-    @TestVisible private static final String LOG_PREFIX = 'Remotive fetch: ';
+    @TestVisible
+    private static final String ENDPOINT = 'https://remotive.com/api/remote-jobs?category=software-dev&search=salesforce&limit=50';
+    @TestVisible
+    private static final Integer MAX_JOBS = 50;
+    @TestVisible
+    private static final Integer MIN_HOURS_BETWEEN_FETCHES = 6;
+    @TestVisible
+    private static final String LOG_PREFIX = 'Remotive fetch: ';
     // Written to Correlation_Id__c so the "already fetched?" guard can query for it directly.
-    @TestVisible private static final String RUN_KEY = 'feedrun:remotive';
+    @TestVisible
+    private static final String RUN_KEY = 'feedrun:remotive';
 
     public class Summary {
         public Boolean fetched = false;
@@ -43,8 +46,10 @@ public with sharing class RemotiveFeed {
     public static Summary run() {
         Summary s = new Summary();
         if (fetchedRecently()) {
-            s.message = 'Remotive was already fetched in the last ' + MIN_HOURS_BETWEEN_FETCHES
-                + ' hours. Remotive asks for only a few fetches a day, so nothing was fetched.';
+            s.message =
+                'Remotive was already fetched in the last ' +
+                MIN_HOURS_BETWEEN_FETCHES +
+                ' hours. Remotive asks for only a few fetches a day, so nothing was fetched.';
             return s;
         }
 
@@ -67,8 +72,13 @@ public with sharing class RemotiveFeed {
         s.matched = candidates.size();
         saveAll(candidates, s);
 
-        s.message = s.created + ' new opening(s) saved from Remotive, ' + s.duplicates
-            + ' already known, ' + s.invalid + ' skipped. They are marked Verification Pending.';
+        s.message =
+            s.created +
+            ' new opening(s) saved from Remotive, ' +
+            s.duplicates +
+            ' already known, ' +
+            s.invalid +
+            ' skipped. They are marked Verification Pending.';
         write('Info', LOG_PREFIX + s.message);
         return s;
     }
@@ -128,9 +138,15 @@ public with sharing class RemotiveFeed {
                 }
             }
             c.skills = String.join(tags, ', ');
-            String plain = plainText(job.get('description') == null ? null : String.valueOf(job.get('description')));
-            if (c.title == null || c.company == null || c.url == null
-                || !Pattern.matches('^https://[^\\s]+$', c.url)) {
+            String plain = plainText(
+                job.get('description') == null ? null : String.valueOf(job.get('description'))
+            );
+            if (
+                c.title == null ||
+                c.company == null ||
+                c.url == null ||
+                !Pattern.matches('^https://[^\\s]+$', c.url)
+            ) {
                 s.invalid++;
                 continue;
             }
@@ -139,10 +155,14 @@ public with sharing class RemotiveFeed {
                 s.invalid++;
                 continue;
             }
-            c.description = 'Source: Remotive (https://remotive.com). Open the job link to read the original listing and apply there.'
-                + '\nWho can apply: ' + (c.restriction == null ? 'not stated' : c.restriction)
-                + '\nType: ' + (c.jobType == null ? 'not stated' : c.jobType)
-                + '\n\n' + plain.left(4000);
+            c.description =
+                'Source: Remotive (https://remotive.com). Open the job link to read the original listing and apply there.' +
+                '\nWho can apply: ' +
+                (c.restriction == null ? 'not stated' : c.restriction) +
+                '\nType: ' +
+                (c.jobType == null ? 'not stated' : c.jobType) +
+                '\n\n' +
+                plain.left(4000);
             found.add(c);
         }
         return found;
@@ -159,7 +179,10 @@ public with sharing class RemotiveFeed {
         }
         Set<String> known = new Set<String>();
         for (Job_Opening__c existing : [
-            SELECT Duplicate_Key__c FROM Job_Opening__c WHERE Duplicate_Key__c IN :keys WITH USER_MODE
+            SELECT Duplicate_Key__c
+            FROM Job_Opening__c
+            WHERE Duplicate_Key__c IN :keys
+            WITH USER_MODE
         ]) {
             known.add(existing.Duplicate_Key__c);
         }
@@ -184,7 +207,10 @@ public with sharing class RemotiveFeed {
         }
         Map<String, Id> companyIds = new Map<String, Id>();
         for (Company__c existing : [
-            SELECT Id, Name FROM Company__c WHERE Name IN :displayByLower.values() WITH USER_MODE
+            SELECT Id, Name
+            FROM Company__c
+            WHERE Name IN :displayByLower.values()
+            WITH USER_MODE
         ]) {
             companyIds.put(existing.Name.toLowerCase(), existing.Id);
         }
@@ -214,10 +240,17 @@ public with sharing class RemotiveFeed {
                 s.failed++;
                 continue;
             }
-            openings.add(new Job_Opening__c(
-                Name = c.title, Company__c = companyId, Location__c = 'Remote', Job_URL__c = c.url,
-                Skills_Required__c = c.skills, Job_Description__c = c.description, Source__c = 'Remotive'
-            ));
+            openings.add(
+                new Job_Opening__c(
+                    Name = c.title,
+                    Company__c = companyId,
+                    Location__c = 'Remote',
+                    Job_URL__c = c.url,
+                    Skills_Required__c = c.skills,
+                    Job_Description__c = c.description,
+                    Source__c = 'Remotive'
+                )
+            );
         }
         if (!openings.isEmpty()) {
             for (Database.SaveResult saved : Database.insert(openings, false, AccessLevel.USER_MODE)) {
@@ -246,8 +279,12 @@ public with sharing class RemotiveFeed {
         String t = html.left(20000);
         t = t.replaceAll('(?i)<br\\s*/?>|</p>|</li>|</h[1-6]>', '\n');
         t = t.replaceAll('<[^>]+>', ' ');
-        t = t.replace('&nbsp;', ' ').replace('&lt;', '<').replace('&gt;', '>')
-            .replace('&quot;', '"').replace('&#39;', '\'').replace('&amp;', '&');
+        t = t.replace('&nbsp;', ' ')
+            .replace('&lt;', '<')
+            .replace('&gt;', '>')
+            .replace('&quot;', '"')
+            .replace('&#39;', '\'')
+            .replace('&amp;', '&');
         t = t.replaceAll('[ \\t]+', ' ').replaceAll(' ?\\n ?', '\n').replaceAll('\\n{3,}', '\n\n');
         return t.trim();
     }

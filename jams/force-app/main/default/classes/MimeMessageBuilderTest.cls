@@ -1,6 +1,5 @@
 @IsTest
 private class MimeMessageBuilderTest {
-
     private static String decodeRaw(String raw) {
         String b64 = raw.replace('-', '+').replace('_', '/');
         while (Math.mod(b64.length(), 4) != 0) {
@@ -25,7 +24,13 @@ private class MimeMessageBuilderTest {
 
     @IsTest
     static void buildsBasicMessage() {
-        MimeMessageBuilder.Result r = MimeMessageBuilder.build('a@example.com', 'Hello', 'Hi there', null, null);
+        MimeMessageBuilder.Result r = MimeMessageBuilder.build(
+            'a@example.com',
+            'Hello',
+            'Hi there',
+            null,
+            null
+        );
         String msg = decodeRaw(r.raw);
         Assert.isTrue(msg.contains('To: a@example.com\r\n'));
         Assert.isTrue(msg.contains('Subject: Hello\r\n'));
@@ -37,7 +42,13 @@ private class MimeMessageBuilderTest {
 
     @IsTest
     static void rawIsUrlSafe() {
-        MimeMessageBuilder.Result r = MimeMessageBuilder.build('a@example.com', 'Hello', 'Hi ??? >>> there', null, null);
+        MimeMessageBuilder.Result r = MimeMessageBuilder.build(
+            'a@example.com',
+            'Hello',
+            'Hi ??? >>> there',
+            null,
+            null
+        );
         Assert.isFalse(r.raw.contains('+'));
         Assert.isFalse(r.raw.contains('/'));
         Assert.isFalse(r.raw.contains('='));
@@ -45,7 +56,13 @@ private class MimeMessageBuilderTest {
 
     @IsTest
     static void nonAsciiSubjectIsEncoded() {
-        MimeMessageBuilder.Result r = MimeMessageBuilder.build('a@example.com', 'Café role', 'Body', null, null);
+        MimeMessageBuilder.Result r = MimeMessageBuilder.build(
+            'a@example.com',
+            'Café role',
+            'Body',
+            null,
+            null
+        );
         String msg = decodeRaw(r.raw);
         Assert.isTrue(msg.contains('Subject: =?UTF-8?B?'));
     }
@@ -64,7 +81,12 @@ private class MimeMessageBuilderTest {
     @IsTest
     static void replyAddsThreadHeaders() {
         MimeMessageBuilder.Result r = MimeMessageBuilder.build(
-            'a@example.com', 'Re: Hello', 'Following up', '<parent@x.com>', null);
+            'a@example.com',
+            'Re: Hello',
+            'Following up',
+            '<parent@x.com>',
+            null
+        );
         String msg = decodeRaw(r.raw);
         Assert.isTrue(msg.contains('In-Reply-To: <parent@x.com>\r\n'));
         Assert.isTrue(msg.contains('References: <parent@x.com>\r\n'));
@@ -73,15 +95,32 @@ private class MimeMessageBuilderTest {
     @IsTest
     static void replyKeepsGivenReferences() {
         MimeMessageBuilder.Result r = MimeMessageBuilder.build(
-            'a@example.com', 'Re: Hello', 'Following up', '<two@x.com>', '<one@x.com> <two@x.com>');
+            'a@example.com',
+            'Re: Hello',
+            'Following up',
+            '<two@x.com>',
+            '<one@x.com> <two@x.com>'
+        );
         String msg = decodeRaw(r.raw);
         Assert.isTrue(msg.contains('References: <one@x.com> <two@x.com>\r\n'));
     }
 
     @IsTest
     static void messageIdsAreUnique() {
-        MimeMessageBuilder.Result one = MimeMessageBuilder.build('a@example.com', 'Hello', 'Body', null, null);
-        MimeMessageBuilder.Result two = MimeMessageBuilder.build('a@example.com', 'Hello', 'Body', null, null);
+        MimeMessageBuilder.Result one = MimeMessageBuilder.build(
+            'a@example.com',
+            'Hello',
+            'Body',
+            null,
+            null
+        );
+        MimeMessageBuilder.Result two = MimeMessageBuilder.build(
+            'a@example.com',
+            'Hello',
+            'Body',
+            null,
+            null
+        );
         Assert.areNotEqual(one.messageId, two.messageId);
         Assert.isTrue(one.messageId.startsWith('<') && one.messageId.endsWith('>'));
     }
@@ -102,14 +141,24 @@ private class MimeMessageBuilderTest {
     }
 
     private static String attachmentPart(String message) {
-        String afterHeaders = message.substringAfter('filename="CV.pdf"\r\nContent-Transfer-Encoding: base64\r\n\r\n');
-        return EncodingUtil.base64Decode(afterHeaders.substringBefore('\r\n--').replace('\r\n', '')).toString();
+        String afterHeaders = message.substringAfter(
+            'filename="CV.pdf"\r\nContent-Transfer-Encoding: base64\r\n\r\n'
+        );
+        return EncodingUtil.base64Decode(afterHeaders.substringBefore('\r\n--').replace('\r\n', ''))
+            .toString();
     }
 
     @IsTest
     static void attachesAPdf() {
         MimeMessageBuilder.Result r = MimeMessageBuilder.build(
-            'a@example.com', 'Hello', 'Hi there', null, null, 'CV.pdf', Blob.valueOf('%PDF-1.4 resume'));
+            'a@example.com',
+            'Hello',
+            'Hi there',
+            null,
+            null,
+            'CV.pdf',
+            Blob.valueOf('%PDF-1.4 resume')
+        );
         String msg = decodeRaw(r.raw);
         Assert.isTrue(msg.contains('Content-Type: multipart/mixed; boundary="'));
         Assert.isTrue(msg.contains('Content-Type: application/pdf; name="CV.pdf"'));
@@ -122,7 +171,14 @@ private class MimeMessageBuilderTest {
     @IsTest
     static void attachmentKeepsBodyAndReplyHeaders() {
         MimeMessageBuilder.Result r = MimeMessageBuilder.build(
-            'a@example.com', 'Re: Hello', 'Following up', '<p@x.com>', null, 'CV.pdf', Blob.valueOf('pdf'));
+            'a@example.com',
+            'Re: Hello',
+            'Following up',
+            '<p@x.com>',
+            null,
+            'CV.pdf',
+            Blob.valueOf('pdf')
+        );
         String msg = decodeRaw(r.raw);
         Assert.isTrue(msg.contains('In-Reply-To: <p@x.com>\r\n'));
         Assert.isTrue(msg.contains(EncodingUtil.base64Encode(Blob.valueOf('Following up'))));
@@ -131,7 +187,14 @@ private class MimeMessageBuilderTest {
     @IsTest
     static void attachmentLinesStayShort() {
         MimeMessageBuilder.Result r = MimeMessageBuilder.build(
-            'a@example.com', 'Hello', 'Body', null, null, 'CV.pdf', Blob.valueOf('y'.repeat(5000)));
+            'a@example.com',
+            'Hello',
+            'Body',
+            null,
+            null,
+            'CV.pdf',
+            Blob.valueOf('y'.repeat(5000))
+        );
         for (String line : decodeRaw(r.raw).split('\r\n')) {
             Assert.isTrue(line.length() <= 110, 'Line too long: ' + line.length());
         }
@@ -140,7 +203,15 @@ private class MimeMessageBuilderTest {
 
     @IsTest
     static void noAttachmentStillPlainText() {
-        MimeMessageBuilder.Result r = MimeMessageBuilder.build('a@example.com', 'Hello', 'Hi', null, null, null, null);
+        MimeMessageBuilder.Result r = MimeMessageBuilder.build(
+            'a@example.com',
+            'Hello',
+            'Hi',
+            null,
+            null,
+            null,
+            null
+        );
         String msg = decodeRaw(r.raw);
         Assert.isFalse(msg.contains('multipart'));
         Assert.isTrue(msg.contains('Content-Type: text/plain'));
@@ -150,7 +221,13 @@ private class MimeMessageBuilderTest {
     static void rejectsBadAttachments() {
         Blob pdf = Blob.valueOf('pdf');
         List<String> badNames = new List<String>{
-            'CV.docx', 'CV', '../CV.pdf', 'C"V.pdf', 'CV\r\n.pdf', 'a;b.pdf', ''
+            'CV.docx',
+            'CV',
+            '../CV.pdf',
+            'C"V.pdf',
+            'CV\r\n.pdf',
+            'a;b.pdf',
+            ''
         };
         for (String name : badNames) {
             try {
@@ -168,7 +245,15 @@ private class MimeMessageBuilderTest {
         }
         MimeMessageBuilder.maxAttachmentBytes = 10;
         try {
-            MimeMessageBuilder.build('a@example.com', 'Hello', 'Body', null, null, 'CV.pdf', Blob.valueOf('x'.repeat(11)));
+            MimeMessageBuilder.build(
+                'a@example.com',
+                'Hello',
+                'Body',
+                null,
+                null,
+                'CV.pdf',
+                Blob.valueOf('x'.repeat(11))
+            );
             Assert.fail('Expected rejection of a large attachment');
         } catch (MimeMessageBuilder.MimeException e) {
             Assert.isTrue(e.getMessage().contains('larger than'), e.getMessage());

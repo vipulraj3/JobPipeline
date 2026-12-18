@@ -1,6 +1,5 @@
 @IsTest
 private class OutreachPlannerTest {
-
     private static List<String> sentBodies = new List<String>();
 
     private class GmailMock implements HttpCalloutMock {
@@ -19,11 +18,16 @@ private class OutreachPlannerTest {
 
     private static void switches(Boolean automation, Boolean enabled, Boolean real, Integer dailyLimit) {
         JamsSettings.testOverride = new JAMS_Setting__mdt(
-            Automation_Enabled__c = automation, Test_Mode__c = true, Daily_Send_Cap__c = 20
+            Automation_Enabled__c = automation,
+            Test_Mode__c = true,
+            Daily_Send_Cap__c = 20
         );
         OutreachConfig.testOverride = new Outreach_Setting__c(
-            Enabled__c = enabled, Send_To_Real_Recipients__c = real, Daily_Limit__c = dailyLimit,
-            Min_Score__c = 70, Follow_Up_Working_Days__c = 3
+            Enabled__c = enabled,
+            Send_To_Real_Recipients__c = real,
+            Daily_Limit__c = dailyLimit,
+            Min_Score__c = 70,
+            Follow_Up_Working_Days__c = 3
         );
         Test.setMock(HttpCalloutMock.class, new GmailMock(200));
     }
@@ -32,20 +36,37 @@ private class OutreachPlannerTest {
         Resume_Version__c resume = new Resume_Version__c(Name = 'Outreach CV', Is_Default__c = true);
         insert resume;
         ContentVersion version = new ContentVersion(
-            Title = 'Vipul_CV', PathOnClient = 'Vipul_CV.pdf', VersionData = Blob.valueOf('%PDF-1.4 test')
+            Title = 'Vipul_CV',
+            PathOnClient = 'Vipul_CV.pdf',
+            VersionData = Blob.valueOf('%PDF-1.4 test')
         );
         insert version;
-        Id documentId = [SELECT ContentDocumentId FROM ContentVersion WHERE Id = :version.Id].ContentDocumentId;
-        insert new ContentDocumentLink(LinkedEntityId = resume.Id, ContentDocumentId = documentId, ShareType = 'V');
+        Id documentId = [SELECT ContentDocumentId FROM ContentVersion WHERE Id = :version.Id]
+        .ContentDocumentId;
+        insert new ContentDocumentLink(
+            LinkedEntityId = resume.Id,
+            ContentDocumentId = documentId,
+            ShareType = 'V'
+        );
         return resume;
     }
 
     private static void templates() {
         insert new List<Email_Template__c>{
-            new Email_Template__c(Name = 'Intro', Template_Type__c = 'Initial Application', Active__c = true,
-                Subject__c = 'Application for {{Job_Title}}', Body__c = 'Hi {{Recruiter_First_Name}}, I am applying.'),
-            new Email_Template__c(Name = 'F1', Template_Type__c = 'Follow-up 1', Active__c = true,
-                Subject__c = 'Following up', Body__c = 'Hi {{Recruiter_First_Name}}, a quick follow-up.')
+            new Email_Template__c(
+                Name = 'Intro',
+                Template_Type__c = 'Initial Application',
+                Active__c = true,
+                Subject__c = 'Application for {{Job_Title}}',
+                Body__c = 'Hi {{Recruiter_First_Name}}, I am applying.'
+            ),
+            new Email_Template__c(
+                Name = 'F1',
+                Template_Type__c = 'Follow-up 1',
+                Active__c = true,
+                Subject__c = 'Following up',
+                Body__c = 'Hi {{Recruiter_First_Name}}, a quick follow-up.'
+            )
         };
     }
 
@@ -53,7 +74,11 @@ private class OutreachPlannerTest {
         Company__c company = new Company__c(Name = companyName);
         insert company;
         Recruiter__c r = new Recruiter__c(
-            Name = name, Email__c = email, Company__c = company.Id, Email_Verified__c = true, Email_Source__c = 'Other'
+            Name = name,
+            Email__c = email,
+            Company__c = company.Id,
+            Email_Verified__c = true,
+            Email_Source__c = 'Other'
         );
         insert r;
         return r;
@@ -63,7 +88,10 @@ private class OutreachPlannerTest {
         Company__c company = new Company__c(Name = companyName);
         insert company;
         Job_Opening__c o = new Job_Opening__c(
-            Name = title, Company__c = company.Id, Location__c = 'Pune', Match_Score__c = score
+            Name = title,
+            Company__c = company.Id,
+            Location__c = 'Pune',
+            Match_Score__c = score
         );
         insert o;
         return o;
@@ -74,10 +102,10 @@ private class OutreachPlannerTest {
         templates();
         manager('Neha Sharma', 'neha@infosys.example.com', 'Infosys');
         opening('Salesforce Developer', 'Infosys Limited', 85);
-        opening('Salesforce Admin', 'Infosys Ltd', 90);   // same company: only one email per run
-        opening('Apex Developer', 'Nobody Corp', 95);     // no manager known
+        opening('Salesforce Admin', 'Infosys Ltd', 90); // same company: only one email per run
+        opening('Apex Developer', 'Nobody Corp', 95); // no manager known
         manager('Ravi Kumar', 'ravi@lowco.example.com', 'LowCo');
-        opening('Salesforce Intern', 'LowCo', 50);        // below the minimum score
+        opening('Salesforce Intern', 'LowCo', 50); // below the minimum score
     }
 
     @IsTest
@@ -92,8 +120,14 @@ private class OutreachPlannerTest {
 
         Assert.areEqual(1, s.emailsQueued, s.message);
         Job_Application__c app = [
-            SELECT Status__c, Applied_Date__c, Next_Follow_Up_Date__c, Outreach__c, Job_Opening__r.Name,
-                   Automated_Follow_Up_Enabled__c, Resume_Version__c
+            SELECT
+                Status__c,
+                Applied_Date__c,
+                Next_Follow_Up_Date__c,
+                Outreach__c,
+                Job_Opening__r.Name,
+                Automated_Follow_Up_Enabled__c,
+                Resume_Version__c
             FROM Job_Application__c
         ];
         Assert.areEqual('Salesforce Admin', app.Job_Opening__r.Name, 'Highest score at that company first.');
@@ -101,10 +135,16 @@ private class OutreachPlannerTest {
         Assert.areEqual(Date.today(), app.Applied_Date__c);
         Assert.areEqual(BusinessDayCalculator.addBusinessDays(Date.today(), 3), app.Next_Follow_Up_Date__c);
         Assert.isTrue(app.Outreach__c);
-        Assert.isFalse(app.Automated_Follow_Up_Enabled__c, 'The follow-up drafts job must not also follow up.');
+        Assert.isFalse(
+            app.Automated_Follow_Up_Enabled__c,
+            'The follow-up drafts job must not also follow up.'
+        );
         Assert.isNotNull(app.Resume_Version__c);
 
-        Communication_Log__c log = [SELECT Status__c, To_Email__c, Test_Mode__c, Subject__c, Gmail_Thread_Id__c FROM Communication_Log__c];
+        Communication_Log__c log = [
+            SELECT Status__c, To_Email__c, Test_Mode__c, Subject__c, Gmail_Thread_Id__c
+            FROM Communication_Log__c
+        ];
         Assert.areEqual('Sent', log.Status__c);
         Assert.areEqual('neha@infosys.example.com', log.To_Email__c);
         Assert.isFalse(log.Test_Mode__c);
@@ -118,7 +158,10 @@ private class OutreachPlannerTest {
     @IsTest
     static void trialModeSendsToTheTestRecipient() {
         switches(true, true, false, 10);
-        insert new JAMS_Test_Setting__c(SetupOwnerId = UserInfo.getOrganizationId(), Test_Recipient__c = 'me@example.com');
+        insert new JAMS_Test_Setting__c(
+            SetupOwnerId = UserInfo.getOrganizationId(),
+            Test_Recipient__c = 'me@example.com'
+        );
         standardData();
         Test.setMock(HttpCalloutMock.class, new GmailMock(200));
 
@@ -127,7 +170,10 @@ private class OutreachPlannerTest {
         Test.stopTest();
 
         Assert.isTrue(s.message.contains('trial mode'), s.message);
-        Communication_Log__c log = [SELECT To_Email__c, Intended_Recipient__c, Test_Mode__c, Status__c FROM Communication_Log__c];
+        Communication_Log__c log = [
+            SELECT To_Email__c, Intended_Recipient__c, Test_Mode__c, Status__c
+            FROM Communication_Log__c
+        ];
         Assert.areEqual('me@example.com', log.To_Email__c);
         Assert.areEqual('neha@infosys.example.com', log.Intended_Recipient__c);
         Assert.isTrue(log.Test_Mode__c);
@@ -209,17 +255,28 @@ private class OutreachPlannerTest {
         Recruiter__c r = manager('Neha Sharma', 'neha@infosys.example.com', 'Infosys');
         Job_Opening__c o = opening('Salesforce Developer', 'Infosys', 85);
         Job_Application__c app = new Job_Application__c(
-            Job_Opening__c = o.Id, Recruiter__c = r.Id, Channel__c = 'Email', Status__c = 'Applied',
-            Applied_Date__c = Date.today().addDays(-5), Next_Follow_Up_Date__c = Date.today().addDays(-1),
-            Outreach__c = true, Automated_Follow_Up_Enabled__c = false,
+            Job_Opening__c = o.Id,
+            Recruiter__c = r.Id,
+            Channel__c = 'Email',
+            Status__c = 'Applied',
+            Applied_Date__c = Date.today().addDays(-5),
+            Next_Follow_Up_Date__c = Date.today().addDays(-1),
+            Outreach__c = true,
+            Automated_Follow_Up_Enabled__c = false,
             Last_Reply_Date__c = replied ? Date.today() : null
         );
         insert app;
         insert new Communication_Log__c(
-            Job_Application__c = app.Id, Direction__c = 'Outbound', Type__c = 'Initial Application',
-            Status__c = 'Sent', Subject__c = 'Application for Salesforce Developer', Body__c = 'Hi',
-            To_Email__c = 'neha@infosys.example.com', Sent_At__c = Datetime.now().addDays(-5),
-            Gmail_Thread_Id__c = 'thread-9', Rfc822_Message_Id__c = '<first@jams.example.com>',
+            Job_Application__c = app.Id,
+            Direction__c = 'Outbound',
+            Type__c = 'Initial Application',
+            Status__c = 'Sent',
+            Subject__c = 'Application for Salesforce Developer',
+            Body__c = 'Hi',
+            To_Email__c = 'neha@infosys.example.com',
+            Sent_At__c = Datetime.now().addDays(-5),
+            Gmail_Thread_Id__c = 'thread-9',
+            Rfc822_Message_Id__c = '<first@jams.example.com>',
             Idempotency_Key__c = 'seed:' + app.Id
         );
         return app;
@@ -237,12 +294,20 @@ private class OutreachPlannerTest {
         Test.stopTest();
 
         Assert.areEqual(1, s.followUpsQueued, s.message);
-        Communication_Log__c f = [SELECT Subject__c, Status__c, To_Email__c FROM Communication_Log__c WHERE Type__c = 'Follow-up 1'];
+        Communication_Log__c f = [
+            SELECT Subject__c, Status__c, To_Email__c
+            FROM Communication_Log__c
+            WHERE Type__c = 'Follow-up 1'
+        ];
         Assert.areEqual('Re: Application for Salesforce Developer', f.Subject__c);
         Assert.areEqual('Sent', f.Status__c);
         Map<String, Object> payload = (Map<String, Object>) JSON.deserializeUntyped(sentBodies[0]);
         Assert.areEqual('thread-9', payload.get('threadId'));
-        Job_Application__c after = [SELECT Follow_Up_Count__c, Next_Follow_Up_Date__c FROM Job_Application__c WHERE Id = :app.Id];
+        Job_Application__c after = [
+            SELECT Follow_Up_Count__c, Next_Follow_Up_Date__c
+            FROM Job_Application__c
+            WHERE Id = :app.Id
+        ];
         Assert.areEqual(1, after.Follow_Up_Count__c);
         Assert.isNull(after.Next_Follow_Up_Date__c, 'Only one follow-up.');
 
@@ -268,8 +333,14 @@ private class OutreachPlannerTest {
     private static Communication_Log__c approvedLog(Boolean trial) {
         Job_Application__c app = waitingApplication(false);
         Communication_Log__c log = new Communication_Log__c(
-            Job_Application__c = app.Id, Direction__c = 'Outbound', Type__c = 'Follow-up 1', Status__c = 'Approved',
-            Subject__c = 'Re: x', Body__c = 'Hi', To_Email__c = 'neha@infosys.example.com', Test_Mode__c = trial,
+            Job_Application__c = app.Id,
+            Direction__c = 'Outbound',
+            Type__c = 'Follow-up 1',
+            Status__c = 'Approved',
+            Subject__c = 'Re: x',
+            Body__c = 'Hi',
+            To_Email__c = 'neha@infosys.example.com',
+            Test_Mode__c = trial,
             Idempotency_Key__c = 'approved:' + app.Id
         );
         insert log;
@@ -280,18 +351,28 @@ private class OutreachPlannerTest {
     static void switchingOffBeforeTheSendStopsIt() {
         switches(true, true, true, 10);
         Communication_Log__c log = approvedLog(false);
-        switches(true, true, false, 10);   // real sending turned off
+        switches(true, true, false, 10); // real sending turned off
         OutreachSender.send(log.Id);
         Assert.areEqual('Failed', [SELECT Status__c FROM Communication_Log__c WHERE Id = :log.Id].Status__c);
 
         Communication_Log__c second = new Communication_Log__c(
-            Job_Application__c = log.Job_Application__c, Direction__c = 'Outbound', Type__c = 'Note', Status__c = 'Approved',
-            Subject__c = 'x', Body__c = 'y', To_Email__c = 'a@example.com', Test_Mode__c = true, Idempotency_Key__c = 'k2'
+            Job_Application__c = log.Job_Application__c,
+            Direction__c = 'Outbound',
+            Type__c = 'Note',
+            Status__c = 'Approved',
+            Subject__c = 'x',
+            Body__c = 'y',
+            To_Email__c = 'a@example.com',
+            Test_Mode__c = true,
+            Idempotency_Key__c = 'k2'
         );
         insert second;
-        switches(true, false, true, 10);   // outreach turned off
+        switches(true, false, true, 10); // outreach turned off
         OutreachSender.send(second.Id);
-        Assert.areEqual('Failed', [SELECT Status__c FROM Communication_Log__c WHERE Id = :second.Id].Status__c);
+        Assert.areEqual(
+            'Failed',
+            [SELECT Status__c FROM Communication_Log__c WHERE Id = :second.Id].Status__c
+        );
         Assert.isTrue(sentBodies.isEmpty(), 'Nothing reached Gmail.');
     }
 
@@ -303,7 +384,10 @@ private class OutreachPlannerTest {
         Test.startTest();
         OutreachSender.send(log.Id);
         Test.stopTest();
-        Assert.areEqual('Needs Review', [SELECT Status__c FROM Communication_Log__c WHERE Id = :log.Id].Status__c);
+        Assert.areEqual(
+            'Needs Review',
+            [SELECT Status__c FROM Communication_Log__c WHERE Id = :log.Id].Status__c
+        );
         Assert.areEqual(1, [SELECT COUNT() FROM Integration_Log__c WHERE Level__c = 'Warning']);
     }
 
@@ -335,14 +419,22 @@ private class OutreachPlannerTest {
         Recruiter__c r = manager('Neha Sharma', 'neha@infosys.example.com', 'Infosys');
         Job_Opening__c o = opening('Salesforce Developer', 'Infosys Also', 80);
         Job_Application__c app = new Job_Application__c(
-            Job_Opening__c = o.Id, Recruiter__c = r.Id, Channel__c = 'Email',
-            Status__c = 'Draft Prepared', Outreach__c = true
+            Job_Opening__c = o.Id,
+            Recruiter__c = r.Id,
+            Channel__c = 'Email',
+            Status__c = 'Draft Prepared',
+            Outreach__c = true
         );
         insert app;
         Communication_Log__c log = new Communication_Log__c(
-            Job_Application__c = app.Id, Direction__c = 'Outbound', Type__c = OutreachPlanner.INITIAL,
-            Status__c = 'Approved', Subject__c = 's', Body__c = 'b',
-            To_Email__c = 'test@example.com', Test_Mode__c = true,
+            Job_Application__c = app.Id,
+            Direction__c = 'Outbound',
+            Type__c = OutreachPlanner.INITIAL,
+            Status__c = 'Approved',
+            Subject__c = 's',
+            Body__c = 'b',
+            To_Email__c = 'test@example.com',
+            Test_Mode__c = true,
             Idempotency_Key__c = 'sendjob:' + app.Id
         );
         insert log;
@@ -354,14 +446,18 @@ private class OutreachPlannerTest {
         OutreachSendJob.forceFailure = false;
 
         List<Integration_Log__c> logged = [
-            SELECT Message__c, Level__c, Correlation_Id__c FROM Integration_Log__c
+            SELECT Message__c, Level__c, Correlation_Id__c
+            FROM Integration_Log__c
             WHERE Source__c = 'Gmail Send' AND Level__c = 'Error'
         ];
         Assert.areEqual(1, logged.size(), 'The failure is recorded against its own log id.');
         Assert.isTrue(logged[0].Message__c.contains('simulated send failure'), logged[0].Message__c);
         Assert.areEqual(String.valueOf(log.Id), logged[0].Correlation_Id__c);
         // The email was never sent, so it must not be left claiming otherwise.
-        Assert.areEqual('Approved', [SELECT Status__c FROM Communication_Log__c WHERE Id = :log.Id].Status__c);
+        Assert.areEqual(
+            'Approved',
+            [SELECT Status__c FROM Communication_Log__c WHERE Id = :log.Id].Status__c
+        );
     }
 
     @IsTest
@@ -378,8 +474,15 @@ private class OutreachPlannerTest {
         switches(true, true, true, 10);
         Communication_Log__c log = approvedLog(false);
         Communication_Log__c other = new Communication_Log__c(
-            Job_Application__c = log.Job_Application__c, Direction__c = 'Outbound', Type__c = 'Note', Status__c = 'Approved',
-            Subject__c = 'x', Body__c = 'y', To_Email__c = 'a@example.com', Test_Mode__c = true, Idempotency_Key__c = 'k3'
+            Job_Application__c = log.Job_Application__c,
+            Direction__c = 'Outbound',
+            Type__c = 'Note',
+            Status__c = 'Approved',
+            Subject__c = 'x',
+            Body__c = 'y',
+            To_Email__c = 'a@example.com',
+            Test_Mode__c = true,
+            Idempotency_Key__c = 'k3'
         );
         insert other;
         Test.startTest();
@@ -387,7 +490,10 @@ private class OutreachPlannerTest {
         new OutreachSendJob(new List<Id>{ log.Id, other.Id }).execute(null);
         Test.stopTest();
         Assert.areEqual('Sent', [SELECT Status__c FROM Communication_Log__c WHERE Id = :log.Id].Status__c);
-        Assert.areEqual('Approved', [SELECT Status__c FROM Communication_Log__c WHERE Id = :other.Id].Status__c,
-            'Each job sends one email; the rest go to the next job.');
+        Assert.areEqual(
+            'Approved',
+            [SELECT Status__c FROM Communication_Log__c WHERE Id = :other.Id].Status__c,
+            'Each job sends one email; the rest go to the next job.'
+        );
     }
 }

@@ -1,13 +1,14 @@
 @IsTest
 private class InterviewPanelControllerTest {
-
     private static Job_Application__c makeApplication(String status) {
         Company__c company = new Company__c(Name = 'Panel Co');
         insert company;
         Job_Opening__c opening = new Job_Opening__c(Name = 'Panel Role', Company__c = company.Id);
         insert opening;
         Job_Application__c app = new Job_Application__c(
-            Status__c = status, Company__c = company.Id, Job_Opening__c = opening.Id
+            Status__c = status,
+            Company__c = company.Id,
+            Job_Opening__c = opening.Id
         );
         if (status != 'Draft Prepared') {
             app.Applied_Date__c = Date.today().addDays(-3);
@@ -18,7 +19,10 @@ private class InterviewPanelControllerTest {
 
     private static Interview__c makeInterview(Id appId, String round, String status, Datetime startsAt) {
         return new Interview__c(
-            Job_Application__c = appId, Round__c = round, Status__c = status, Scheduled_At__c = startsAt
+            Job_Application__c = appId,
+            Round__c = round,
+            Status__c = status,
+            Scheduled_At__c = startsAt
         );
     }
 
@@ -86,8 +90,10 @@ private class InterviewPanelControllerTest {
         Job_Opening__c offerOpening = new Job_Opening__c(Name = 'Offer Role', Company__c = offerCompany.Id);
         insert offerOpening;
         insert new Job_Application__c(
-            Status__c = 'Offer', Applied_Date__c = Date.today().addDays(-3),
-            Company__c = offerCompany.Id, Job_Opening__c = offerOpening.Id
+            Status__c = 'Offer',
+            Applied_Date__c = Date.today().addDays(-3),
+            Company__c = offerCompany.Id,
+            Job_Opening__c = offerOpening.Id
         );
         insert new List<Interview__c>{
             makeInterview(app.Id, 'Screening', 'Scheduled', System.now().addDays(2)),

@@ -16,13 +16,17 @@
  * At most one fetch per 20 hours. Callouts first, then saving.
  */
 public with sharing class AdzunaFeed {
-
-    @TestVisible private static final String BASE = 'https://api.adzuna.com/v1/api/jobs/in/search/1';
-    @TestVisible private static final Integer MAX_JOBS = 50;
-    @TestVisible private static final Integer MIN_HOURS_BETWEEN_FETCHES = 20;
-    @TestVisible private static final String LOG_PREFIX = 'Adzuna fetch: ';
+    @TestVisible
+    private static final String BASE = 'https://api.adzuna.com/v1/api/jobs/in/search/1';
+    @TestVisible
+    private static final Integer MAX_JOBS = 50;
+    @TestVisible
+    private static final Integer MIN_HOURS_BETWEEN_FETCHES = 20;
+    @TestVisible
+    private static final String LOG_PREFIX = 'Adzuna fetch: ';
     // Written to Correlation_Id__c so the "already fetched?" guard can query for it directly.
-    @TestVisible private static final String RUN_KEY = 'feedrun:adzuna';
+    @TestVisible
+    private static final String RUN_KEY = 'feedrun:adzuna';
     private static final List<String> SKILL_WORDS = new List<String>{ 'salesforce', 'sfdc', 'apex', 'lwc' };
 
     public class Summary {
@@ -57,7 +61,10 @@ public with sharing class AdzunaFeed {
             return s;
         }
         if (fetchedRecently()) {
-            s.message = 'Adzuna was already fetched in the last ' + MIN_HOURS_BETWEEN_FETCHES + ' hours. Nothing was fetched.';
+            s.message =
+                'Adzuna was already fetched in the last ' +
+                MIN_HOURS_BETWEEN_FETCHES +
+                ' hours. Nothing was fetched.';
             return s;
         }
 
@@ -82,20 +89,30 @@ public with sharing class AdzunaFeed {
         s.matched = candidates.size();
         saveAll(candidates, s);
 
-        s.message = s.created + ' new opening(s) saved from Adzuna, ' + s.duplicates
-            + ' already known, ' + s.invalid + ' skipped. They are marked Verification Pending.';
+        s.message =
+            s.created +
+            ' new opening(s) saved from Adzuna, ' +
+            s.duplicates +
+            ' already known, ' +
+            s.invalid +
+            ' skipped. They are marked Verification Pending.';
         write('Info', LOG_PREFIX + s.message);
         return s;
     }
 
     @TestVisible
     private static HttpResponse send(String appId, String appKey) {
-        String url = BASE
-            + '?app_id=' + EncodingUtil.urlEncode(appId, 'UTF-8')
-            + '&app_key=' + EncodingUtil.urlEncode(appKey, 'UTF-8')
-            + '&what=' + EncodingUtil.urlEncode('salesforce', 'UTF-8')
-            + '&results_per_page=' + MAX_JOBS
-            + '&sort_by=date&content-type=application/json';
+        String url =
+            BASE +
+            '?app_id=' +
+            EncodingUtil.urlEncode(appId, 'UTF-8') +
+            '&app_key=' +
+            EncodingUtil.urlEncode(appKey, 'UTF-8') +
+            '&what=' +
+            EncodingUtil.urlEncode('salesforce', 'UTF-8') +
+            '&results_per_page=' +
+            MAX_JOBS +
+            '&sort_by=date&content-type=application/json';
         HttpRequest req = new HttpRequest();
         req.setEndpoint(url);
         req.setMethod('GET');
@@ -118,8 +135,10 @@ public with sharing class AdzunaFeed {
         } catch (Exception e) {
             return found;
         }
-        if (!(root instanceof Map<String, Object>)
-            || !(((Map<String, Object>) root).get('results') instanceof List<Object>)) {
+        if (
+            !(root instanceof Map<String, Object>) ||
+            !(((Map<String, Object>) root).get('results') instanceof List<Object>)
+        ) {
             return found;
         }
         for (Object item : (List<Object>) ((Map<String, Object>) root).get('results')) {
@@ -134,7 +153,8 @@ public with sharing class AdzunaFeed {
             c.title = text(job.get('title'), 80);
             c.url = text(job.get('redirect_url'), 255);
             c.company = job.get('company') instanceof Map<String, Object>
-                ? text(((Map<String, Object>) job.get('company')).get('display_name'), 80) : null;
+                ? text(((Map<String, Object>) job.get('company')).get('display_name'), 80)
+                : null;
             c.snippet = plain(text(job.get('description'), 2000));
             c.contract = text(job.get('contract_time'), 40);
             String display;
@@ -154,8 +174,12 @@ public with sharing class AdzunaFeed {
             String placeText = String.join(area, ', ') + (display == null ? '' : ', ' + display);
             c.listedLocation = placeText.left(200);
             c.location = mapLocation(placeText);
-            if (c.title == null || c.company == null || c.url == null
-                || !Pattern.matches('^https://[^\\s]+$', c.url)) {
+            if (
+                c.title == null ||
+                c.company == null ||
+                c.url == null ||
+                !Pattern.matches('^https://[^\\s]+$', c.url)
+            ) {
                 s.invalid++;
                 continue;
             }
@@ -217,7 +241,10 @@ public with sharing class AdzunaFeed {
         }
         Set<String> known = new Set<String>();
         for (Job_Opening__c existing : [
-            SELECT Duplicate_Key__c FROM Job_Opening__c WHERE Duplicate_Key__c IN :keys WITH USER_MODE
+            SELECT Duplicate_Key__c
+            FROM Job_Opening__c
+            WHERE Duplicate_Key__c IN :keys
+            WITH USER_MODE
         ]) {
             known.add(existing.Duplicate_Key__c);
         }
@@ -242,7 +269,10 @@ public with sharing class AdzunaFeed {
         }
         Map<String, Id> companyIds = new Map<String, Id>();
         for (Company__c existing : [
-            SELECT Id, Name FROM Company__c WHERE Name IN :displayByLower.values() WITH USER_MODE
+            SELECT Id, Name
+            FROM Company__c
+            WHERE Name IN :displayByLower.values()
+            WITH USER_MODE
         ]) {
             companyIds.put(existing.Name.toLowerCase(), existing.Id);
         }
@@ -272,18 +302,26 @@ public with sharing class AdzunaFeed {
                 s.failed++;
                 continue;
             }
-            String description = 'Source: Adzuna (https://www.adzuna.in). Open the job link to read the original listing and apply there.'
-                + '\nType: ' + (c.contract == null ? 'not stated' : c.contract);
+            String description =
+                'Source: Adzuna (https://www.adzuna.in). Open the job link to read the original listing and apply there.' +
+                '\nType: ' +
+                (c.contract == null ? 'not stated' : c.contract);
             if (c.location == 'Other' && String.isNotBlank(c.listedLocation)) {
                 description += '\nLocation (as listed): ' + c.listedLocation;
             }
             if (c.snippet != null) {
                 description += '\n\n' + c.snippet;
             }
-            openings.add(new Job_Opening__c(
-                Name = c.title, Company__c = companyId, Location__c = c.location, Job_URL__c = c.url,
-                Job_Description__c = description, Source__c = 'Adzuna'
-            ));
+            openings.add(
+                new Job_Opening__c(
+                    Name = c.title,
+                    Company__c = companyId,
+                    Location__c = c.location,
+                    Job_URL__c = c.url,
+                    Job_Description__c = description,
+                    Source__c = 'Adzuna'
+                )
+            );
         }
         if (!openings.isEmpty()) {
             for (Database.SaveResult saved : Database.insert(openings, false, AccessLevel.USER_MODE)) {

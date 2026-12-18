@@ -1,6 +1,5 @@
 @IsTest
 private class OpeningExplorerControllerTest {
-
     @TestSetup
     static void makeData() {
         Company__c alpha = new Company__c(Name = 'Alpha Corp');
@@ -9,8 +8,12 @@ private class OpeningExplorerControllerTest {
 
         insert new List<Job_Opening__c>{
             new Job_Opening__c(Name = 'Apex Developer', Company__c = alpha.Id, Location__c = 'Pune'),
-            new Job_Opening__c(Name = 'LWC Developer', Company__c = beta.Id, Location__c = 'Hyderabad',
-                               Status__c = 'Shortlisted'),
+            new Job_Opening__c(
+                Name = 'LWC Developer',
+                Company__c = beta.Id,
+                Location__c = 'Hyderabad',
+                Status__c = 'Shortlisted'
+            ),
             new Job_Opening__c(Name = 'Salesforce Admin', Company__c = alpha.Id, Location__c = 'Noida')
         };
     }
@@ -34,7 +37,10 @@ private class OpeningExplorerControllerTest {
         // location
         Assert.areEqual(1, OpeningExplorerController.getOpenings(null, 'pune').rows.size());
         // role name, combined with a status
-        Assert.areEqual(1, OpeningExplorerController.getOpenings('Verification Pending', 'admin').rows.size());
+        Assert.areEqual(
+            1,
+            OpeningExplorerController.getOpenings('Verification Pending', 'admin').rows.size()
+        );
         Assert.areEqual(0, OpeningExplorerController.getOpenings('Shortlisted', 'alpha').rows.size());
     }
 
@@ -65,7 +71,9 @@ private class OpeningExplorerControllerTest {
     @IsTest
     static void setStatusUpdatesSelectedOpenings() {
         List<Job_Opening__c> pending = [
-            SELECT Id FROM Job_Opening__c WHERE Status__c = 'Verification Pending'
+            SELECT Id
+            FROM Job_Opening__c
+            WHERE Status__c = 'Verification Pending'
         ];
         List<Id> ids = new List<Id>();
         for (Job_Opening__c opening : pending) {
@@ -84,8 +92,10 @@ private class OpeningExplorerControllerTest {
         Job_Opening__c real = [SELECT Id FROM Job_Opening__c LIMIT 1];
         Id missing = Id.valueOf(Job_Opening__c.SObjectType.getDescribe().getKeyPrefix() + '000000000001');
 
-        OpeningExplorerController.UpdateResult outcome =
-            OpeningExplorerController.setStatus(new List<Id>{ real.Id, missing }, 'Open');
+        OpeningExplorerController.UpdateResult outcome = OpeningExplorerController.setStatus(
+            new List<Id>{ real.Id, missing },
+            'Open'
+        );
 
         Assert.areEqual(1, outcome.updated);
         Assert.areEqual(1, outcome.failed);

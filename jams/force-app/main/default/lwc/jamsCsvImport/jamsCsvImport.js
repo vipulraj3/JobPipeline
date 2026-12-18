@@ -1,22 +1,22 @@
-import { LightningElement } from 'lwc';
-import preview from '@salesforce/apex/JobCsvImporter.preview';
-import importCsv from '@salesforce/apex/JobCsvImporter.importCsv';
+import { LightningElement } from "lwc";
+import preview from "@salesforce/apex/JobCsvImporter.preview";
+import importCsv from "@salesforce/apex/JobCsvImporter.importCsv";
 
 const COLUMNS = [
-    { label: 'Row', fieldName: 'rowNumber', type: 'number', initialWidth: 60 },
-    { label: 'Status', fieldName: 'statusText', initialWidth: 150 },
-    { label: 'Company', fieldName: 'company' },
-    { label: 'Title', fieldName: 'title' },
-    { label: 'Location', fieldName: 'location', initialWidth: 110 },
-    { label: 'Min', fieldName: 'experienceMin', type: 'number', initialWidth: 60 },
-    { label: 'Max', fieldName: 'experienceMax', type: 'number', initialWidth: 60 },
-    { label: 'Source', fieldName: 'source', initialWidth: 110 },
-    { label: 'Problem', fieldName: 'problemText', wrapText: true }
+    { label: "Row", fieldName: "rowNumber", type: "number", initialWidth: 60 },
+    { label: "Status", fieldName: "statusText", initialWidth: 150 },
+    { label: "Company", fieldName: "company" },
+    { label: "Title", fieldName: "title" },
+    { label: "Location", fieldName: "location", initialWidth: 110 },
+    { label: "Min", fieldName: "experienceMin", type: "number", initialWidth: 60 },
+    { label: "Max", fieldName: "experienceMax", type: "number", initialWidth: 60 },
+    { label: "Source", fieldName: "source", initialWidth: 110 },
+    { label: "Problem", fieldName: "problemText", wrapText: true }
 ];
 
 export default class JamsCsvImport extends LightningElement {
     columns = COLUMNS;
-    csvText = '';
+    csvText = "";
     previewedText;
     result;
     rows = [];
@@ -41,16 +41,20 @@ export default class JamsCsvImport extends LightningElement {
     }
 
     get importLabel() {
-        return this.counts ? 'Import ' + this.counts.ready + ' opening(s)' : 'Import';
+        return this.counts ? "Import " + this.counts.ready + " opening(s)" : "Import";
     }
 
     get summaryText() {
         if (!this.counts) {
-            return '';
+            return "";
         }
         return (
-            this.counts.ready + ' ready, ' + this.counts.duplicates + ' already exist or repeat, ' +
-            this.counts.invalid + ' have problems.'
+            this.counts.ready +
+            " ready, " +
+            this.counts.duplicates +
+            " already exist or repeat, " +
+            this.counts.invalid +
+            " have problems."
         );
     }
 
@@ -65,17 +69,17 @@ export default class JamsCsvImport extends LightningElement {
             return;
         }
         if (file.size > 100000) {
-            this.fileProblem = 'That file is too large. Use a file under 100 KB (about 200 rows).';
+            this.fileProblem = "That file is too large. Use a file under 100 KB (about 200 rows).";
             return;
         }
         const reader = new FileReader();
         reader.onload = () => {
-            this.csvText = String(reader.result || '');
+            this.csvText = String(reader.result || "");
             this.fileProblem = undefined;
             this.clearResults();
         };
         reader.onerror = () => {
-            this.fileProblem = 'Could not read that file.';
+            this.fileProblem = "Could not read that file.";
         };
         reader.readAsText(file);
     }
@@ -99,14 +103,14 @@ export default class JamsCsvImport extends LightningElement {
                 this.rows = p.rows.map((r) => ({
                     ...r,
                     rowNumber: r.rowNumber,
-                    statusText: r.ready ? 'Ready' : r.duplicate ? 'Duplicate (skipped)' : 'Problem (skipped)',
-                    problemText: (r.problems || []).join(' ')
+                    statusText: r.ready ? "Ready" : r.duplicate ? "Duplicate (skipped)" : "Problem (skipped)",
+                    problemText: (r.problems || []).join(" ")
                 }));
                 this.counts = { ready: p.readyCount, duplicates: p.duplicateCount, invalid: p.invalidCount };
                 this.previewedText = this.csvText;
             }
         } catch {
-            this.fileProblem = 'Could not read the CSV. Try again.';
+            this.fileProblem = "Could not read the CSV. Try again.";
         } finally {
             this.busy = false;
         }
@@ -120,7 +124,7 @@ export default class JamsCsvImport extends LightningElement {
             this.counts = undefined;
             this.previewedText = undefined;
         } catch {
-            this.fileProblem = 'The import failed. Nothing was sent anywhere. Try Preview again.';
+            this.fileProblem = "The import failed. Nothing was sent anywhere. Try Preview again.";
         } finally {
             this.busy = false;
         }

@@ -2,21 +2,21 @@
 
 ## Data model
 
-| Object | Purpose | Key links |
-|---|---|---|
-| Company__c | Employer | |
-| Recruiter__c | Contact at a company; email, verified flag, source, opt-out | Company |
-| Job_Opening__c | A discovered job; source, location, experience, match score, duplicate key, status | Company, Recruiter |
-| Job_Application__c | Your application; status, channel, applied date, follow-up dates and count | Opening, Company, Recruiter, Resume Version |
-| Communication_Log__c | Every email: drafts, sends, replies; status, Gmail ids, idempotency key, suggestion fields | Application (master-detail) |
-| Email_Template__c | Subject/body templates with `{{placeholders}}` per type | |
-| Resume_Version__c | Resume record; the newest PDF in its Files is attached to sends | |
-| Interview__c | Rounds with status, result, notes | Application |
-| Referral__c | Referral requests and their status | Company, Opening, Application |
-| Integration_Log__c | Warnings/errors from integrations, retry count and next retry time | Application |
-| JAMS_Setting__mdt (Default) | Automation on/off, test mode, send cap, follow-up timing, preferred companies | |
-| JAMS_Test_Setting__c | Test recipient address | |
-| Adzuna_Credential__c | Adzuna app id/key (hierarchy custom setting; not in JAMS_User) | |
+| Object                      | Purpose                                                                                    | Key links                                   |
+| --------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------- |
+| Company__c                  | Employer                                                                                   |                                             |
+| Recruiter__c                | Contact at a company; email, verified flag, source, opt-out                                | Company                                     |
+| Job_Opening__c              | A discovered job; source, location, experience, match score, duplicate key, status         | Company, Recruiter                          |
+| Job_Application__c          | Your application; status, channel, applied date, follow-up dates and count                 | Opening, Company, Recruiter, Resume Version |
+| Communication_Log__c        | Every email: drafts, sends, replies; status, Gmail ids, idempotency key, suggestion fields | Application (master-detail)                 |
+| Email_Template__c           | Subject/body templates with `{{placeholders}}` per type                                    |                                             |
+| Resume_Version__c           | Resume record; the newest PDF in its Files is attached to sends                            |                                             |
+| Interview__c                | Rounds with status, result, notes                                                          | Application                                 |
+| Referral__c                 | Referral requests and their status                                                         | Company, Opening, Application               |
+| Integration_Log__c          | Warnings/errors from integrations, retry count and next retry time                         | Application                                 |
+| JAMS_Setting__mdt (Default) | Automation on/off, test mode, send cap, follow-up timing, preferred companies              |                                             |
+| JAMS_Test_Setting__c        | Test recipient address                                                                     |                                             |
+| Adzuna_Credential__c        | Adzuna app id/key (hierarchy custom setting; not in JAMS_User)                             |                                             |
 
 ## Main flows
 

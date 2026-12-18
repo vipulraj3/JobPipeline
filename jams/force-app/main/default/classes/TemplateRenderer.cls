@@ -6,8 +6,8 @@
  * Pure text work: it reads and writes no records.
  */
 public with sharing class TemplateRenderer {
-
-    public class TemplateException extends Exception {}
+    public class TemplateException extends Exception {
+    }
 
     private static final Pattern TOKEN = Pattern.compile('\\{\\{\\s*([A-Za-z0-9_]+)\\s*\\}\\}');
 

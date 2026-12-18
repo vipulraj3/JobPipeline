@@ -4,7 +4,6 @@
  * it never sends an email or message.
  */
 public with sharing class InterviewTimelineController {
-
     @TestVisible
     private static Integer maxRows = 50;
 
@@ -12,17 +11,28 @@ public with sharing class InterviewTimelineController {
     private static final Integer NOTES_LIMIT = 5000;
 
     public class Item {
-        @AuraEnabled public Id id;
-        @AuraEnabled public String name;
-        @AuraEnabled public String round;
-        @AuraEnabled public String mode;
-        @AuraEnabled public String status;
-        @AuraEnabled public String result;
-        @AuraEnabled public Datetime scheduledAt;
-        @AuraEnabled public String interviewer;
-        @AuraEnabled public String prepNotes;
-        @AuraEnabled public String outcomeNotes;
-        @AuraEnabled public Boolean needsOutcome;
+        @AuraEnabled
+        public Id id;
+        @AuraEnabled
+        public String name;
+        @AuraEnabled
+        public String round;
+        @AuraEnabled
+        public String mode;
+        @AuraEnabled
+        public String status;
+        @AuraEnabled
+        public String result;
+        @AuraEnabled
+        public Datetime scheduledAt;
+        @AuraEnabled
+        public String interviewer;
+        @AuraEnabled
+        public String prepNotes;
+        @AuraEnabled
+        public String outcomeNotes;
+        @AuraEnabled
+        public Boolean needsOutcome;
 
         public Item(Interview__c interview, Datetime now) {
             this.id = interview.Id;
@@ -35,16 +45,21 @@ public with sharing class InterviewTimelineController {
             this.interviewer = interview.Interviewer_Name__c;
             this.prepNotes = interview.Prep_Notes__c;
             this.outcomeNotes = interview.Outcome_Notes__c;
-            this.needsOutcome = (interview.Status__c == 'Scheduled' || interview.Status__c == 'Rescheduled')
-                && interview.Scheduled_At__c != null
-                && interview.Scheduled_At__c < now;
+            this.needsOutcome =
+                (interview.Status__c == 'Scheduled' ||
+                interview.Status__c == 'Rescheduled') &&
+                interview.Scheduled_At__c != null &&
+                interview.Scheduled_At__c < now;
         }
     }
 
     public class Timeline {
-        @AuraEnabled public List<Item> items = new List<Item>();
-        @AuraEnabled public Integer completed = 0;
-        @AuraEnabled public Integer total = 0;
+        @AuraEnabled
+        public List<Item> items = new List<Item>();
+        @AuraEnabled
+        public Integer completed = 0;
+        @AuraEnabled
+        public Integer total = 0;
     }
 
     @AuraEnabled
@@ -56,8 +71,17 @@ public with sharing class InterviewTimelineController {
         Datetime now = System.now();
         Integer rowLimit = maxRows;
         for (Interview__c interview : [
-            SELECT Id, Name, Round__c, Mode__c, Status__c, Result__c, Scheduled_At__c,
-                   Interviewer_Name__c, Prep_Notes__c, Outcome_Notes__c
+            SELECT
+                Id,
+                Name,
+                Round__c,
+                Mode__c,
+                Status__c,
+                Result__c,
+                Scheduled_At__c,
+                Interviewer_Name__c,
+                Prep_Notes__c,
+                Outcome_Notes__c
             FROM Interview__c
             WHERE Job_Application__c = :applicationId
             WITH USER_MODE
@@ -88,7 +112,11 @@ public with sharing class InterviewTimelineController {
         }
 
         List<Interview__c> rows = [
-            SELECT Id, Status__c FROM Interview__c WHERE Id = :interviewId WITH USER_MODE LIMIT 1
+            SELECT Id, Status__c
+            FROM Interview__c
+            WHERE Id = :interviewId
+            WITH USER_MODE
+            LIMIT 1
         ];
         if (rows.isEmpty()) {
             throw fail('Interview not found, or you do not have access to it.');
@@ -112,8 +140,17 @@ public with sharing class InterviewTimelineController {
         }
 
         Interview__c saved = [
-            SELECT Id, Name, Round__c, Mode__c, Status__c, Result__c, Scheduled_At__c,
-                   Interviewer_Name__c, Prep_Notes__c, Outcome_Notes__c
+            SELECT
+                Id,
+                Name,
+                Round__c,
+                Mode__c,
+                Status__c,
+                Result__c,
+                Scheduled_At__c,
+                Interviewer_Name__c,
+                Prep_Notes__c,
+                Outcome_Notes__c
             FROM Interview__c
             WHERE Id = :interviewId
             WITH USER_MODE

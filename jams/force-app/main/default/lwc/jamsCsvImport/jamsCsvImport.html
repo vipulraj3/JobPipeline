@@ -2,8 +2,9 @@
     <lightning-card title="Import openings from CSV" icon-name="standard:upload">
         <div class="slds-p-horizontal_medium">
             <p class="slds-text-color_weak">
-                First row = column names. Required: Company, Title. Optional: Location, Min Experience,
-                Max Experience, URL, Skills, Description, Source. Up to 200 rows. Nothing is saved until you click Import.
+                First row = column names. Required: Company, Title. Optional: Location, Min Experience, Max
+                Experience, URL, Skills, Description, Source. Up to 200 rows. Nothing is saved until you click
+                Import.
             </p>
 
             <lightning-input
@@ -23,7 +24,12 @@
             ></lightning-textarea>
 
             <div class="slds-m-top_small">
-                <lightning-button label="Preview" variant="neutral" onclick={handlePreview} disabled={cannotPreview}></lightning-button>
+                <lightning-button
+                    label="Preview"
+                    variant="neutral"
+                    onclick={handlePreview}
+                    disabled={cannotPreview}
+                ></lightning-button>
                 <lightning-button
                     class="slds-m-left_x-small"
                     label={importLabel}
@@ -37,7 +43,9 @@
             </div>
 
             <template lwc:if={fileProblem}>
-                <div class="slds-box slds-box_x-small slds-theme_error slds-m-top_small" role="alert">{fileProblem}</div>
+                <div class="slds-box slds-box_x-small slds-theme_error slds-m-top_small" role="alert">
+                    {fileProblem}
+                </div>
             </template>
 
             <template lwc:if={hasRows}>
@@ -55,7 +63,11 @@
             <template lwc:if={hasResult}>
                 <div class="slds-box slds-theme_success slds-m-top_small" role="status">
                     <p>{result.message}</p>
-                    <p>Companies created: {result.companiesCreated}. Skipped duplicates: {result.skippedDuplicates}. Skipped with problems: {result.skippedInvalid}. Failed: {result.failed}.</p>
+                    <p>
+                        Companies created: {result.companiesCreated}. Skipped duplicates:
+                        {result.skippedDuplicates}. Skipped with problems: {result.skippedInvalid}. Failed:
+                        {result.failed}.
+                    </p>
                 </div>
             </template>
         </div>

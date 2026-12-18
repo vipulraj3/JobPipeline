@@ -1,6 +1,5 @@
 @IsTest
 private class GmailSenderTest {
-
     private static Integer sendCalls = 0;
     private static String lastSendBody;
 
@@ -32,7 +31,9 @@ private class GmailSenderTest {
 
     private static void settings(Boolean testMode, Integer cap) {
         JamsSettings.testOverride = new JAMS_Setting__mdt(
-            Test_Mode__c = testMode, Automation_Enabled__c = false, Daily_Send_Cap__c = cap
+            Test_Mode__c = testMode,
+            Automation_Enabled__c = false,
+            Daily_Send_Cap__c = cap
         );
     }
 
@@ -42,11 +43,16 @@ private class GmailSenderTest {
         Recruiter__c recruiter = new Recruiter__c(Name = 'Mail Recruiter', Company__c = company.Id);
         insert recruiter;
         Job_Opening__c opening = new Job_Opening__c(
-            Name = 'Mail Role', Company__c = company.Id, Recruiter__c = recruiter.Id, Status__c = 'Shortlisted'
+            Name = 'Mail Role',
+            Company__c = company.Id,
+            Recruiter__c = recruiter.Id,
+            Status__c = 'Shortlisted'
         );
         insert opening;
         Job_Application__c app = new Job_Application__c(
-            Job_Opening__c = opening.Id, Company__c = company.Id, Status__c = 'Draft Prepared'
+            Job_Opening__c = opening.Id,
+            Company__c = company.Id,
+            Status__c = 'Draft Prepared'
         );
         insert app;
         return app;
@@ -59,13 +65,25 @@ private class GmailSenderTest {
         Test.setMock(HttpCalloutMock.class, new GmailMock());
 
         Test.startTest();
-        GmailSender.RequestResult r = GmailSender.requestTestSend(app.Id, 'Test subject', 'Test body', 'key-1');
+        GmailSender.RequestResult r = GmailSender.requestTestSend(
+            app.Id,
+            'Test subject',
+            'Test body',
+            'key-1'
+        );
         Test.stopTest();
 
         Assert.isTrue(r.queued);
         Communication_Log__c log = [
-            SELECT Status__c, To_Email__c, Test_Mode__c, Gmail_Message_Id__c, Gmail_Thread_Id__c,
-                   Rfc822_Message_Id__c, Sent_At__c, Direction__c
+            SELECT
+                Status__c,
+                To_Email__c,
+                Test_Mode__c,
+                Gmail_Message_Id__c,
+                Gmail_Thread_Id__c,
+                Rfc822_Message_Id__c,
+                Sent_At__c,
+                Direction__c
             FROM Communication_Log__c
         ];
         Assert.areEqual('Sent', log.Status__c);
@@ -146,8 +164,12 @@ private class GmailSenderTest {
         settings(true, 1);
         Job_Application__c app = makeApplication();
         insert new Communication_Log__c(
-            Job_Application__c = app.Id, Direction__c = 'Outbound', Status__c = 'Sent', Idempotency_Key__c = 'earlier',
-            Sent_At__c = Datetime.now(), To_Email__c = 'me@example.com'
+            Job_Application__c = app.Id,
+            Direction__c = 'Outbound',
+            Status__c = 'Sent',
+            Idempotency_Key__c = 'earlier',
+            Sent_At__c = Datetime.now(),
+            To_Email__c = 'me@example.com'
         );
         Test.setMock(HttpCalloutMock.class, new GmailMock());
 
@@ -221,9 +243,15 @@ private class GmailSenderTest {
         settings(true, 20);
         Job_Application__c app = makeApplication();
         Communication_Log__c log = new Communication_Log__c(
-            Job_Application__c = app.Id, Direction__c = 'Outbound', Status__c = 'Sent',
-            Subject__c = 'S', Body__c = 'B', To_Email__c = 'me@example.com', Test_Mode__c = true,
-            Idempotency_Key__c = 'done', Sent_At__c = Datetime.now()
+            Job_Application__c = app.Id,
+            Direction__c = 'Outbound',
+            Status__c = 'Sent',
+            Subject__c = 'S',
+            Body__c = 'B',
+            To_Email__c = 'me@example.com',
+            Test_Mode__c = true,
+            Idempotency_Key__c = 'done',
+            Sent_At__c = Datetime.now()
         );
         insert log;
         Test.setMock(HttpCalloutMock.class, new GmailMock());
@@ -237,7 +265,8 @@ private class GmailSenderTest {
     static void usesTheConfiguredTestRecipient() {
         settings(true, 20);
         insert new JAMS_Test_Setting__c(
-            SetupOwnerId = UserInfo.getOrganizationId(), Test_Recipient__c = 'tester@example.com'
+            SetupOwnerId = UserInfo.getOrganizationId(),
+            Test_Recipient__c = 'tester@example.com'
         );
         Job_Application__c app = makeApplication();
         Test.setMock(HttpCalloutMock.class, new GmailMock());
@@ -268,11 +297,18 @@ private class GmailSenderTest {
         insert resume;
         if (withFile) {
             ContentVersion version = new ContentVersion(
-                Title = 'Send CV', PathOnClient = 'Send CV.pdf', VersionData = Blob.valueOf('%PDF-1.4 resume')
+                Title = 'Send CV',
+                PathOnClient = 'Send CV.pdf',
+                VersionData = Blob.valueOf('%PDF-1.4 resume')
             );
             insert version;
-            Id documentId = [SELECT ContentDocumentId FROM ContentVersion WHERE Id = :version.Id].ContentDocumentId;
-            insert new ContentDocumentLink(LinkedEntityId = resume.Id, ContentDocumentId = documentId, ShareType = 'V');
+            Id documentId = [SELECT ContentDocumentId FROM ContentVersion WHERE Id = :version.Id]
+            .ContentDocumentId;
+            insert new ContentDocumentLink(
+                LinkedEntityId = resume.Id,
+                ContentDocumentId = documentId,
+                ShareType = 'V'
+            );
         }
         app.Resume_Version__c = resume.Id;
         update app;

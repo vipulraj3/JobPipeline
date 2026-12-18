@@ -10,7 +10,6 @@
  * Set-based: a fixed number of queries and saves per run, however many applications are due.
  */
 public with sharing class FollowUpPlanner {
-
     public class Summary {
         public Integer due = 0;
         public Integer draftsCreated = 0;
@@ -32,14 +31,27 @@ public with sharing class FollowUpPlanner {
         List<String> openStatuses = new List<String>{ 'Applied', 'Follow-up Due' };
 
         List<Job_Application__c> apps = [
-            SELECT Id, Status__c, Follow_Up_Count__c, Company__r.Name, Job_Opening__r.Name,
-                   Recruiter__c, Recruiter__r.Name, Recruiter__r.Email__c,
-                   Recruiter__r.Email_Verified__c, Recruiter__r.Opt_Out__c
+            SELECT
+                Id,
+                Status__c,
+                Follow_Up_Count__c,
+                Company__r.Name,
+                Job_Opening__r.Name,
+                Recruiter__c,
+                Recruiter__r.Name,
+                Recruiter__r.Email__c,
+                Recruiter__r.Email_Verified__c,
+                Recruiter__r.Opt_Out__c
             FROM Job_Application__c
-            WHERE Status__c IN :openStatuses AND Automated_Follow_Up_Enabled__c = true
-              AND Next_Follow_Up_Date__c <= :today
-              AND (Follow_Up_Count__c = null OR Follow_Up_Count__c < :maxFollowUps)
-            WITH USER_MODE ORDER BY Next_Follow_Up_Date__c ASC LIMIT :maxPerRun
+            WHERE
+                Status__c IN :openStatuses
+                AND Automated_Follow_Up_Enabled__c = TRUE
+                AND Next_Follow_Up_Date__c <= :today
+                AND (Follow_Up_Count__c = NULL
+                OR Follow_Up_Count__c < :maxFollowUps)
+            WITH USER_MODE
+            ORDER BY Next_Follow_Up_Date__c ASC
+            LIMIT :maxPerRun
         ];
         summary.due = apps.size();
         if (apps.isEmpty()) {
@@ -51,10 +63,15 @@ public with sharing class FollowUpPlanner {
         Set<Id> appIds = new Map<Id, Job_Application__c>(apps).keySet();
         Map<String, Communication_Log__c> existing = new Map<String, Communication_Log__c>();
         for (Communication_Log__c log : [
-            SELECT Id, Job_Application__c, Type__c, Status__c FROM Communication_Log__c
-            WHERE Job_Application__c IN :appIds AND Direction__c = 'Outbound' AND Type__c IN :TYPES
-              AND Status__c IN ('Draft', 'Approved', 'Sent', 'Needs Review')
-            WITH USER_MODE ORDER BY CreatedDate DESC
+            SELECT Id, Job_Application__c, Type__c, Status__c
+            FROM Communication_Log__c
+            WHERE
+                Job_Application__c IN :appIds
+                AND Direction__c = 'Outbound'
+                AND Type__c IN :TYPES
+                AND Status__c IN ('Draft', 'Approved', 'Sent', 'Needs Review')
+            WITH USER_MODE
+            ORDER BY CreatedDate DESC
         ]) {
             String key = log.Job_Application__c + '|' + log.Type__c;
             // A Draft only counts if nothing further along exists for the same email.
@@ -102,18 +119,30 @@ public with sharing class FollowUpPlanner {
                 summary.skipped++; // already approved, sent or waiting for review
             } else if (known != null) {
                 // Fresh record with only the changed fields (user-mode update refuses the parent field).
-                refreshes.add(new Communication_Log__c(
-                    Id = known.Id, Subject__c = subject, Body__c = body,
-                    To_Email__c = app.Recruiter__r.Email__c, Test_Mode__c = testMode
-                ));
+                refreshes.add(
+                    new Communication_Log__c(
+                        Id = known.Id,
+                        Subject__c = subject,
+                        Body__c = body,
+                        To_Email__c = app.Recruiter__r.Email__c,
+                        Test_Mode__c = testMode
+                    )
+                );
                 refreshApps.add(app.Id);
             } else {
-                inserts.add(new Communication_Log__c(
-                    Job_Application__c = app.Id, Direction__c = 'Outbound', Type__c = type,
-                    Status__c = 'Draft', Subject__c = subject, Body__c = body,
-                    To_Email__c = app.Recruiter__r.Email__c, Test_Mode__c = testMode,
-                    Idempotency_Key__c = 'draft:' + app.Id + ':' + type + ':' + Datetime.now().getTime()
-                ));
+                inserts.add(
+                    new Communication_Log__c(
+                        Job_Application__c = app.Id,
+                        Direction__c = 'Outbound',
+                        Type__c = type,
+                        Status__c = 'Draft',
+                        Subject__c = subject,
+                        Body__c = body,
+                        To_Email__c = app.Recruiter__r.Email__c,
+                        Test_Mode__c = testMode,
+                        Idempotency_Key__c = 'draft:' + app.Id + ':' + type + ':' + Datetime.now().getTime()
+                    )
+                );
                 insertApps.add(app.Id);
             }
         }
@@ -165,9 +194,11 @@ public with sharing class FollowUpPlanner {
     private static Map<String, Email_Template__c> newestActiveTemplates() {
         Map<String, Email_Template__c> result = new Map<String, Email_Template__c>();
         for (Email_Template__c template : [
-            SELECT Template_Type__c, Subject__c, Body__c FROM Email_Template__c
-            WHERE Template_Type__c IN :TYPES AND Active__c = true
-            WITH USER_MODE ORDER BY CreatedDate DESC, Id DESC
+            SELECT Template_Type__c, Subject__c, Body__c
+            FROM Email_Template__c
+            WHERE Template_Type__c IN :TYPES AND Active__c = TRUE
+            WITH USER_MODE
+            ORDER BY CreatedDate DESC, Id DESC
         ]) {
             if (!result.containsKey(template.Template_Type__c)) {
                 result.put(template.Template_Type__c, template);

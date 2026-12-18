@@ -1,6 +1,5 @@
 @IsTest
 private class BusinessDayCalculatorTest {
-
     // 2026-12-18 is a Friday.
     @IsTest
     static void weekendDetection() {

@@ -15,19 +15,28 @@
  * This class only saves records. The emails go out from OutreachSendJob, one per background job.
  */
 public with sharing class OutreachPlanner {
-
     public static final String INITIAL = 'Initial Application';
     public static final String FOLLOW_UP = 'Follow-up 1';
-    @TestVisible private static final Integer LOOK_BACK_DAYS = 14;
-    @TestVisible private static final Integer RECONTACT_DAYS = 30;
-    private static final List<String> OPEN_OPENINGS = new List<String>{ 'Verification Pending', 'Open', 'Shortlisted' };
+    @TestVisible
+    private static final Integer LOOK_BACK_DAYS = 14;
+    @TestVisible
+    private static final Integer RECONTACT_DAYS = 30;
+    private static final List<String> OPEN_OPENINGS = new List<String>{
+        'Verification Pending',
+        'Open',
+        'Shortlisted'
+    };
     private static final List<String> WAITING = new List<String>{ 'Applied', 'Follow-up Due' };
 
     public class Summary {
-        @AuraEnabled public Integer emailsQueued = 0;
-        @AuraEnabled public Integer followUpsQueued = 0;
-        @AuraEnabled public Integer skipped = 0;
-        @AuraEnabled public String message;
+        @AuraEnabled
+        public Integer emailsQueued = 0;
+        @AuraEnabled
+        public Integer followUpsQueued = 0;
+        @AuraEnabled
+        public Integer skipped = 0;
+        @AuraEnabled
+        public String message;
         public List<String> notes = new List<String>();
     }
 
@@ -94,9 +103,13 @@ public with sharing class OutreachPlanner {
             System.enqueueJob(new OutreachSendJob(logIds));
         }
 
-        s.message = s.emailsQueued + ' new email(s) and ' + s.followUpsQueued + ' follow-up(s) queued'
-            + (real ? '.' : ' (trial mode: they go to your test recipient).')
-            + (s.notes.isEmpty() ? '' : ' ' + String.join(s.notes, ' '));
+        s.message =
+            s.emailsQueued +
+            ' new email(s) and ' +
+            s.followUpsQueued +
+            ' follow-up(s) queued' +
+            (real ? '.' : ' (trial mode: they go to your test recipient).') +
+            (s.notes.isEmpty() ? '' : ' ' + String.join(s.notes, ' '));
         if (s.emailsQueued + s.followUpsQueued > 0 || !s.notes.isEmpty()) {
             log('Info', 'Outreach: ' + s.message);
         }
@@ -106,34 +119,59 @@ public with sharing class OutreachPlanner {
     /** Outreach emails still allowed today: the outreach limit, and never above the JAMS send cap. */
     public static Integer remainingBudget() {
         Integer outreachToday = [
-            SELECT COUNT() FROM Communication_Log__c
-            WHERE Job_Application__r.Outreach__c = true AND Direction__c = 'Outbound'
-              AND Status__c IN ('Approved', 'Sent', 'Needs Review') AND CreatedDate = TODAY
+            SELECT COUNT()
+            FROM Communication_Log__c
+            WHERE
+                Job_Application__r.Outreach__c = TRUE
+                AND Direction__c = 'Outbound'
+                AND Status__c IN ('Approved', 'Sent', 'Needs Review')
+                AND CreatedDate = TODAY
             WITH USER_MODE
         ];
         Datetime since = Datetime.now().addHours(-24);
         Integer anyLast24h = [
-            SELECT COUNT() FROM Communication_Log__c
+            SELECT COUNT()
+            FROM Communication_Log__c
             WHERE Direction__c = 'Outbound' AND Status__c IN ('Approved', 'Sent') AND CreatedDate >= :since
             WITH USER_MODE
         ];
-        return Math.min(OutreachConfig.dailyLimit() - outreachToday, JamsSettings.dailySendCap() - anyLast24h);
+        return Math.min(
+            OutreachConfig.dailyLimit() - outreachToday,
+            JamsSettings.dailySendCap() - anyLast24h
+        );
     }
 
     private static void planFollowUps(
-        Integer budget, Boolean real, String testTo,
-        List<Communication_Log__c> logs, List<Job_Application__c> marks, Summary s
+        Integer budget,
+        Boolean real,
+        String testTo,
+        List<Communication_Log__c> logs,
+        List<Job_Application__c> marks,
+        Summary s
     ) {
         Date today = Date.today();
         Integer rowLimit = budget;
         List<Job_Application__c> apps = [
-            SELECT Id, Company__r.Name, Job_Opening__r.Name, Recruiter__c, Recruiter__r.Name,
-                   Recruiter__r.Email__c, Recruiter__r.Email_Verified__c, Recruiter__r.Opt_Out__c
+            SELECT
+                Id,
+                Company__r.Name,
+                Job_Opening__r.Name,
+                Recruiter__c,
+                Recruiter__r.Name,
+                Recruiter__r.Email__c,
+                Recruiter__r.Email_Verified__c,
+                Recruiter__r.Opt_Out__c
             FROM Job_Application__c
-            WHERE Outreach__c = true AND Status__c IN :WAITING AND Last_Reply_Date__c = null
-              AND Next_Follow_Up_Date__c <= :today
-              AND (Follow_Up_Count__c = null OR Follow_Up_Count__c = 0)
-            WITH USER_MODE ORDER BY Next_Follow_Up_Date__c ASC LIMIT :rowLimit
+            WHERE
+                Outreach__c = TRUE
+                AND Status__c IN :WAITING
+                AND Last_Reply_Date__c = NULL
+                AND Next_Follow_Up_Date__c <= :today
+                AND (Follow_Up_Count__c = NULL
+                OR Follow_Up_Count__c = 0)
+            WITH USER_MODE
+            ORDER BY Next_Follow_Up_Date__c ASC
+            LIMIT :rowLimit
         ];
         if (apps.isEmpty()) {
             return;
@@ -146,10 +184,15 @@ public with sharing class OutreachPlanner {
         Set<Id> appIds = new Map<Id, Job_Application__c>(apps).keySet();
         Map<Id, Communication_Log__c> initialByApp = new Map<Id, Communication_Log__c>();
         for (Communication_Log__c sent : [
-            SELECT Job_Application__c, Subject__c FROM Communication_Log__c
-            WHERE Job_Application__c IN :appIds AND Direction__c = 'Outbound'
-              AND Type__c = :INITIAL AND Status__c = 'Sent'
-            WITH USER_MODE ORDER BY Sent_At__c ASC
+            SELECT Job_Application__c, Subject__c
+            FROM Communication_Log__c
+            WHERE
+                Job_Application__c IN :appIds
+                AND Direction__c = 'Outbound'
+                AND Type__c = :INITIAL
+                AND Status__c = 'Sent'
+            WITH USER_MODE
+            ORDER BY Sent_At__c ASC
         ]) {
             if (!initialByApp.containsKey(sent.Job_Application__c)) {
                 initialByApp.put(sent.Job_Application__c, sent);
@@ -172,20 +215,44 @@ public with sharing class OutreachPlanner {
             if (!subject.toLowerCase().startsWith('re:')) {
                 subject = 'Re: ' + subject;
             }
-            logs.add(outbound(app.Id, FOLLOW_UP, subject.left(255), body, app.Recruiter__r.Email__c, real, testTo,
-                'outreach:' + app.Id + ':followup1'));
-            marks.add(new Job_Application__c(Id = app.Id, Follow_Up_Count__c = 1, Next_Follow_Up_Date__c = null));
+            logs.add(
+                outbound(
+                    app.Id,
+                    FOLLOW_UP,
+                    subject.left(255),
+                    body,
+                    app.Recruiter__r.Email__c,
+                    real,
+                    testTo,
+                    'outreach:' + app.Id + ':followup1'
+                )
+            );
+            marks.add(
+                new Job_Application__c(Id = app.Id, Follow_Up_Count__c = 1, Next_Follow_Up_Date__c = null)
+            );
         }
     }
 
-    private static void planNew(Integer budget, Boolean real, String testTo, List<Communication_Log__c> logs, Summary s) {
+    private static void planNew(
+        Integer budget,
+        Boolean real,
+        String testTo,
+        List<Communication_Log__c> logs,
+        Summary s
+    ) {
         Date since = Date.today().addDays(-LOOK_BACK_DAYS);
         Decimal minScore = OutreachConfig.minScore();
         List<Job_Opening__c> openings = [
-            SELECT Id, Company__c, Company__r.Name FROM Job_Opening__c
-            WHERE Status__c IN :OPEN_OPENINGS AND Match_Score__c >= :minScore
-              AND Date_Discovered__c >= :since AND Company__c != null
-            WITH USER_MODE ORDER BY Match_Score__c DESC, CreatedDate DESC LIMIT 200
+            SELECT Id, Company__c, Company__r.Name
+            FROM Job_Opening__c
+            WHERE
+                Status__c IN :OPEN_OPENINGS
+                AND Match_Score__c >= :minScore
+                AND Date_Discovered__c >= :since
+                AND Company__c != NULL
+            WITH USER_MODE
+            ORDER BY Match_Score__c DESC, CreatedDate DESC
+            LIMIT 200
         ];
         if (openings.isEmpty()) {
             return;
@@ -193,16 +260,22 @@ public with sharing class OutreachPlanner {
         Set<Id> openingIds = new Map<Id, Job_Opening__c>(openings).keySet();
         Set<Id> alreadyApplied = new Set<Id>();
         for (Job_Application__c a : [
-            SELECT Job_Opening__c FROM Job_Application__c WHERE Job_Opening__c IN :openingIds WITH USER_MODE
+            SELECT Job_Opening__c
+            FROM Job_Application__c
+            WHERE Job_Opening__c IN :openingIds
+            WITH USER_MODE
         ]) {
             alreadyApplied.add(a.Job_Opening__c);
         }
 
         Map<String, List<Recruiter__c>> managersByCompany = new Map<String, List<Recruiter__c>>();
         for (Recruiter__c m : [
-            SELECT Id, Company__r.Name FROM Recruiter__c
-            WHERE Email_Verified__c = true AND Opt_Out__c = false AND Email__c != null AND Company__c != null
-            WITH USER_MODE ORDER BY CreatedDate ASC LIMIT 2000
+            SELECT Id, Company__r.Name
+            FROM Recruiter__c
+            WHERE Email_Verified__c = TRUE AND Opt_Out__c = FALSE AND Email__c != NULL AND Company__c != NULL
+            WITH USER_MODE
+            ORDER BY CreatedDate ASC
+            LIMIT 2000
         ]) {
             String key = OutreachConfig.normalizeCompany(m.Company__r.Name);
             if (key == '') {
@@ -220,8 +293,9 @@ public with sharing class OutreachPlanner {
         Datetime recontactCutoff = Datetime.now().addDays(-RECONTACT_DAYS);
         Set<Id> recentlyContacted = new Set<Id>();
         for (Job_Application__c a : [
-            SELECT Recruiter__c FROM Job_Application__c
-            WHERE Outreach__c = true AND CreatedDate >= :recontactCutoff AND Recruiter__c != null
+            SELECT Recruiter__c
+            FROM Job_Application__c
+            WHERE Outreach__c = TRUE AND CreatedDate >= :recontactCutoff AND Recruiter__c != NULL
             WITH USER_MODE
         ]) {
             recentlyContacted.add(a.Recruiter__c);
@@ -236,7 +310,11 @@ public with sharing class OutreachPlanner {
                 break;
             }
             String key = OutreachConfig.normalizeCompany(o.Company__r.Name);
-            if (alreadyApplied.contains(o.Id) || companiesThisRun.contains(key) || !managersByCompany.containsKey(key)) {
+            if (
+                alreadyApplied.contains(o.Id) ||
+                companiesThisRun.contains(key) ||
+                !managersByCompany.containsKey(key)
+            ) {
                 continue;
             }
             Recruiter__c manager;
@@ -259,11 +337,18 @@ public with sharing class OutreachPlanner {
             }
             companiesThisRun.add(key);
             recentlyContacted.add(manager.Id);
-            picks.add(new Job_Application__c(
-                Job_Opening__c = o.Id, Company__c = o.Company__c, Recruiter__c = manager.Id,
-                Channel__c = 'Email', Status__c = 'Draft Prepared', Resume_Version__c = resumeId,
-                Outreach__c = true, Automated_Follow_Up_Enabled__c = false
-            ));
+            picks.add(
+                new Job_Application__c(
+                    Job_Opening__c = o.Id,
+                    Company__c = o.Company__c,
+                    Recruiter__c = manager.Id,
+                    Channel__c = 'Email',
+                    Status__c = 'Draft Prepared',
+                    Resume_Version__c = resumeId,
+                    Outreach__c = true,
+                    Automated_Follow_Up_Enabled__c = false
+                )
+            );
         }
         if (picks.isEmpty()) {
             return;
@@ -286,12 +371,23 @@ public with sharing class OutreachPlanner {
 
         // One query for every new application instead of two per application inside the loop.
         // At the old shape a full run reached ~80 of the 100 SOQL queries a transaction allows.
-        Map<Id, Job_Application__c> loaded = new Map<Id, Job_Application__c>([
-            SELECT Id, Resume_Version__c, Company__r.Name, Job_Opening__r.Name,
-                   Recruiter__c, Recruiter__r.Name, Recruiter__r.Email__c,
-                   Recruiter__r.Email_Verified__c, Recruiter__r.Opt_Out__c
-            FROM Job_Application__c WHERE Id IN :newAppIds WITH USER_MODE
-        ]);
+        Map<Id, Job_Application__c> loaded = new Map<Id, Job_Application__c>(
+            [
+                SELECT
+                    Id,
+                    Resume_Version__c,
+                    Company__r.Name,
+                    Job_Opening__r.Name,
+                    Recruiter__c,
+                    Recruiter__r.Name,
+                    Recruiter__r.Email__c,
+                    Recruiter__r.Email_Verified__c,
+                    Recruiter__r.Opt_Out__c
+                FROM Job_Application__c
+                WHERE Id IN :newAppIds
+                WITH USER_MODE
+            ]
+        );
         Email_Template__c initialTemplate = newestTemplate(INITIAL);
         for (Id appId : newAppIds) {
             Job_Application__c app = loaded.get(appId);
@@ -316,8 +412,18 @@ public with sharing class OutreachPlanner {
                 unusable.add(new Job_Application__c(Id = appId));
                 continue;
             }
-            logs.add(outbound(appId, INITIAL, subject, body, app.Recruiter__r.Email__c,
-                real, testTo, 'outreach:' + appId + ':initial'));
+            logs.add(
+                outbound(
+                    appId,
+                    INITIAL,
+                    subject,
+                    body,
+                    app.Recruiter__r.Email__c,
+                    real,
+                    testTo,
+                    'outreach:' + appId + ':initial'
+                )
+            );
         }
         if (!unusable.isEmpty()) {
             Database.delete(unusable, false, AccessLevel.USER_MODE);
@@ -325,8 +431,14 @@ public with sharing class OutreachPlanner {
     }
 
     private static Communication_Log__c outbound(
-        Id appId, String type, String subject, String body, String managerEmail,
-        Boolean real, String testTo, String key
+        Id appId,
+        String type,
+        String subject,
+        String body,
+        String managerEmail,
+        Boolean real,
+        String testTo,
+        String key
     ) {
         return new Communication_Log__c(
             Job_Application__c = appId,
@@ -352,8 +464,12 @@ public with sharing class OutreachPlanner {
     @TestVisible
     private static Id defaultResumeId() {
         List<Resume_Version__c> defaults = [
-            SELECT Id FROM Resume_Version__c WHERE Is_Default__c = true
-            WITH USER_MODE ORDER BY LastModifiedDate DESC LIMIT 10
+            SELECT Id
+            FROM Resume_Version__c
+            WHERE Is_Default__c = TRUE
+            WITH USER_MODE
+            ORDER BY LastModifiedDate DESC
+            LIMIT 10
         ];
         if (defaults.isEmpty()) {
             return null;
@@ -361,8 +477,10 @@ public with sharing class OutreachPlanner {
         Set<Id> resumeIds = new Map<Id, Resume_Version__c>(defaults).keySet();
         Map<Id, Id> documentToResume = new Map<Id, Id>();
         for (ContentDocumentLink link : [
-            SELECT ContentDocumentId, LinkedEntityId FROM ContentDocumentLink
-            WHERE LinkedEntityId IN :resumeIds WITH USER_MODE
+            SELECT ContentDocumentId, LinkedEntityId
+            FROM ContentDocumentLink
+            WHERE LinkedEntityId IN :resumeIds
+            WITH USER_MODE
         ]) {
             documentToResume.put(link.ContentDocumentId, link.LinkedEntityId);
         }
@@ -371,12 +489,17 @@ public with sharing class OutreachPlanner {
         }
         Set<Id> usable = new Set<Id>();
         for (ContentVersion cv : [
-            SELECT ContentDocumentId, FileExtension, ContentSize FROM ContentVersion
-            WHERE ContentDocumentId IN :documentToResume.keySet() AND IsLatest = true
+            SELECT ContentDocumentId, FileExtension, ContentSize
+            FROM ContentVersion
+            WHERE ContentDocumentId IN :documentToResume.keySet() AND IsLatest = TRUE
             WITH USER_MODE
         ]) {
-            if (cv.FileExtension != null && cv.FileExtension.toLowerCase() == 'pdf'
-                && cv.ContentSize != null && cv.ContentSize > 0) {
+            if (
+                cv.FileExtension != null &&
+                cv.FileExtension.toLowerCase() == 'pdf' &&
+                cv.ContentSize != null &&
+                cv.ContentSize > 0
+            ) {
                 usable.add(documentToResume.get(cv.ContentDocumentId));
             }
         }
@@ -390,17 +513,25 @@ public with sharing class OutreachPlanner {
 
     private static Email_Template__c newestTemplate(String type) {
         List<Email_Template__c> found = [
-            SELECT Subject__c, Body__c FROM Email_Template__c
-            WHERE Template_Type__c = :type AND Active__c = true
-            WITH USER_MODE ORDER BY CreatedDate DESC, Id DESC LIMIT 1
+            SELECT Subject__c, Body__c
+            FROM Email_Template__c
+            WHERE Template_Type__c = :type AND Active__c = TRUE
+            WITH USER_MODE
+            ORDER BY CreatedDate DESC, Id DESC
+            LIMIT 1
         ];
         return found.isEmpty() ? null : found[0];
     }
 
     private static void log(String level, String message) {
         Database.insert(
-            new Integration_Log__c(Source__c = 'Gmail Send', Level__c = level, Message__c = message.left(250)),
-            false, AccessLevel.USER_MODE
+            new Integration_Log__c(
+                Source__c = 'Gmail Send',
+                Level__c = level,
+                Message__c = message.left(250)
+            ),
+            false,
+            AccessLevel.USER_MODE
         );
     }
 }

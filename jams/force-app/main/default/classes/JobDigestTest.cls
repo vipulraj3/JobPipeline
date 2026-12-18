@@ -1,6 +1,5 @@
 @IsTest
 private class JobDigestTest {
-
     private static String lastRaw;
     private static Integer sendCalls = 0;
 
@@ -43,8 +42,13 @@ private class JobDigestTest {
         Company__c company = new Company__c(Name = 'Co ' + title);
         insert company;
         Job_Opening__c o = new Job_Opening__c(
-            Name = title, Company__c = company.Id, Location__c = 'Pune', Source__c = 'Remotive',
-            Job_URL__c = 'https://example.com/' + title.replace(' ', '-'), Match_Score__c = score, Status__c = status
+            Name = title,
+            Company__c = company.Id,
+            Location__c = 'Pune',
+            Source__c = 'Remotive',
+            Job_URL__c = 'https://example.com/' + title.replace(' ', '-'),
+            Match_Score__c = score,
+            Status__c = status
         );
         insert o;
         return o;
@@ -79,7 +83,14 @@ private class JobDigestTest {
         insert companies;
         List<Job_Opening__c> many = new List<Job_Opening__c>();
         for (Integer i = 0; i < JobDigest.MAX_JOBS + 3; i++) {
-            many.add(new Job_Opening__c(Name = 'Role ' + i, Company__c = companies[0].Id, Location__c = 'Pune', Match_Score__c = 80));
+            many.add(
+                new Job_Opening__c(
+                    Name = 'Role ' + i,
+                    Company__c = companies[0].Id,
+                    Location__c = 'Pune',
+                    Match_Score__c = 80
+                )
+            );
         }
         insert many;
         Assert.areEqual(JobDigest.MAX_JOBS, JobDigest.build().openingIds.size());
@@ -99,8 +110,13 @@ private class JobDigestTest {
         Assert.areEqual(1, s.jobsIncluded);
         Assert.areEqual(1, sendCalls);
         Assert.isTrue(decodedRaw().contains('To: me@example.com'), decodedRaw());
-        Assert.areEqual(Date.today(), [SELECT Digest_Sent_On__c FROM Job_Opening__c WHERE Id = :high.Id].Digest_Sent_On__c);
-        Assert.isNull([SELECT Digest_Sent_On__c FROM Job_Opening__c WHERE Id = :ignored.Id].Digest_Sent_On__c);
+        Assert.areEqual(
+            Date.today(),
+            [SELECT Digest_Sent_On__c FROM Job_Opening__c WHERE Id = :high.Id].Digest_Sent_On__c
+        );
+        Assert.isNull(
+            [SELECT Digest_Sent_On__c FROM Job_Opening__c WHERE Id = :ignored.Id].Digest_Sent_On__c
+        );
         Integration_Log__c entry = [SELECT Level__c, Message__c FROM Integration_Log__c];
         Assert.areEqual('Info', entry.Level__c);
         Assert.isTrue(entry.Message__c.startsWith(JobDigest.SENT_PREFIX));
@@ -111,8 +127,11 @@ private class JobDigestTest {
     static void aSecondDigestWithinTheWindowIsRefused() {
         opening('High', 95, 'Open');
         insert new Integration_Log__c(
-            Source__c = 'Other', Level__c = 'Info',
-            Message__c = JobDigest.SENT_PREFIX + 'earlier', Correlation_Id__c = JobDigest.DONE_KEY);
+            Source__c = 'Other',
+            Level__c = 'Info',
+            Message__c = JobDigest.SENT_PREFIX + 'earlier',
+            Correlation_Id__c = JobDigest.DONE_KEY
+        );
 
         Test.startTest();
         JobDigest.Summary s = JobDigest.sendNow();
@@ -147,7 +166,9 @@ private class JobDigestTest {
         Assert.isFalse(s.sent);
         Assert.areEqual(0, sendCalls);
         Assert.isNull([SELECT Digest_Sent_On__c FROM Job_Opening__c WHERE Id = :high.Id].Digest_Sent_On__c);
-        Assert.isTrue([SELECT Message__c FROM Integration_Log__c].Message__c.startsWith(JobDigest.FAILED_PREFIX));
+        Assert.isTrue(
+            [SELECT Message__c FROM Integration_Log__c].Message__c.startsWith(JobDigest.FAILED_PREFIX)
+        );
         Assert.isFalse(JobDigest.sentRecently(), 'A failed attempt must not block the next try.');
     }
 
@@ -177,8 +198,13 @@ private class JobDigestTest {
 
         Assert.isFalse(s.sent);
         Assert.isNull([SELECT Digest_Sent_On__c FROM Job_Opening__c WHERE Id = :high.Id].Digest_Sent_On__c);
-        Assert.isTrue([SELECT Message__c FROM Integration_Log__c].Message__c.startsWith(JobDigest.UNCLEAR_PREFIX));
-        Assert.isTrue(JobDigest.sentRecently(), 'Unclear means a person should check Sent before another try.');
+        Assert.isTrue(
+            [SELECT Message__c FROM Integration_Log__c].Message__c.startsWith(JobDigest.UNCLEAR_PREFIX)
+        );
+        Assert.isTrue(
+            JobDigest.sentRecently(),
+            'Unclear means a person should check Sent before another try.'
+        );
     }
 
     @IsTest

@@ -1,12 +1,14 @@
 @IsTest
 private class EmailComposerTest {
-
     private static Recruiter__c makeRecruiter(String email, Boolean verified, Boolean optOut) {
         Company__c company = new Company__c(Name = 'Acme');
         insert company;
         Recruiter__c recruiter = new Recruiter__c(
-            Name = 'Asha Rao', Company__c = company.Id, Email__c = email,
-            Email_Verified__c = verified, Opt_Out__c = optOut,
+            Name = 'Asha Rao',
+            Company__c = company.Id,
+            Email__c = email,
+            Email_Verified__c = verified,
+            Opt_Out__c = optOut,
             Email_Source__c = verified ? 'Job post' : null
         );
         insert recruiter;
@@ -18,15 +20,21 @@ private class EmailComposerTest {
     private static Job_Application__c makeApplication(Recruiter__c recruiter) {
         openingCount++;
         // A second opening in one test needs a different name, or the duplicate check refuses it.
-        String openingName = openingCount == 1 ? 'Salesforce Developer' : 'Salesforce Developer ' + openingCount;
+        String openingName = openingCount == 1
+            ? 'Salesforce Developer'
+            : 'Salesforce Developer ' + openingCount;
         Job_Opening__c opening = new Job_Opening__c(
-            Name = openingName, Company__c = recruiter.Company__c,
-            Recruiter__c = recruiter.Id, Status__c = 'Shortlisted'
+            Name = openingName,
+            Company__c = recruiter.Company__c,
+            Recruiter__c = recruiter.Id,
+            Status__c = 'Shortlisted'
         );
         insert opening;
         Job_Application__c app = new Job_Application__c(
-            Job_Opening__c = opening.Id, Company__c = recruiter.Company__c,
-            Recruiter__c = recruiter.Id, Status__c = 'Draft Prepared'
+            Job_Opening__c = opening.Id,
+            Company__c = recruiter.Company__c,
+            Recruiter__c = recruiter.Id,
+            Status__c = 'Draft Prepared'
         );
         insert app;
         return app;
@@ -34,7 +42,11 @@ private class EmailComposerTest {
 
     private static Email_Template__c makeTemplate(String type, String subject, String body) {
         Email_Template__c t = new Email_Template__c(
-            Name = type + ' template', Template_Type__c = type, Subject__c = subject, Body__c = body, Active__c = true
+            Name = type + ' template',
+            Template_Type__c = type,
+            Subject__c = subject,
+            Body__c = body,
+            Active__c = true
         );
         insert t;
         return t;
@@ -72,7 +84,9 @@ private class EmailComposerTest {
     static void unverifiedOrMissingEmailIsRefused() {
         Job_Application__c unverified = makeApplication(makeRecruiter('asha@example.com', false, false));
         makeTemplate('Initial Application', SUBJECT, BODY);
-        Assert.isTrue(EmailComposer.preview(unverified.Id, 'Initial Application').problem.contains('not verified'));
+        Assert.isTrue(
+            EmailComposer.preview(unverified.Id, 'Initial Application').problem.contains('not verified')
+        );
 
         Job_Application__c noEmail = makeApplication(makeRecruiter(null, false, false));
         Assert.isTrue(EmailComposer.preview(noEmail.Id, 'Initial Application').problem.contains('no email'));
@@ -82,7 +96,10 @@ private class EmailComposerTest {
     static void applicationWithoutRecruiterIsRefused() {
         Company__c company = new Company__c(Name = 'Solo Co');
         insert company;
-        Job_Application__c app = new Job_Application__c(Company__c = company.Id, Status__c = 'Draft Prepared');
+        Job_Application__c app = new Job_Application__c(
+            Company__c = company.Id,
+            Status__c = 'Draft Prepared'
+        );
         insert app;
         makeTemplate('Initial Application', SUBJECT, BODY);
         Assert.isTrue(EmailComposer.preview(app.Id, 'Initial Application').problem.contains('no recruiter'));

@@ -1,20 +1,20 @@
-import { LightningElement, api } from 'lwc';
-import preview from '@salesforce/apex/EmailComposer.preview';
-import saveDraft from '@salesforce/apex/EmailDraftService.saveDraft';
+import { LightningElement, api } from "lwc";
+import preview from "@salesforce/apex/EmailComposer.preview";
+import saveDraft from "@salesforce/apex/EmailDraftService.saveDraft";
 
 export default class JamsEmailComposer extends LightningElement {
     @api recordId;
 
-    templateType = 'Initial Application';
+    templateType = "Initial Application";
     preview;
     problemText;
     savedText;
     busy = false;
 
     typeOptions = [
-        { label: 'Initial application', value: 'Initial Application' },
-        { label: 'First follow-up', value: 'Follow-up 1' },
-        { label: 'Final follow-up', value: 'Follow-up 2' }
+        { label: "Initial application", value: "Initial Application" },
+        { label: "First follow-up", value: "Follow-up 1" },
+        { label: "Final follow-up", value: "Follow-up 2" }
     ];
 
     get hasPreview() {
@@ -47,7 +47,7 @@ export default class JamsEmailComposer extends LightningElement {
                 this.problemText = result.problem;
             }
         } catch {
-            this.problemText = 'Could not prepare the email. Try again.';
+            this.problemText = "Could not prepare the email. Try again.";
         } finally {
             this.busy = false;
         }
@@ -65,7 +65,7 @@ export default class JamsEmailComposer extends LightningElement {
                 this.problemText = result.message;
             }
         } catch {
-            this.problemText = 'Could not save the draft. Try again.';
+            this.problemText = "Could not save the draft. Try again.";
         } finally {
             this.busy = false;
         }

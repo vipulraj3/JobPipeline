@@ -2,7 +2,6 @@
  * Before-save logic for Job_Application__c. Bulk-safe: one SOQL query per transaction.
  */
 public with sharing class JobApplicationTriggerHandler {
-
     public static void prepare(List<Job_Application__c> applications) {
         Set<Id> openingIds = new Set<Id>();
         for (Job_Application__c application : applications) {
@@ -13,9 +12,9 @@ public with sharing class JobApplicationTriggerHandler {
 
         Map<Id, Job_Opening__c> openings = new Map<Id, Job_Opening__c>();
         if (!openingIds.isEmpty()) {
-            openings = new Map<Id, Job_Opening__c>([
-                SELECT Id, Company__c FROM Job_Opening__c WHERE Id IN :openingIds
-            ]);
+            openings = new Map<Id, Job_Opening__c>(
+                [SELECT Id, Company__c FROM Job_Opening__c WHERE Id IN :openingIds]
+            );
         }
 
         for (Job_Application__c application : applications) {
@@ -29,7 +28,8 @@ public with sharing class JobApplicationTriggerHandler {
                 application.Company__c = opening.Company__c;
             }
             application.Duplicate_Key__c = DuplicateKeyBuilder.forApplication(
-                application.Job_Opening__c, application.Channel__c
+                application.Job_Opening__c,
+                application.Channel__c
             );
         }
     }

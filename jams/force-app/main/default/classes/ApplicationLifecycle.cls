@@ -3,17 +3,22 @@
  * Runs in the before-save trigger, so validation rules see the final values.
  */
 public with sharing class ApplicationLifecycle {
-
     // Once an application reaches one of these, follow-ups must stop.
     private static final Set<String> STOP_STATUSES = new Set<String>{
-        'Replied', 'Interview', 'Offer', 'Rejected', 'Withdrawn', 'Closed'
+        'Replied',
+        'Interview',
+        'Offer',
+        'Rejected',
+        'Withdrawn',
+        'Closed'
     };
 
     public static void apply(List<Job_Application__c> applications, Map<Id, Job_Application__c> oldMap) {
         Integer firstFollowUpDays = JamsSettings.firstFollowUpBusinessDays();
 
         for (Job_Application__c application : applications) {
-            Job_Application__c previous = (oldMap == null || application.Id == null)
+            Job_Application__c previous = (oldMap == null ||
+                application.Id == null)
                 ? null
                 : oldMap.get(application.Id);
             Boolean statusChanged = previous == null || application.Status__c != previous.Status__c;
@@ -38,7 +43,8 @@ public with sharing class ApplicationLifecycle {
         }
         if (application.Next_Follow_Up_Date__c == null) {
             application.Next_Follow_Up_Date__c = BusinessDayCalculator.addBusinessDays(
-                application.Applied_Date__c, firstFollowUpDays
+                application.Applied_Date__c,
+                firstFollowUpDays
             );
         }
     }

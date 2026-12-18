@@ -2,7 +2,12 @@
     <lightning-card title="JAMS Ops Center" icon-name="standard:maintenance_plan">
         <div slot="actions">
             <lightning-button label="Check Gmail" onclick={handleCheckGmail}></lightning-button>
-            <lightning-button class="slds-m-left_x-small" label="Run due retries" onclick={handleRunRetries} disabled={busy}></lightning-button>
+            <lightning-button
+                class="slds-m-left_x-small"
+                label="Run due retries"
+                onclick={handleRunRetries}
+                disabled={busy}
+            ></lightning-button>
             <lightning-button-icon
                 class="slds-m-left_x-small"
                 icon-name="utility:refresh"
@@ -36,7 +41,13 @@
                             <template lwc:if={j.nextRun}>
                                 <span class="muted">
                                     Next:
-                                    <lightning-formatted-date-time value={j.nextRun} month="short" day="2-digit" hour="2-digit" minute="2-digit"></lightning-formatted-date-time>
+                                    <lightning-formatted-date-time
+                                        value={j.nextRun}
+                                        month="short"
+                                        day="2-digit"
+                                        hour="2-digit"
+                                        minute="2-digit"
+                                    ></lightning-formatted-date-time>
                                 </span>
                             </template>
                             <span class={j.stateClass}>{j.state}</span>
@@ -45,13 +56,18 @@
                 </ul>
 
                 <h3 class="section">Drafts to approve</h3>
-                <div class="muted">Approving sends a test email to your test recipient only. The recruiter gets nothing while test mode is on.</div>
+                <div class="muted">
+                    Approving sends a test email to your test recipient only. The recruiter gets nothing while
+                    test mode is on.
+                </div>
                 <template lwc:if={hasDrafts}>
                     <ul class="list">
                         <template for:each={drafts} for:item="d">
                             <li key={d.id} class="row">
                                 <div class="row-inline">
-                                    <a href="#" class="grow strong" data-id={d.id} onclick={handleOpen}>{d.subject}</a>
+                                    <a href="#" class="grow strong" data-id={d.id} onclick={handleOpen}
+                                        >{d.subject}</a
+                                    >
                                     <span class="muted">{d.title}</span>
                                 </div>
                                 <div class="muted">Written for: {d.recipient}</div>
@@ -60,13 +76,29 @@
                                 </template>
                                 <template lwc:if={d.confirming}>
                                     <div class="actions">
-                                        <lightning-button variant="brand" label="Yes, send test email" data-id={d.id} disabled={busy} onclick={handleConfirmApprove}></lightning-button>
-                                        <lightning-button class="slds-m-left_x-small" variant="base" label="Cancel" onclick={handleCancel}></lightning-button>
+                                        <lightning-button
+                                            variant="brand"
+                                            label="Yes, send test email"
+                                            data-id={d.id}
+                                            disabled={busy}
+                                            onclick={handleConfirmApprove}
+                                        ></lightning-button>
+                                        <lightning-button
+                                            class="slds-m-left_x-small"
+                                            variant="base"
+                                            label="Cancel"
+                                            onclick={handleCancel}
+                                        ></lightning-button>
                                     </div>
                                 </template>
                                 <template lwc:else>
                                     <div class="actions">
-                                        <lightning-button label="Approve and send test" data-id={d.id} disabled={busy} onclick={handleApprove}></lightning-button>
+                                        <lightning-button
+                                            label="Approve and send test"
+                                            data-id={d.id}
+                                            disabled={busy}
+                                            onclick={handleApprove}
+                                        ></lightning-button>
                                     </div>
                                 </template>
                             </li>
@@ -78,13 +110,18 @@
                 </template>
 
                 <h3 class="section">Emails to check</h3>
-                <div class="muted">Needs Review means the result is unknown. Check the Gmail Sent folder, then mark it. Nothing is re-sent automatically.</div>
+                <div class="muted">
+                    Needs Review means the result is unknown. Check the Gmail Sent folder, then mark it.
+                    Nothing is re-sent automatically.
+                </div>
                 <template lwc:if={hasAttention}>
                     <ul class="list">
                         <template for:each={attention} for:item="a">
                             <li key={a.id} class="row">
                                 <div class="row-inline">
-                                    <a href="#" class="grow strong" data-id={a.id} onclick={handleOpen}>{a.subject}</a>
+                                    <a href="#" class="grow strong" data-id={a.id} onclick={handleOpen}
+                                        >{a.subject}</a
+                                    >
                                     <span class={a.badgeClass}>{a.status}</span>
                                 </div>
                                 <template lwc:if={a.error}>
@@ -92,8 +129,19 @@
                                 </template>
                                 <template lwc:if={a.canResolve}>
                                     <div class="actions">
-                                        <lightning-button label="Found in Sent: mark Sent" data-id={a.id} disabled={busy} onclick={handleMarkSent}></lightning-button>
-                                        <lightning-button class="slds-m-left_x-small" label="Not in Sent: mark Failed" data-id={a.id} disabled={busy} onclick={handleMarkFailed}></lightning-button>
+                                        <lightning-button
+                                            label="Found in Sent: mark Sent"
+                                            data-id={a.id}
+                                            disabled={busy}
+                                            onclick={handleMarkSent}
+                                        ></lightning-button>
+                                        <lightning-button
+                                            class="slds-m-left_x-small"
+                                            label="Not in Sent: mark Failed"
+                                            data-id={a.id}
+                                            disabled={busy}
+                                            onclick={handleMarkFailed}
+                                        ></lightning-button>
                                     </div>
                                 </template>
                             </li>
@@ -114,7 +162,14 @@
                                     <span class="muted">{i.source}</span>
                                     <span class="grow"></span>
                                     <span class="muted">{i.retryText}</span>
-                                    <lightning-formatted-date-time class="muted" value={i.createdAt} month="short" day="2-digit" hour="2-digit" minute="2-digit"></lightning-formatted-date-time>
+                                    <lightning-formatted-date-time
+                                        class="muted"
+                                        value={i.createdAt}
+                                        month="short"
+                                        day="2-digit"
+                                        hour="2-digit"
+                                        minute="2-digit"
+                                    ></lightning-formatted-date-time>
                                 </div>
                                 <div>{i.message}</div>
                             </li>
@@ -128,7 +183,9 @@
         </template>
 
         <template lwc:if={hasError}>
-            <div class="slds-p-horizontal_medium slds-p-bottom_medium slds-text-color_error">{errorMessage}</div>
+            <div class="slds-p-horizontal_medium slds-p-bottom_medium slds-text-color_error">
+                {errorMessage}
+            </div>
         </template>
 
         <template lwc:if={busy}>

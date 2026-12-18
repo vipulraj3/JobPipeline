@@ -1,6 +1,5 @@
 @IsTest
 private class JobApplicationTriggerTest {
-
     @IsTest
     static void copiesCompanySetsKeyAndDefaultStatus() {
         Company__c company = new Company__c(Name = 'Acme Corp');
@@ -16,7 +15,8 @@ private class JobApplicationTriggerTest {
 
         Job_Application__c saved = [
             SELECT Company__c, Status__c, Duplicate_Key__c
-            FROM Job_Application__c WHERE Id = :application.Id
+            FROM Job_Application__c
+            WHERE Id = :application.Id
         ];
         Assert.areEqual(company.Id, saved.Company__c);
         Assert.areEqual('Draft Prepared', saved.Status__c);
@@ -38,7 +38,10 @@ private class JobApplicationTriggerTest {
         );
         insert application;
 
-        Assert.areEqual(explicit.Id, [SELECT Company__c FROM Job_Application__c WHERE Id = :application.Id].Company__c);
+        Assert.areEqual(
+            explicit.Id,
+            [SELECT Company__c FROM Job_Application__c WHERE Id = :application.Id].Company__c
+        );
     }
 
     @IsTest
@@ -48,13 +51,15 @@ private class JobApplicationTriggerTest {
         insert new Job_Application__c(Job_Opening__c = opening.Id, Channel__c = 'Email');
 
         Database.SaveResult duplicate = Database.insert(
-            new Job_Application__c(Job_Opening__c = opening.Id, Channel__c = 'Email'), false
+            new Job_Application__c(Job_Opening__c = opening.Id, Channel__c = 'Email'),
+            false
         );
         Assert.isFalse(duplicate.isSuccess(), 'Same opening and channel must be rejected');
         Assert.areEqual(StatusCode.DUPLICATE_VALUE, duplicate.getErrors()[0].getStatusCode());
 
         Database.SaveResult otherChannel = Database.insert(
-            new Job_Application__c(Job_Opening__c = opening.Id, Channel__c = 'Portal'), false
+            new Job_Application__c(Job_Opening__c = opening.Id, Channel__c = 'Portal'),
+            false
         );
         Assert.isTrue(otherChannel.isSuccess(), 'A different channel is a different application');
     }
@@ -63,7 +68,11 @@ private class JobApplicationTriggerTest {
     static void applicationWithoutOpeningHasNoKey() {
         Job_Application__c application = new Job_Application__c(Channel__c = 'Email');
         insert application;
-        Job_Application__c saved = [SELECT Duplicate_Key__c, Status__c FROM Job_Application__c WHERE Id = :application.Id];
+        Job_Application__c saved = [
+            SELECT Duplicate_Key__c, Status__c
+            FROM Job_Application__c
+            WHERE Id = :application.Id
+        ];
         Assert.isNull(saved.Duplicate_Key__c);
         Assert.areEqual('Draft Prepared', saved.Status__c);
     }

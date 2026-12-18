@@ -1,6 +1,5 @@
 @IsTest
 private class DuplicateKeyBuilderTest {
-
     @IsTest
     static void normalizeTrimsLowercasesAndCollapsesSpaces() {
         Assert.areEqual('a b c', DuplicateKeyBuilder.normalize('  A   B  C '));

@@ -9,47 +9,78 @@
  * Limits: 200 rows and 100,000 characters per import.
  */
 public with sharing class JobCsvImporter {
-
-    @TestVisible private static final Integer MAX_ROWS = 200;
-    @TestVisible private static final Integer MAX_CHARS = 100000;
+    @TestVisible
+    private static final Integer MAX_ROWS = 200;
+    @TestVisible
+    private static final Integer MAX_CHARS = 100000;
 
     private static final Set<String> SOURCES = new Set<String>{
-        'naukri', 'linkedin', 'company site', 'referral', 'alert email', 'other'
+        'naukri',
+        'linkedin',
+        'company site',
+        'referral',
+        'alert email',
+        'other'
     };
 
     public class Row {
-        @AuraEnabled public Integer rowNumber;
-        @AuraEnabled public String company;
-        @AuraEnabled public String title;
-        @AuraEnabled public String locationAsListed;
-        @AuraEnabled public String location;
-        @AuraEnabled public Integer experienceMin;
-        @AuraEnabled public Integer experienceMax;
-        @AuraEnabled public String url;
-        @AuraEnabled public String skills;
-        @AuraEnabled public String description;
-        @AuraEnabled public String source;
-        @AuraEnabled public List<String> problems = new List<String>();
-        @AuraEnabled public Boolean duplicate = false;
-        @AuraEnabled public Boolean ready = false;
+        @AuraEnabled
+        public Integer rowNumber;
+        @AuraEnabled
+        public String company;
+        @AuraEnabled
+        public String title;
+        @AuraEnabled
+        public String locationAsListed;
+        @AuraEnabled
+        public String location;
+        @AuraEnabled
+        public Integer experienceMin;
+        @AuraEnabled
+        public Integer experienceMax;
+        @AuraEnabled
+        public String url;
+        @AuraEnabled
+        public String skills;
+        @AuraEnabled
+        public String description;
+        @AuraEnabled
+        public String source;
+        @AuraEnabled
+        public List<String> problems = new List<String>();
+        @AuraEnabled
+        public Boolean duplicate = false;
+        @AuraEnabled
+        public Boolean ready = false;
         public String key;
     }
 
     public class Preview {
-        @AuraEnabled public List<Row> rows = new List<Row>();
-        @AuraEnabled public List<String> problems = new List<String>();
-        @AuraEnabled public Integer readyCount = 0;
-        @AuraEnabled public Integer duplicateCount = 0;
-        @AuraEnabled public Integer invalidCount = 0;
+        @AuraEnabled
+        public List<Row> rows = new List<Row>();
+        @AuraEnabled
+        public List<String> problems = new List<String>();
+        @AuraEnabled
+        public Integer readyCount = 0;
+        @AuraEnabled
+        public Integer duplicateCount = 0;
+        @AuraEnabled
+        public Integer invalidCount = 0;
     }
 
     public class ImportResult {
-        @AuraEnabled public Integer created = 0;
-        @AuraEnabled public Integer skippedDuplicates = 0;
-        @AuraEnabled public Integer skippedInvalid = 0;
-        @AuraEnabled public Integer failed = 0;
-        @AuraEnabled public Integer companiesCreated = 0;
-        @AuraEnabled public String message;
+        @AuraEnabled
+        public Integer created = 0;
+        @AuraEnabled
+        public Integer skippedDuplicates = 0;
+        @AuraEnabled
+        public Integer skippedInvalid = 0;
+        @AuraEnabled
+        public Integer failed = 0;
+        @AuraEnabled
+        public Integer companiesCreated = 0;
+        @AuraEnabled
+        public String message;
     }
 
     @AuraEnabled
@@ -88,7 +119,10 @@ public with sharing class JobCsvImporter {
         }
         Map<String, Id> companyIds = new Map<String, Id>();
         for (Company__c existing : [
-            SELECT Id, Name FROM Company__c WHERE Name IN :displayByLower.values() WITH USER_MODE
+            SELECT Id, Name
+            FROM Company__c
+            WHERE Name IN :displayByLower.values()
+            WITH USER_MODE
         ]) {
             companyIds.put(existing.Name.toLowerCase(), existing.Id);
         }
@@ -120,15 +154,24 @@ public with sharing class JobCsvImporter {
             }
             String description = r.description;
             if (r.location == 'Other' && String.isNotBlank(r.locationAsListed)) {
-                description = 'Location (as listed): ' + r.locationAsListed
-                    + (String.isBlank(description) ? '' : '\n\n' + description);
+                description =
+                    'Location (as listed): ' +
+                    r.locationAsListed +
+                    (String.isBlank(description) ? '' : '\n\n' + description);
             }
-            openings.add(new Job_Opening__c(
-                Name = r.title, Company__c = companyId, Location__c = r.location,
-                Experience_Min__c = r.experienceMin, Experience_Max__c = r.experienceMax,
-                Job_URL__c = r.url, Skills_Required__c = r.skills, Job_Description__c = description,
-                Source__c = r.source
-            ));
+            openings.add(
+                new Job_Opening__c(
+                    Name = r.title,
+                    Company__c = companyId,
+                    Location__c = r.location,
+                    Experience_Min__c = r.experienceMin,
+                    Experience_Max__c = r.experienceMax,
+                    Job_URL__c = r.url,
+                    Skills_Required__c = r.skills,
+                    Job_Description__c = description,
+                    Source__c = r.source
+                )
+            );
         }
         if (!openings.isEmpty()) {
             for (Database.SaveResult saved : Database.insert(openings, false, AccessLevel.USER_MODE)) {
@@ -196,7 +239,10 @@ public with sharing class JobCsvImporter {
         Set<String> existingKeys = new Set<String>();
         if (!keys.isEmpty()) {
             for (Job_Opening__c existing : [
-                SELECT Duplicate_Key__c FROM Job_Opening__c WHERE Duplicate_Key__c IN :keys WITH USER_MODE
+                SELECT Duplicate_Key__c
+                FROM Job_Opening__c
+                WHERE Duplicate_Key__c IN :keys
+                WITH USER_MODE
             ]) {
                 existingKeys.add(existing.Duplicate_Key__c);
             }
@@ -229,8 +275,10 @@ public with sharing class JobCsvImporter {
         } else if (r.title.length() > 80) {
             r.problems.add('Title is longer than 80 characters.');
         }
-        if (String.isNotBlank(r.url)
-            && (r.url.length() > 255 || !Pattern.matches('^https?://[^\\s]+$', r.url))) {
+        if (
+            String.isNotBlank(r.url) &&
+            (r.url.length() > 255 || !Pattern.matches('^https?://[^\\s]+$', r.url))
+        ) {
             r.problems.add('URL must start with http:// or https:// and have no spaces.');
         }
         r.experienceMin = whole(cell(cells, columns, 'min'), 9, 'Min Experience', r.problems);
@@ -283,7 +331,16 @@ public with sharing class JobCsvImporter {
         if (String.isBlank(listed) || !SOURCES.contains(listed.toLowerCase())) {
             return 'Other';
         }
-        for (String known : new List<String>{ 'Naukri', 'LinkedIn', 'Company site', 'Referral', 'Alert email', 'Other' }) {
+        for (
+            String known : new List<String>{
+                'Naukri',
+                'LinkedIn',
+                'Company site',
+                'Referral',
+                'Alert email',
+                'Other'
+            }
+        ) {
             if (known.toLowerCase() == listed.toLowerCase()) {
                 return known;
             }

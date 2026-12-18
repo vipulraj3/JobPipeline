@@ -5,7 +5,6 @@
  * to nothing. Callouts must happen before calling save(), because a callout cannot follow a save.
  */
 public with sharing class FeedOpeningSaver {
-
     private static final List<String> TITLE_WORDS = new List<String>{ 'salesforce', 'sfdc', 'apex', 'lwc' };
     private static final List<String> SNIPPET_WORDS = new List<String>{ 'apex', 'lwc', 'sfdc' };
 
@@ -34,7 +33,10 @@ public with sharing class FeedOpeningSaver {
 
     /** True when the job has a title, a company and an https link. */
     public static Boolean isComplete(Candidate c) {
-        return c.title != null && c.company != null && c.url != null && Pattern.matches('^https://[^\\s]+$', c.url);
+        return c.title != null &&
+            c.company != null &&
+            c.url != null &&
+            Pattern.matches('^https://[^\\s]+$', c.url);
     }
 
     /** A title match, or Apex/LWC/SFDC in the text. A passing mention of "Salesforce" in the text is not enough. */
@@ -92,7 +94,10 @@ public with sharing class FeedOpeningSaver {
         }
         Set<String> known = new Set<String>();
         for (Job_Opening__c existing : [
-            SELECT Duplicate_Key__c FROM Job_Opening__c WHERE Duplicate_Key__c IN :keys WITH USER_MODE
+            SELECT Duplicate_Key__c
+            FROM Job_Opening__c
+            WHERE Duplicate_Key__c IN :keys
+            WITH USER_MODE
         ]) {
             known.add(existing.Duplicate_Key__c);
         }
@@ -117,7 +122,10 @@ public with sharing class FeedOpeningSaver {
         }
         Map<String, Id> companyIds = new Map<String, Id>();
         for (Company__c existing : [
-            SELECT Id, Name FROM Company__c WHERE Name IN :displayByLower.values() WITH USER_MODE
+            SELECT Id, Name
+            FROM Company__c
+            WHERE Name IN :displayByLower.values()
+            WITH USER_MODE
         ]) {
             companyIds.put(existing.Name.toLowerCase(), existing.Id);
         }
@@ -147,8 +155,11 @@ public with sharing class FeedOpeningSaver {
                 s.failed++;
                 continue;
             }
-            String description = credit + ' Open the job link to read the original listing and apply there.'
-                + '\nType: ' + (c.contract == null ? 'not stated' : c.contract);
+            String description =
+                credit +
+                ' Open the job link to read the original listing and apply there.' +
+                '\nType: ' +
+                (c.contract == null ? 'not stated' : c.contract);
             if (c.location == 'Other' && String.isNotBlank(c.listedLocation)) {
                 description += '\nLocation (as listed): ' + c.listedLocation;
             }
@@ -159,11 +170,17 @@ public with sharing class FeedOpeningSaver {
             if (years != null && (years < 0 || years > 99)) {
                 years = null;
             }
-            openings.add(new Job_Opening__c(
-                Name = c.title, Company__c = companyId, Location__c = c.location, Job_URL__c = c.url,
-                Job_Description__c = description, Source__c = source,
-                Experience_Min__c = years == null ? null : years.setScale(1)
-            ));
+            openings.add(
+                new Job_Opening__c(
+                    Name = c.title,
+                    Company__c = companyId,
+                    Location__c = c.location,
+                    Job_URL__c = c.url,
+                    Job_Description__c = description,
+                    Source__c = source,
+                    Experience_Min__c = years == null ? null : years.setScale(1)
+                )
+            );
         }
         if (!openings.isEmpty()) {
             for (Database.SaveResult saved : Database.insert(openings, false, AccessLevel.USER_MODE)) {
@@ -189,10 +206,11 @@ public with sharing class FeedOpeningSaver {
     public static Boolean fetchedWithin(String runKey, Integer hours) {
         Datetime cutoff = Datetime.now().addHours(-hours);
         return [
-            SELECT COUNT() FROM Integration_Log__c
-            WHERE Correlation_Id__c = :runKey AND CreatedDate > :cutoff
-            WITH USER_MODE
-        ] > 0;
+                SELECT COUNT()
+                FROM Integration_Log__c
+                WHERE Correlation_Id__c = :runKey AND CreatedDate > :cutoff
+                WITH USER_MODE
+            ] > 0;
     }
 
     public static void log(String level, String message) {
@@ -203,7 +221,8 @@ public with sharing class FeedOpeningSaver {
     // message can echo the whole URL. Everything this class writes is scrubbed first, and every
     // feed log now goes through here.
     private static final Pattern SECRET_IN_TEXT = Pattern.compile(
-        '(?i)(app_key|app_id|api[-_]?key|access_token|refresh_token|client_secret|x-rapidapi-key)=[^&\\s\'"]*');
+        '(?i)(app_key|app_id|api[-_]?key|access_token|refresh_token|client_secret|x-rapidapi-key)=[^&\\s\'"]*'
+    );
 
     public static String redact(String text) {
         return text == null ? null : SECRET_IN_TEXT.matcher(text).replaceAll('$1=REDACTED');
@@ -218,10 +237,13 @@ public with sharing class FeedOpeningSaver {
     public static void log(String level, String message, String runKey) {
         Database.insert(
             new Integration_Log__c(
-                Source__c = 'Other', Level__c = level,
-                Message__c = redact(message).left(250), Correlation_Id__c = runKey
+                Source__c = 'Other',
+                Level__c = level,
+                Message__c = redact(message).left(250),
+                Correlation_Id__c = runKey
             ),
-            false, AccessLevel.USER_MODE
+            false,
+            AccessLevel.USER_MODE
         );
     }
 
@@ -237,8 +259,13 @@ public with sharing class FeedOpeningSaver {
         if (html == null) {
             return null;
         }
-        String t = html.replaceAll('<[^>]+>', ' ').replace('&amp;', '&').replace('&nbsp;', ' ')
-            .replace('&lt;', '<').replace('&gt;', '>').replace('&#39;', '\'').replace('&quot;', '"');
+        String t = html.replaceAll('<[^>]+>', ' ')
+            .replace('&amp;', '&')
+            .replace('&nbsp;', ' ')
+            .replace('&lt;', '<')
+            .replace('&gt;', '>')
+            .replace('&#39;', '\'')
+            .replace('&quot;', '"');
         t = t.replaceAll('\\s+', ' ').trim();
         return t == '' ? null : t;
     }

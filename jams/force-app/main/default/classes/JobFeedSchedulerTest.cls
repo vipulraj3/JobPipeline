@@ -1,6 +1,5 @@
 @IsTest
 private class JobFeedSchedulerTest {
-
     private class EmptyFeedMock implements HttpCalloutMock {
         public HttpResponse respond(HttpRequest req) {
             HttpResponse res = new HttpResponse();
@@ -13,7 +12,10 @@ private class JobFeedSchedulerTest {
     @IsTest
     static void schedulingIsOptInAndCanBeRemoved() {
         JobFeedScheduler.unschedule(); // start clean even when the real job is scheduled
-        Assert.areEqual(0, [SELECT COUNT() FROM CronTrigger WHERE CronJobDetail.Name = :JobFeedScheduler.JOB_NAME]);
+        Assert.areEqual(
+            0,
+            [SELECT COUNT() FROM CronTrigger WHERE CronJobDetail.Name = :JobFeedScheduler.JOB_NAME]
+        );
 
         Test.startTest();
         String first = JobFeedScheduler.scheduleDaily();
@@ -22,10 +24,16 @@ private class JobFeedSchedulerTest {
 
         Assert.isTrue(first.startsWith('Scheduled'), first);
         Assert.areEqual('Already scheduled.', second);
-        Assert.areEqual(1, [SELECT COUNT() FROM CronTrigger WHERE CronJobDetail.Name = :JobFeedScheduler.JOB_NAME]);
+        Assert.areEqual(
+            1,
+            [SELECT COUNT() FROM CronTrigger WHERE CronJobDetail.Name = :JobFeedScheduler.JOB_NAME]
+        );
 
         Assert.areEqual('1 schedule(s) removed.', JobFeedScheduler.unschedule());
-        Assert.areEqual(0, [SELECT COUNT() FROM CronTrigger WHERE CronJobDetail.Name = :JobFeedScheduler.JOB_NAME]);
+        Assert.areEqual(
+            0,
+            [SELECT COUNT() FROM CronTrigger WHERE CronJobDetail.Name = :JobFeedScheduler.JOB_NAME]
+        );
         Assert.areEqual('0 schedule(s) removed.', JobFeedScheduler.unschedule());
     }
 

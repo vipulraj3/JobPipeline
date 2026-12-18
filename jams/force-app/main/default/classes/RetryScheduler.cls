@@ -3,7 +3,6 @@
  * the activation checklist. RetryService itself does nothing while Automation Enabled is off.
  */
 public with sharing class RetryScheduler implements Schedulable {
-
     public static final String JOB_NAME = 'JAMS retry runner';
     public static final String CRON = '0 45 * * * ?';
 

@@ -1,23 +1,23 @@
-import { LightningElement, api } from 'lwc';
-import { ShowToastEvent } from 'lightning/platformShowToastEvent';
-import { notifyRecordUpdateAvailable } from 'lightning/uiRecordApi';
-import getSuggestions from '@salesforce/apex/ReplySuggestionController.getSuggestions';
-import accept from '@salesforce/apex/ReplySuggestionController.accept';
-import dismiss from '@salesforce/apex/ReplySuggestionController.dismiss';
+import { LightningElement, api } from "lwc";
+import { ShowToastEvent } from "lightning/platformShowToastEvent";
+import { notifyRecordUpdateAvailable } from "lightning/uiRecordApi";
+import getSuggestions from "@salesforce/apex/ReplySuggestionController.getSuggestions";
+import accept from "@salesforce/apex/ReplySuggestionController.accept";
+import dismiss from "@salesforce/apex/ReplySuggestionController.dismiss";
 
 const BADGE = {
-    'Interview invite': 'slds-badge slds-theme_info',
-    Rejection: 'slds-badge slds-theme_error',
-    Offer: 'slds-badge slds-theme_success',
-    'Info request': 'slds-badge slds-theme_warning',
-    'Auto-reply': 'slds-badge',
-    Other: 'slds-badge'
+    "Interview invite": "slds-badge slds-theme_info",
+    Rejection: "slds-badge slds-theme_error",
+    Offer: "slds-badge slds-theme_success",
+    "Info request": "slds-badge slds-theme_warning",
+    "Auto-reply": "slds-badge",
+    Other: "slds-badge"
 };
 
 const HINT = {
-    'Interview invite': 'Add the round on the Interviews card when it is booked.',
-    'Info request': 'Reply to the recruiter with the details they asked for.',
-    'Auto-reply': 'Automatic reply. Usually nothing to do.'
+    "Interview invite": "Add the round on the Interviews card when it is booked.",
+    "Info request": "Reply to the recruiter with the details they asked for.",
+    "Auto-reply": "Automatic reply. Usually nothing to do."
 };
 
 export default class JamsReplySuggestions extends LightningElement {
@@ -58,30 +58,31 @@ export default class JamsReplySuggestions extends LightningElement {
 
     get rows() {
         return this.items.map((item) => {
-            const isNew = item.status === 'New';
+            const isNew = item.status === "New";
             return {
                 ...item,
-                subjectText: item.subject || '(no subject)',
-                badgeClass: BADGE[item.category] || 'slds-badge',
-                categoryText: item.confidence != null ? `${item.category} · ${item.confidence}%` : item.category,
-                hint: HINT[item.category] || '',
+                subjectText: item.subject || "(no subject)",
+                badgeClass: BADGE[item.category] || "slds-badge",
+                categoryText:
+                    item.confidence != null ? `${item.category} · ${item.confidence}%` : item.category,
+                hint: HINT[item.category] || "",
                 isNew,
-                decidedText: isNew ? '' : item.status,
+                decidedText: isNew ? "" : item.status,
                 confirming: this.confirmingId === item.id,
                 acceptAndStatusLabel: item.suggestedApplicationStatus
                     ? `Accept and set status to ${item.suggestedApplicationStatus}`
-                    : '',
-                testModeNote: item.testMode ? 'Test mode reply: the application status will not change.' : ''
+                    : "",
+                testModeNote: item.testMode ? "Test mode reply: the application status will not change." : ""
             };
         });
     }
 
     get errorMessage() {
-        return this.messageOf(this.error) || 'Unable to load reply suggestions.';
+        return this.messageOf(this.error) || "Unable to load reply suggestions.";
     }
 
     messageOf(e) {
-        return (e && e.body && e.body.message) || (e && e.message) || '';
+        return (e && e.body && e.body.message) || (e && e.message) || "";
     }
 
     handleRefresh() {
@@ -96,17 +97,21 @@ export default class JamsReplySuggestions extends LightningElement {
             this.confirmingId = id;
             return;
         }
-        this.run(() => accept({ logId: id, updateApplicationStatus: false }), 'Suggestion accepted.', false);
+        this.run(() => accept({ logId: id, updateApplicationStatus: false }), "Suggestion accepted.", false);
     }
 
     handleAcceptWithStatus(event) {
         const id = event.currentTarget.dataset.id;
-        this.run(() => accept({ logId: id, updateApplicationStatus: true }), 'Suggestion accepted and status updated.', true);
+        this.run(
+            () => accept({ logId: id, updateApplicationStatus: true }),
+            "Suggestion accepted and status updated.",
+            true
+        );
     }
 
     handleAcceptOnly(event) {
         const id = event.currentTarget.dataset.id;
-        this.run(() => accept({ logId: id, updateApplicationStatus: false }), 'Suggestion accepted.', false);
+        this.run(() => accept({ logId: id, updateApplicationStatus: false }), "Suggestion accepted.", false);
     }
 
     handleCancel() {
@@ -115,7 +120,7 @@ export default class JamsReplySuggestions extends LightningElement {
 
     handleDismiss(event) {
         const id = event.currentTarget.dataset.id;
-        this.run(() => dismiss({ logId: id }), 'Suggestion dismissed.', false);
+        this.run(() => dismiss({ logId: id }), "Suggestion dismissed.", false);
     }
 
     async run(action, message, refreshRecord) {
@@ -126,14 +131,14 @@ export default class JamsReplySuggestions extends LightningElement {
         try {
             await action();
             this.confirmingId = null;
-            this.dispatchEvent(new ShowToastEvent({ title: message, variant: 'success' }));
+            this.dispatchEvent(new ShowToastEvent({ title: message, variant: "success" }));
             if (refreshRecord) {
                 await notifyRecordUpdateAvailable([{ recordId: this.recordId }]);
             }
             await this.load();
         } catch (e) {
             this.dispatchEvent(
-                new ShowToastEvent({ title: 'Could not save', message: this.messageOf(e), variant: 'error' })
+                new ShowToastEvent({ title: "Could not save", message: this.messageOf(e), variant: "error" })
             );
         } finally {
             this.busy = false;

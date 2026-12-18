@@ -1,6 +1,5 @@
 @IsTest
 private class RetrySchedulerTest {
-
     @IsTest
     static void schedulingTwiceKeepsOneSchedule() {
         RetryScheduler.unschedule(); // start clean even when the real job is scheduled
@@ -11,7 +10,10 @@ private class RetrySchedulerTest {
 
         Assert.isTrue(first.startsWith('Scheduled'), first);
         Assert.areEqual('Already scheduled.', second);
-        Assert.areEqual(1, [SELECT COUNT() FROM CronTrigger WHERE CronJobDetail.Name = :RetryScheduler.JOB_NAME]);
+        Assert.areEqual(
+            1,
+            [SELECT COUNT() FROM CronTrigger WHERE CronJobDetail.Name = :RetryScheduler.JOB_NAME]
+        );
     }
 
     @IsTest
@@ -33,6 +35,9 @@ private class RetrySchedulerTest {
         new RetryScheduler().execute(null);
         Test.stopTest();
 
-        Assert.areEqual(0, [SELECT COUNT() FROM AsyncApexJob WHERE ApexClass.Name IN ('JobFeedJob', 'ReplyCheckJob')]);
+        Assert.areEqual(
+            0,
+            [SELECT COUNT() FROM AsyncApexJob WHERE ApexClass.Name IN ('JobFeedJob', 'ReplyCheckJob')]
+        );
     }
 }

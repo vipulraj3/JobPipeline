@@ -9,7 +9,6 @@
  * a key read here must never be logged. Anything persisted goes through FeedOpeningSaver.redact().
  */
 public with sharing class JamsCredentials {
-
     public static final String RECORD_NAME = 'Default';
 
     @TestVisible
@@ -35,7 +34,10 @@ public with sharing class JamsCredentials {
             // FeedOpeningSaver.redact).
             List<JAMS_Credential__c> rows = [
                 SELECT Adzuna_App_Id__c, Adzuna_App_Key__c, Jooble_Key__c, JSearch_Key__c
-                FROM JAMS_Credential__c WHERE Name = :RECORD_NAME WITH SYSTEM_MODE LIMIT 1
+                FROM JAMS_Credential__c
+                WHERE Name = :RECORD_NAME
+                WITH SYSTEM_MODE
+                LIMIT 1
             ];
             cached = rows.isEmpty() ? null : rows[0];
         }

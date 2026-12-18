@@ -1,6 +1,5 @@
 @IsTest
 private class GmailThreadReaderTest {
-
     private class FakeGmail implements HttpCalloutMock {
         Integer status;
         String body;
@@ -24,13 +23,13 @@ private class GmailThreadReaderTest {
     }
 
     private static final String TWO_MESSAGES =
-        '{"id":"t1","messages":['
-        + '{"id":"m1","internalDate":"1700000000000","labelIds":["SENT"],"payload":{"headers":['
-        + '{"name":"From","value":"Vipul Raj <me@example.com>"},{"name":"Subject","value":"Application"},'
-        + '{"name":"Message-ID","value":"<a1@jams.local>"}]}},'
-        + '{"id":"m2","internalDate":"1700003600000","labelIds":["INBOX","UNREAD"],"payload":{"headers":['
-        + '{"name":"FROM","value":"Asha Rao <Asha@Example.com>"},{"name":"Subject","value":"Re: Application"},'
-        + '{"name":"Message-ID","value":"<b2@mail.example.com>"}]}}]}';
+        '{"id":"t1","messages":[' +
+        '{"id":"m1","internalDate":"1700000000000","labelIds":["SENT"],"payload":{"headers":[' +
+        '{"name":"From","value":"Vipul Raj <me@example.com>"},{"name":"Subject","value":"Application"},' +
+        '{"name":"Message-ID","value":"<a1@jams.local>"}]}},' +
+        '{"id":"m2","internalDate":"1700003600000","labelIds":["INBOX","UNREAD"],"payload":{"headers":[' +
+        '{"name":"FROM","value":"Asha Rao <Asha@Example.com>"},{"name":"Subject","value":"Re: Application"},' +
+        '{"name":"Message-ID","value":"<b2@mail.example.com>"}]}}]}';
 
     @IsTest
     static void tellsOwnMessagesFromReplies() {
@@ -58,7 +57,9 @@ private class GmailThreadReaderTest {
         GmailThreadReader.readThread('18c0ffee12345678');
         Test.stopTest();
 
-        Assert.isTrue(fake.lastEndpoint.startsWith('callout:Gmail_API/gmail/v1/users/me/threads/18c0ffee12345678'));
+        Assert.isTrue(
+            fake.lastEndpoint.startsWith('callout:Gmail_API/gmail/v1/users/me/threads/18c0ffee12345678')
+        );
         Assert.isTrue(fake.lastEndpoint.contains('format=metadata'), 'Bodies must not be requested.');
     }
 
@@ -131,7 +132,7 @@ private class GmailThreadReaderTest {
     @IsTest
     static void badThreadIdsNeverCallGmail() {
         // No mock is set: a real callout attempt in a test would throw, so these must stop earlier.
-        for (String bad : new List<String>{null, '', '   ', '../profile', 'abc?x=1', 'abc/def', 'a b'}) {
+        for (String bad : new List<String>{ null, '', '   ', '../profile', 'abc?x=1', 'abc/def', 'a b' }) {
             GmailThreadReader.ReadResult r = GmailThreadReader.readThread(bad);
             Assert.isFalse(r.ok, 'Should refuse: ' + bad);
             Assert.isNotNull(r.error);

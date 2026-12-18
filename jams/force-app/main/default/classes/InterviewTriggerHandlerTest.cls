@@ -1,6 +1,5 @@
 @IsTest
 private class InterviewTriggerHandlerTest {
-
     private static Job_Application__c application(String status) {
         Job_Application__c record = new Job_Application__c(Status__c = status);
         if (status != 'Draft Prepared') {
@@ -35,12 +34,14 @@ private class InterviewTriggerHandlerTest {
     @IsTest
     static void followUpDueAndRepliedAlsoMove() {
         List<Job_Application__c> apps = new List<Job_Application__c>{
-            application('Follow-up Due'), application('Replied')
+            application('Follow-up Due'),
+            application('Replied')
         };
         insert apps;
 
         insert new List<Interview__c>{
-            interview(apps[0].Id, 'Scheduled'), interview(apps[1].Id, 'Scheduled')
+            interview(apps[0].Id, 'Scheduled'),
+            interview(apps[1].Id, 'Scheduled')
         };
 
         Assert.areEqual('Interview', statusOf(apps[0].Id));
@@ -54,7 +55,8 @@ private class InterviewTriggerHandlerTest {
         insert new List<Job_Application__c>{ offer, rejected };
 
         insert new List<Interview__c>{
-            interview(offer.Id, 'Scheduled'), interview(rejected.Id, 'Scheduled')
+            interview(offer.Id, 'Scheduled'),
+            interview(rejected.Id, 'Scheduled')
         };
 
         Assert.areEqual('Offer', statusOf(offer.Id));
@@ -100,9 +102,7 @@ private class InterviewTriggerHandlerTest {
         Job_Application__c app = application('Applied');
         insert app;
 
-        insert new List<Interview__c>{
-            interview(app.Id, 'Scheduled'), interview(app.Id, 'Scheduled')
-        };
+        insert new List<Interview__c>{ interview(app.Id, 'Scheduled'), interview(app.Id, 'Scheduled') };
 
         Assert.areEqual('Interview', statusOf(app.Id));
     }

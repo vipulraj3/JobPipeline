@@ -1,6 +1,5 @@
 @IsTest
 private class ResumeFileServiceTest {
-
     private static Resume_Version__c makeResume() {
         Resume_Version__c resume = new Resume_Version__c(Name = 'Test CV');
         insert resume;
@@ -8,11 +7,18 @@ private class ResumeFileServiceTest {
     }
 
     private static void attach(Resume_Version__c resume, String title, String pathOnClient, Blob data) {
-        ContentVersion version = new ContentVersion(Title = title, PathOnClient = pathOnClient, VersionData = data);
+        ContentVersion version = new ContentVersion(
+            Title = title,
+            PathOnClient = pathOnClient,
+            VersionData = data
+        );
         insert version;
-        Id documentId = [SELECT ContentDocumentId FROM ContentVersion WHERE Id = :version.Id].ContentDocumentId;
+        Id documentId = [SELECT ContentDocumentId FROM ContentVersion WHERE Id = :version.Id]
+        .ContentDocumentId;
         insert new ContentDocumentLink(
-            LinkedEntityId = resume.Id, ContentDocumentId = documentId, ShareType = 'V'
+            LinkedEntityId = resume.Id,
+            ContentDocumentId = documentId,
+            ShareType = 'V'
         );
     }
 

@@ -8,14 +8,19 @@
  * Candidate_Name is the name on the signed-in Salesforce user.
  */
 public with sharing class EmailComposer {
-
     public class Preview {
-        @AuraEnabled public Boolean ready = false;
-        @AuraEnabled public String subject;
-        @AuraEnabled public String body;
-        @AuraEnabled public String recipient;
-        @AuraEnabled public String problem;
-        @AuraEnabled public List<String> notes = new List<String>();
+        @AuraEnabled
+        public Boolean ready = false;
+        @AuraEnabled
+        public String subject;
+        @AuraEnabled
+        public String body;
+        @AuraEnabled
+        public String recipient;
+        @AuraEnabled
+        public String problem;
+        @AuraEnabled
+        public List<String> notes = new List<String>();
     }
 
     @AuraEnabled
@@ -26,9 +31,18 @@ public with sharing class EmailComposer {
         }
 
         List<Job_Application__c> apps = [
-            SELECT Id, Resume_Version__c, Company__r.Name, Job_Opening__r.Name,
-                   Recruiter__r.Name, Recruiter__r.Email__c, Recruiter__r.Email_Verified__c, Recruiter__r.Opt_Out__c
-            FROM Job_Application__c WHERE Id = :applicationId WITH USER_MODE
+            SELECT
+                Id,
+                Resume_Version__c,
+                Company__r.Name,
+                Job_Opening__r.Name,
+                Recruiter__r.Name,
+                Recruiter__r.Email__c,
+                Recruiter__r.Email_Verified__c,
+                Recruiter__r.Opt_Out__c
+            FROM Job_Application__c
+            WHERE Id = :applicationId
+            WITH USER_MODE
         ];
         if (apps.isEmpty()) {
             return fail(result, 'The application was not found.');
@@ -41,9 +55,12 @@ public with sharing class EmailComposer {
         }
 
         List<Email_Template__c> templates = [
-            SELECT Subject__c, Body__c FROM Email_Template__c
-            WHERE Template_Type__c = :templateType AND Active__c = true
-            WITH USER_MODE ORDER BY CreatedDate DESC, Id DESC LIMIT 1
+            SELECT Subject__c, Body__c
+            FROM Email_Template__c
+            WHERE Template_Type__c = :templateType AND Active__c = TRUE
+            WITH USER_MODE
+            ORDER BY CreatedDate DESC, Id DESC
+            LIMIT 1
         ];
         if (templates.isEmpty()) {
             return fail(result, 'There is no active "' + templateType + '" template.');
