@@ -11,6 +11,7 @@ export default class JamsOutreach extends LightningElement {
     ov;
     errorText;
     busy = false;
+    confirmingRun = false;
     importResult;
 
     connectedCallback() {
@@ -123,7 +124,19 @@ export default class JamsOutreach extends LightningElement {
         reader.readAsText(file);
     }
 
-    async handleRun() {
+    // A live run emails real people and cannot be undone, so it asks first. The Ops Center
+    // already does this for a test email to your own mailbox; the dangerous button had less
+    // friction than the safe one.
+    handleRun() {
+        this.confirmingRun = true;
+    }
+
+    handleCancelRun() {
+        this.confirmingRun = false;
+    }
+
+    async handleConfirmRun() {
+        this.confirmingRun = false;
         this.busy = true;
         try {
             const message = await runNow();

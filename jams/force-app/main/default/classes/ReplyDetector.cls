@@ -20,10 +20,15 @@ public with sharing class ReplyDetector {
         public Integer bouncesSkipped = 0;
         public Integer problems = 0;
         public Boolean needsReconnect = false;
+        // True when the run stopped on its callout budget with threads still unchecked.
+        public Boolean stoppedEarly = false;
     }
 
     @TestVisible
     private static Integer maxThreadsPerRun = 20;
+
+    // Salesforce allows 120s of cumulative callout time per transaction.
+    private static final Integer CALLOUT_BUDGET_MS = 120000;
 
     private static final Integer LOOK_BACK_DAYS = 60;
 
@@ -39,7 +44,7 @@ public with sharing class ReplyDetector {
             WHERE Direction__c = 'Outbound' AND Status__c = 'Sent'
               AND Gmail_Thread_Id__c != null AND Sent_At__c >= :cutoff
               AND (Test_Mode__c = true OR Job_Application__r.Status__c IN :waiting)
-            WITH USER_MODE ORDER BY Sent_At__c DESC LIMIT 200
+            WITH USER_MODE ORDER BY Reply_Checked_At__c ASC NULLS FIRST, Sent_At__c DESC LIMIT 200
         ];
 
         // One entry per Gmail thread: newest emails first, capped so one run stays within limits.
@@ -62,8 +67,18 @@ public with sharing class ReplyDetector {
         // Phase 1: Gmail calls only.
         Map<String, GmailThreadReader.ReadResult> results = new Map<String, GmailThreadReader.ReadResult>();
         List<Integration_Log__c> notes = new List<Integration_Log__c>();
+        Long startedAtMs = System.currentTimeMillis();
         for (String threadId : logByThread.keySet()) {
             Communication_Log__c log = logByThread.get(threadId);
+            // One transaction may spend only 120s total on callouts, and Apex exposes no Limits
+            // method for time spent, so measure it. Stop while there is room for one more 10s
+            // request rather than letting an uncaught LimitException kill the whole run and lose
+            // every reply found so far.
+            if (Limits.getCallouts() >= Limits.getLimitCallouts() - 1
+                || System.currentTimeMillis() - startedAtMs > CALLOUT_BUDGET_MS - 20000) {
+                summary.stoppedEarly = true;
+                break;
+            }
             GmailThreadReader.ReadResult read = GmailThreadReader.readThread(threadId);
             summary.threadsChecked++;
             if (read.needsReconnect) {
@@ -125,6 +140,18 @@ public with sharing class ReplyDetector {
 
         // Phase 3: saving.
         saveReplies(toSave, summary, notes);
+
+        // Stamp every thread we actually read, so the next run moves on to the others instead of
+        // re-reading the newest 20 for ever and never reaching older threads.
+        if (!results.isEmpty()) {
+            List<Communication_Log__c> checked = new List<Communication_Log__c>();
+            Datetime now = Datetime.now();
+            for (String threadId : results.keySet()) {
+                checked.add(new Communication_Log__c(
+                    Id = logByThread.get(threadId).Id, Reply_Checked_At__c = now));
+            }
+            Database.update(checked, false, AccessLevel.USER_MODE);
+        }
 
         if (!notes.isEmpty()) {
             Database.insert(notes, false, AccessLevel.USER_MODE);

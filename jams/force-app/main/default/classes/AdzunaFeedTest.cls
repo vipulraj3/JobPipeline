@@ -25,8 +25,8 @@ private class AdzunaFeedTest {
     }
 
     private static void keys() {
-        insert new Adzuna_Credential__c(
-            SetupOwnerId = UserInfo.getOrganizationId(), App_Id__c = 'test-id', App_Key__c = 'test-key-9999'
+        JamsCredentials.testOverride = new JAMS_Credential__c(
+            Adzuna_App_Id__c = 'test-id', Adzuna_App_Key__c = 'test-key-9999'
         );
     }
 
@@ -159,7 +159,9 @@ private class AdzunaFeedTest {
     @IsTest
     static void aSecondFetchInsideTheWindowIsRefused() {
         keys();
-        insert new Integration_Log__c(Source__c = 'Other', Level__c = 'Info', Message__c = AdzunaFeed.LOG_PREFIX + 'earlier');
+        insert new Integration_Log__c(
+            Source__c = 'Other', Level__c = 'Info',
+            Message__c = AdzunaFeed.LOG_PREFIX + 'earlier', Correlation_Id__c = AdzunaFeed.RUN_KEY);
 
         Test.startTest();
         AdzunaFeed.Summary s = AdzunaFeed.run();

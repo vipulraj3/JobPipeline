@@ -94,7 +94,8 @@ private class MimeMessageBuilderTest {
         assertRejected('a@example.com', '', 'Body', null, null);
         assertRejected('a@example.com', 'Hi\r\nBcc: x@y.com', 'Body', null, null);
         assertRejected('a@example.com', 'Hello', '   ', null, null);
-        assertRejected('a@example.com', 'x'.repeat(201), 'Body', null, null);
+        // Subject cap is 255, matching Communication_Log__c.Subject__c.
+        assertRejected('a@example.com', 'x'.repeat(256), 'Body', null, null);
         assertRejected('a@example.com', 'Hello', 'Body', 'no-brackets', null);
         assertRejected('a@example.com', 'Hello', 'Body', '<a@x.com>\r\nBcc: z@z.com', null);
         assertRejected('a@example.com', 'Hello', 'Body', '<a@x.com>', '<a@x.com> bad');
@@ -170,7 +171,7 @@ private class MimeMessageBuilderTest {
             MimeMessageBuilder.build('a@example.com', 'Hello', 'Body', null, null, 'CV.pdf', Blob.valueOf('x'.repeat(11)));
             Assert.fail('Expected rejection of a large attachment');
         } catch (MimeMessageBuilder.MimeException e) {
-            Assert.isTrue(e.getMessage().contains('1 MB'));
+            Assert.isTrue(e.getMessage().contains('larger than'), e.getMessage());
         }
     }
 }

@@ -4,5 +4,5 @@
     <description>Org-only keys for the Jooble and JSearch job feeds. Typed into the org in Setup, never stored in git, never shown in JAMS screens or logs.</description>
     <enableFeeds>false</enableFeeds>
     <label>Job Feed Keys</label>
-    <visibility>Public</visibility>
+    <visibility>Protected</visibility>
 </CustomObject>

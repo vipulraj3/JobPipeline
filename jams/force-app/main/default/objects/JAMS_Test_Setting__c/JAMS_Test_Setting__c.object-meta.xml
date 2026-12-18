@@ -4,5 +4,5 @@
     <description>Org-only test settings. Values are typed into the org and are not stored in git.</description>
     <enableFeeds>false</enableFeeds>
     <label>JAMS Test Setting</label>
-    <visibility>Public</visibility>
+    <visibility>Protected</visibility>
 </CustomObject>

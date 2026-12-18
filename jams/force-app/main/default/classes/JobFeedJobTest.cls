@@ -49,7 +49,7 @@ private class JobFeedJobTest {
     }
 
     @IsTest
-    static void aFailedStepIsLoggedByTypeOnlyAndTheChainContinues() {
+    static void aFailedStepIsLoggedWithDetailButNeverWithSecrets() {
         automation(true);
         JobFeedJob.forceFailure = true;
         Test.startTest();
@@ -58,9 +58,24 @@ private class JobFeedJobTest {
 
         Integration_Log__c entry = [SELECT Level__c, Message__c FROM Integration_Log__c];
         Assert.areEqual('Error', entry.Level__c);
-        Assert.areEqual('Daily job search failed at remotive: System.IllegalArgumentException', entry.Message__c);
-        Assert.isFalse(entry.Message__c.contains('simulated'));
+        // Enough to debug an unattended failure: step, type, message and line.
+        Assert.isTrue(entry.Message__c.startsWith('Daily job search failed at remotive: '), entry.Message__c);
+        Assert.isTrue(entry.Message__c.contains('System.IllegalArgumentException'), entry.Message__c);
+        Assert.isTrue(entry.Message__c.contains('simulated failure'), entry.Message__c);
+        Assert.isTrue(entry.Message__c.contains('line '), entry.Message__c);
         Assert.isNull(JobFeedJob.lastMessage);
+    }
+
+    @IsTest
+    static void loggedMessagesNeverCarryCredentials() {
+        String leak = 'GET https://api.adzuna.com/v1/api/jobs?app_id=abc123&app_key=s3cr3t&what=x failed';
+        String safe = FeedOpeningSaver.redact(leak);
+        Assert.isFalse(safe.contains('s3cr3t'), safe);
+        Assert.isFalse(safe.contains('abc123'), safe);
+        Assert.isTrue(safe.contains('app_key=REDACTED'), safe);
+        Assert.isTrue(safe.contains('app_id=REDACTED'), safe);
+        Assert.isTrue(safe.contains('what=x'), 'Non-secret parameters survive.');
+        Assert.isNull(FeedOpeningSaver.redact(null));
     }
 
     @IsTest
@@ -69,8 +84,10 @@ private class JobFeedJobTest {
         Test.startTest();
         new JobFeedJob('jooble').execute(null);
         Assert.isTrue(JobFeedJob.lastMessage.contains('Jooble key is not set'), JobFeedJob.lastMessage);
+        JSearchFeed.credentialMissingOverride = true;
         new JobFeedJob('jsearch').execute(null);
         Assert.isTrue(JobFeedJob.lastMessage.contains('JSearch key is not set'), JobFeedJob.lastMessage);
+        JSearchFeed.credentialMissingOverride = false;
         Test.stopTest();
 
         Assert.areEqual(0, [SELECT COUNT() FROM Integration_Log__c]);

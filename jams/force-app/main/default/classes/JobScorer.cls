@@ -43,6 +43,14 @@ public with sharing class JobScorer {
         'limited', 'ltd', 'pvt', 'private', 'inc', 'llc', 'india', 'corp', 'corporation'
     };
 
+    // Compiled once, not once per opening (see ResumeProfile for the same fix).
+    private static final Pattern SENIOR_TITLE = Pattern.compile(
+        '(?i)\\b(senior|sr|lead|principal|architect|manager|head|director|staff)\\b');
+    private static final Pattern YEARS = Pattern.compile(
+        '(?i)(\\d{1,2})\\s*(?:\\+|\\s*(?:-|to)\\s*\\d{1,2})?\\s*(?:years?|yrs?)\\b');
+    private static final Pattern WHO_CAN_APPLY = Pattern.compile('Who can apply: ([^\\n]*)');
+    private static final Pattern LISTED_LOCATION = Pattern.compile('Location \\(as listed\\): ([^\\n]*)');
+
     public static Set<String> currentPreferred() {
         Set<String> normalized = new Set<String>();
         for (String name : JamsSettings.preferredCompanies()) {
@@ -111,9 +119,7 @@ public with sharing class JobScorer {
         if (years == null) {
             years = derivedYears(opening.Name, description);
         }
-        Boolean seniorTitle = opening.Name != null
-            && Pattern.compile('(?i)\\b(senior|sr|lead|principal|architect|manager|head|director|staff)\\b')
-                .matcher(opening.Name).find();
+        Boolean seniorTitle = opening.Name != null && SENIOR_TITLE.matcher(opening.Name).find();
         if (years != null) {
             if (years <= 2) {
                 total += 20;
@@ -175,7 +181,7 @@ public with sharing class JobScorer {
         if (String.isBlank(text)) {
             return null;
         }
-        Matcher m = Pattern.compile('(?i)(\\d{1,2})\\s*(?:\\+|\\s*(?:-|to)\\s*\\d{1,2})?\\s*(?:years?|yrs?)\\b').matcher(text);
+        Matcher m = YEARS.matcher(text);
         return m.find() ? Decimal.valueOf(m.group(1)) : null;
     }
 
@@ -216,18 +222,18 @@ public with sharing class JobScorer {
     }
 
     private static String whoCanApply(String description) {
-        return firstGroup(description, 'Who can apply: ([^\\n]*)');
+        return firstGroup(description, WHO_CAN_APPLY);
     }
 
     private static String listedLocation(String description) {
-        return firstGroup(description, 'Location \\(as listed\\): ([^\\n]*)');
+        return firstGroup(description, LISTED_LOCATION);
     }
 
-    private static String firstGroup(String text, String regex) {
+    private static String firstGroup(String text, Pattern compiled) {
         if (String.isBlank(text)) {
             return null;
         }
-        Matcher m = Pattern.compile(regex).matcher(text);
+        Matcher m = compiled.matcher(text);
         if (m.find()) {
             String value = m.group(1).trim();
             return value == '' ? null : value;

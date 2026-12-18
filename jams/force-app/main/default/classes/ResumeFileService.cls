@@ -16,9 +16,10 @@ public with sharing class ResumeFileService {
         public Id contentVersionId;
     }
 
-    // 1 MB. Tests lower it so they need not build a huge file in memory.
+    // Kept in step with MimeMessageBuilder: rejecting here gives a clear message before the
+    // file is ever loaded into memory. Tests lower it to avoid building a huge file.
     @TestVisible
-    private static Integer maxBytes = 1024 * 1024;
+    private static Integer maxBytes = 512 * 1024;
 
     public static ResumeFile load(Id resumeVersionId) {
         if (resumeVersionId == null) {
@@ -55,7 +56,8 @@ public with sharing class ResumeFileService {
             throw new ResumeException('The resume file is empty.');
         }
         if (meta.ContentSize > maxBytes) {
-            throw new ResumeException('The resume file is larger than 1 MB. Save a smaller PDF.');
+            throw new ResumeException('The resume file is larger than ' + describeLimit()
+                + '. Save a smaller PDF.');
         }
 
         ContentVersion full = [
@@ -67,6 +69,10 @@ public with sharing class ResumeFileService {
         file.sizeBytes = meta.ContentSize;
         file.fileName = safeFileName(meta.Title) + '.pdf';
         return file;
+    }
+
+    private static String describeLimit() {
+        return maxBytes >= 1024 ? (maxBytes / 1024) + ' KB' : maxBytes + ' bytes';
     }
 
     @TestVisible

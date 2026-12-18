@@ -89,10 +89,10 @@ public with sharing class ResumeProfile {
             return f;
         }
         String lower = text.left(20000).toLowerCase();
-        f.have = found(lower, RESUME_SKILLS);
-        f.gaps = found(lower, GAP_SKILLS);
-        f.offStack = found(lower, OFF_STACK_SKILLS);
-        f.fresherFriendly = Pattern.compile(FRESHER_PATTERN).matcher(lower).find();
+        f.have = found(lower, RESUME_PATTERNS);
+        f.gaps = found(lower, GAP_PATTERNS);
+        f.offStack = found(lower, OFF_STACK_PATTERNS);
+        f.fresherFriendly = FRESHER.matcher(lower).find();
 
         if (!f.have.isEmpty()) {
             Integer p = Math.min(MAX_SKILL_POINTS, POINTS_PER_SKILL * f.have.size());
@@ -116,10 +116,28 @@ public with sharing class ResumeProfile {
         return f;
     }
 
-    private static List<String> found(String lower, Map<String, String> patterns) {
+    // Compiled once per transaction, not once per record. Before this, every evaluate() call
+    // compiled 41 regexes; a 200-record save compiled ~8,200 and risked the CPU limit.
+    private static final Map<String, Pattern> RESUME_PATTERNS = compileAll(RESUME_SKILLS);
+    private static final Map<String, Pattern> GAP_PATTERNS = compileAll(GAP_SKILLS);
+    private static final Map<String, Pattern> OFF_STACK_PATTERNS = compileAll(OFF_STACK_SKILLS);
+    private static final Pattern FRESHER = Pattern.compile(FRESHER_PATTERN);
+
+    private static Map<String, Pattern> compileAll(Map<String, String> source) {
+        Map<String, Pattern> compiled = new Map<String, Pattern>();
+        for (String label : source.keySet()) {
+            compiled.put(label, Pattern.compile(source.get(label)));
+        }
+        return compiled;
+    }
+
+    // Labels come back in a stable order so the reasons text does not shuffle between runs.
+    private static List<String> found(String lower, Map<String, Pattern> patterns) {
         List<String> hits = new List<String>();
-        for (String label : patterns.keySet()) {
-            if (Pattern.compile(patterns.get(label)).matcher(lower).find()) {
+        List<String> labels = new List<String>(patterns.keySet());
+        labels.sort();
+        for (String label : labels) {
+            if (patterns.get(label).matcher(lower).find()) {
                 hits.add(label);
             }
         }

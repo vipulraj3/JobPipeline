@@ -134,7 +134,9 @@ private class RemotiveFeedTest {
 
     @IsTest
     static void aSecondFetchWithinSixHoursIsRefusedWithoutCallingRemotive() {
-        insert new Integration_Log__c(Source__c = 'Other', Level__c = 'Info', Message__c = RemotiveFeed.LOG_PREFIX + 'earlier');
+        insert new Integration_Log__c(
+            Source__c = 'Other', Level__c = 'Info',
+            Message__c = RemotiveFeed.LOG_PREFIX + 'earlier', Correlation_Id__c = RemotiveFeed.RUN_KEY);
 
         Test.startTest();
         RemotiveFeed.Summary s = RemotiveFeed.run();

@@ -33,7 +33,11 @@ public with sharing class JobFeedJob implements Queueable, Database.AllowsCallou
             }
             runStep(step);
         } catch (Exception e) {
-            String message = 'Daily job search failed at ' + step + ': ' + e.getTypeName();
+            // Include the message and line: a bare type name makes a background failure
+            // impossible to diagnose. Feed keys no longer travel in URLs (see AdzunaFeed),
+            // so a callout message is safe to record.
+            String message = 'Daily job search failed at ' + step + ': ' + e.getTypeName()
+                + ': ' + e.getMessage() + ' (line ' + e.getLineNumber() + ')';
             if (RetryService.isRetryableFeedStep(step)) {
                 Database.insert(
                     RetryService.failureLog('Other', message, RetryService.feedKey(step), attempt),
@@ -44,8 +48,12 @@ public with sharing class JobFeedJob implements Queueable, Database.AllowsCallou
             }
         }
         // A retry runs only its own step; the daily run carries on down the chain.
+        // Apex refuses to chain a queueable from a queueable under test (max stack depth), so
+        // the chain cannot run here. The ORDER is covered directly by nextStep() in JobFeedJobTest.
+        // Limits check is the production safeguard.
         String next = attempt > 0 ? null : nextStep(step);
-        if (next != null && !Test.isRunningTest()) {
+        if (next != null && !Test.isRunningTest()
+            && Limits.getQueueableJobs() < Limits.getLimitQueueableJobs()) {
             System.enqueueJob(new JobFeedJob(next));
         }
     }
@@ -83,9 +91,6 @@ public with sharing class JobFeedJob implements Queueable, Database.AllowsCallou
     }
 
     private static void write(String level, String message) {
-        Database.insert(
-            new Integration_Log__c(Source__c = 'Other', Level__c = level, Message__c = message.left(250)),
-            false, AccessLevel.USER_MODE
-        );
+        FeedOpeningSaver.log(level, message);
     }
 }

@@ -27,7 +27,7 @@ private class JSearchFeedTest {
     }
 
     private static void keys() {
-        insert new Job_Feed_Key__c(SetupOwnerId = UserInfo.getOrganizationId(), JSearch_Key__c = 'test-jsearch-key');
+        JamsCredentials.testOverride = new JAMS_Credential__c(JSearch_Key__c = 'test-jsearch-key');
     }
 
     private static Map<String, Object> job(String title, String company, String apply, String city, Boolean remote, String text) {
@@ -104,6 +104,7 @@ private class JSearchFeedTest {
 
     @IsTest
     static void withoutAKeyNothingIsFetchedOrLogged() {
+        JSearchFeed.credentialMissingOverride = true;
         Test.startTest();
         FeedOpeningSaver.Summary s = JSearchFeed.run();
         Test.stopTest();
@@ -111,6 +112,7 @@ private class JSearchFeedTest {
         Assert.isFalse(s.fetched);
         Assert.isTrue(s.message.contains('key is not set'), s.message);
         Assert.areEqual(0, [SELECT COUNT() FROM Integration_Log__c]);
+        JSearchFeed.credentialMissingOverride = false;
     }
 
     @IsTest
@@ -123,9 +125,12 @@ private class JSearchFeedTest {
 
         Assert.isTrue(s.fetched);
         Assert.areEqual(3, s.created, s.message);
-        Assert.areEqual('test-jsearch-key', lastKeyHeader);
-        Assert.isFalse(lastEndpoint.contains('test-jsearch-key'), 'The key goes in a header, not the URL.');
-        Assert.isTrue(lastEndpoint.startsWith('https://api.openwebninja.com/jsearch/search-v2?query='), lastEndpoint);
+        // The key is no longer in Apex at all: the platform resolves this merge field from the
+        // JAMS_JSearch external credential at callout time.
+        Assert.areEqual('{!$Credential.JAMS_JSearch.ApiKey}', lastKeyHeader);
+        Assert.isFalse(lastKeyHeader.contains('test-jsearch-key'), 'Apex must not hold the key.');
+        Assert.isFalse(lastEndpoint.contains('test-jsearch-key'), 'The key never goes in the URL.');
+        Assert.isTrue(lastEndpoint.startsWith('callout:JAMS_JSearch/jsearch/search-v2?query='), lastEndpoint);
         Assert.isTrue(lastEndpoint.contains('country=in'), lastEndpoint);
 
         Job_Opening__c pune = [
@@ -149,7 +154,9 @@ private class JSearchFeedTest {
     @IsTest
     static void aSecondFetchInsideTheWindowIsRefused() {
         keys();
-        insert new Integration_Log__c(Source__c = 'Other', Level__c = 'Info', Message__c = JSearchFeed.LOG_PREFIX + 'earlier');
+        insert new Integration_Log__c(
+            Source__c = 'Other', Level__c = 'Info',
+            Message__c = JSearchFeed.LOG_PREFIX + 'earlier', Correlation_Id__c = JSearchFeed.RUN_KEY);
 
         Test.startTest();
         FeedOpeningSaver.Summary s = JSearchFeed.run();

@@ -27,7 +27,7 @@ private class JoobleFeedTest {
     }
 
     private static void keys() {
-        insert new Job_Feed_Key__c(SetupOwnerId = UserInfo.getOrganizationId(), Jooble_Key__c = 'test-jooble-key');
+        JamsCredentials.testOverride = new JAMS_Credential__c(Jooble_Key__c = 'test-jooble-key');
     }
 
     private static Map<String, Object> job(String title, String company, String link, String place, String snippet) {
@@ -140,7 +140,9 @@ private class JoobleFeedTest {
     @IsTest
     static void aSecondFetchInsideTheWindowIsRefused() {
         keys();
-        insert new Integration_Log__c(Source__c = 'Other', Level__c = 'Info', Message__c = JoobleFeed.LOG_PREFIX + 'earlier');
+        insert new Integration_Log__c(
+            Source__c = 'Other', Level__c = 'Info',
+            Message__c = JoobleFeed.LOG_PREFIX + 'earlier', Correlation_Id__c = JoobleFeed.RUN_KEY);
 
         Test.startTest();
         FeedOpeningSaver.Summary s = JoobleFeed.run();

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>JSearch_Key__c</fullName>
+    <description>Fallback only. Prefer the JAMS_JSearch named credential, which keeps the key out of Apex entirely.</description>
+    <label>JSearch API Key</label>
+    <length>100</length>
+    <maskChar>asterisk</maskChar>
+    <maskType>all</maskType>
+    <required>false</required>
+    <type>EncryptedText</type>
+</CustomField>

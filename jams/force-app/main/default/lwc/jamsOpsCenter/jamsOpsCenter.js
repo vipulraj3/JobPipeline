@@ -54,6 +54,12 @@ export default class JamsOpsCenter extends NavigationMixin(LightningElement) {
         return [
             { key: 'drafts', label: 'Drafts to approve', value: o.draftsWaiting, cls: 'tile' },
             { key: 'review', label: 'Needs review', value: o.needsReview, cls: o.needsReview > 0 ? 'tile tile-warn' : 'tile' },
+            {
+                key: 'stuck',
+                label: 'Approved, never sent',
+                value: o.stuckApproved,
+                cls: o.stuckApproved > 0 ? 'tile tile-bad' : 'tile'
+            },
             { key: 'failed', label: 'Failed (7 days)', value: o.failedLast7d, cls: o.failedLast7d > 0 ? 'tile tile-bad' : 'tile' },
             { key: 'errors', label: 'Errors (24h)', value: o.errorsLast24h, cls: o.errorsLast24h > 0 ? 'tile tile-bad' : 'tile' },
             { key: 'warnings', label: 'Warnings (24h)', value: o.warningsLast24h, cls: o.warningsLast24h > 0 ? 'tile tile-warn' : 'tile' },

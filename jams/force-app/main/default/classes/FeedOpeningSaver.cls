@@ -177,24 +177,50 @@ public with sharing class FeedOpeningSaver {
     }
 
     /** True when a fetch of this feed was logged within the last "hours" hours. */
-    public static Boolean fetchedWithin(String logPrefix, Integer hours) {
+    /**
+     * True when this run marker was written inside the window.
+     *
+     * Keyed on Correlation_Id__c (Text, filterable and indexable) rather than Message__c, which is
+     * a LongTextArea and cannot appear in a SOQL WHERE clause at all. The old form paged through
+     * every 'Other' log with a LIMIT and no ORDER BY and matched the prefix in Apex, so once the
+     * window held more rows than the limit the marker could fall outside the page and the guard
+     * failed OPEN -- refetching a metered feed, or sending a second digest.
+     */
+    public static Boolean fetchedWithin(String runKey, Integer hours) {
         Datetime cutoff = Datetime.now().addHours(-hours);
-        for (Integration_Log__c entry : [
-            SELECT Message__c FROM Integration_Log__c
-            WHERE Source__c = 'Other' AND CreatedDate > :cutoff
+        return [
+            SELECT COUNT() FROM Integration_Log__c
+            WHERE Correlation_Id__c = :runKey AND CreatedDate > :cutoff
             WITH USER_MODE
-            LIMIT 200
-        ]) {
-            if (entry.Message__c != null && entry.Message__c.startsWith(logPrefix)) {
-                return true;
-            }
-        }
-        return false;
+        ] > 0;
     }
 
     public static void log(String level, String message) {
+        log(level, message, null);
+    }
+
+    // Adzuna's API accepts its credentials only as query parameters, so a callout exception
+    // message can echo the whole URL. Everything this class writes is scrubbed first, and every
+    // feed log now goes through here.
+    private static final Pattern SECRET_IN_TEXT = Pattern.compile(
+        '(?i)(app_key|app_id|api[-_]?key|access_token|refresh_token|client_secret|x-rapidapi-key)=[^&\\s\'"]*');
+
+    public static String redact(String text) {
+        return text == null ? null : SECRET_IN_TEXT.matcher(text).replaceAll('$1=REDACTED');
+    }
+
+    /** Same as log(), with the arguments in the order the feed call sites read best. */
+    public static void logRun(String level, String runKey, String message) {
+        log(level, message, runKey);
+    }
+
+    /** runKey marks this as a run of a named feed, so fetchedWithin() can find it. */
+    public static void log(String level, String message, String runKey) {
         Database.insert(
-            new Integration_Log__c(Source__c = 'Other', Level__c = level, Message__c = message.left(250)),
+            new Integration_Log__c(
+                Source__c = 'Other', Level__c = level,
+                Message__c = redact(message).left(250), Correlation_Id__c = runKey
+            ),
             false, AccessLevel.USER_MODE
         );
     }

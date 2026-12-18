@@ -60,3 +60,19 @@
     .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Inline confirm for a run that may email real people. */
+.confirm-run {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid #ba0517;
+    border-radius: 0.25rem;
+    background: #fef1f1;
+}
+.btn-danger {
+    background: #ba0517;
+    border-color: #ba0517;
+    color: #fff;
+}

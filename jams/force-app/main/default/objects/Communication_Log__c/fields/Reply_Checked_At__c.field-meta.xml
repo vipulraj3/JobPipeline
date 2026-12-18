@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Reply_Checked_At__c</fullName>
+    <description>When the reply check last read this email&apos;s Gmail thread. The reply check takes the least-recently-checked threads first, so older threads are not starved by newer ones.</description>
+    <externalId>false</externalId>
+    <label>Reply Checked At</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>DateTime</type>
+</CustomField>

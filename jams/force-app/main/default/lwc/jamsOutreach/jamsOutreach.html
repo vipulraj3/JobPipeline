@@ -6,7 +6,21 @@
                 <p class="sub">First email for openings scoring {minScoreText}+, one follow-up after {followUpText} working days if there is no reply.</p>
             </div>
             <div class="actions">
-                <button class="btn" onclick={handleRun} disabled={busy}>Run now</button>
+                <template lwc:if={confirmingRun}>
+                    <span class="confirm-run">
+                        <template lwc:if={ov.realRecipients}>
+                            <strong>This emails real hiring managers. Send?</strong>
+                        </template>
+                        <template lwc:else>
+                            <strong>Trial run to your test address. Continue?</strong>
+                        </template>
+                        <button class="btn btn-danger" onclick={handleConfirmRun} disabled={busy}>Yes, run outreach</button>
+                        <button class="btn" onclick={handleCancelRun}>Cancel</button>
+                    </span>
+                </template>
+                <template lwc:else>
+                    <button class="btn" onclick={handleRun} disabled={busy}>Run now</button>
+                </template>
                 <template lwc:if={scheduledOff}>
                     <button class="btn" onclick={handleSchedule} disabled={busy}>Schedule weekdays 10:30</button>
                 </template>

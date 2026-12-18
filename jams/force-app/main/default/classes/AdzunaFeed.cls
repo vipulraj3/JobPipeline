@@ -3,8 +3,17 @@
  * (Verification Pending, Source = Adzuna). It sends no email and applies to nothing.
  *
  * Your Adzuna App ID and App Key live only in the org setting "Adzuna Credential" (typed in Setup).
- * They are never written to a log, an error message or a file. Each opening carries Adzuna's own link and
- * a credit line. At most one fetch per 20 hours. Callouts first, then saving.
+ * Nothing this class writes to a record carries them: every log goes through
+ * FeedOpeningSaver.redact(), and failures record the exception type only.
+ *
+ * CAVEAT, by design of Adzuna's API: it accepts credentials only as URL query parameters, so the
+ * key IS present in the request URL. Salesforce records the endpoint of a direct HTTP callout in
+ * the debug log under the CALLOUT category, so DO NOT run this org with CALLOUT debug logging on,
+ * and do not share such a log. Removing this caveat means putting Adzuna behind a Named Credential
+ * (as Gmail already is), which hides the resolved URL from debug logs.
+ *
+ * Each opening carries Adzuna's own link and a credit line.
+ * At most one fetch per 20 hours. Callouts first, then saving.
  */
 public with sharing class AdzunaFeed {
 
@@ -12,6 +21,8 @@ public with sharing class AdzunaFeed {
     @TestVisible private static final Integer MAX_JOBS = 50;
     @TestVisible private static final Integer MIN_HOURS_BETWEEN_FETCHES = 20;
     @TestVisible private static final String LOG_PREFIX = 'Adzuna fetch: ';
+    // Written to Correlation_Id__c so the "already fetched?" guard can query for it directly.
+    @TestVisible private static final String RUN_KEY = 'feedrun:adzuna';
     private static final List<String> SKILL_WORDS = new List<String>{ 'salesforce', 'sfdc', 'apex', 'lwc' };
 
     public class Summary {
@@ -39,9 +50,10 @@ public with sharing class AdzunaFeed {
 
     public static Summary run() {
         Summary s = new Summary();
-        Adzuna_Credential__c credential = Adzuna_Credential__c.getInstance();
-        if (credential == null || String.isBlank(credential.App_Id__c) || String.isBlank(credential.App_Key__c)) {
-            s.message = 'Adzuna keys are not set yet. Enter them in Setup under Custom Settings, Adzuna Credential. Nothing was fetched.';
+        String appId = JamsCredentials.adzunaAppId();
+        String appKey = JamsCredentials.adzunaAppKey();
+        if (String.isBlank(appId) || String.isBlank(appKey)) {
+            s.message = 'Adzuna keys are not set yet. Enter them on the JAMS Credential record named Default. Nothing was fetched.';
             return s;
         }
         if (fetchedRecently()) {
@@ -51,7 +63,7 @@ public with sharing class AdzunaFeed {
 
         HttpResponse res;
         try {
-            res = send(credential);
+            res = send(appId, appKey);
         } catch (Exception e) {
             write('Warning', LOG_PREFIX + 'could not reach Adzuna (' + e.getTypeName() + ').');
             s.message = 'Could not reach Adzuna. Nothing was saved.';
@@ -77,10 +89,10 @@ public with sharing class AdzunaFeed {
     }
 
     @TestVisible
-    private static HttpResponse send(Adzuna_Credential__c credential) {
+    private static HttpResponse send(String appId, String appKey) {
         String url = BASE
-            + '?app_id=' + EncodingUtil.urlEncode(credential.App_Id__c.trim(), 'UTF-8')
-            + '&app_key=' + EncodingUtil.urlEncode(credential.App_Key__c.trim(), 'UTF-8')
+            + '?app_id=' + EncodingUtil.urlEncode(appId, 'UTF-8')
+            + '&app_key=' + EncodingUtil.urlEncode(appKey, 'UTF-8')
             + '&what=' + EncodingUtil.urlEncode('salesforce', 'UTF-8')
             + '&results_per_page=' + MAX_JOBS
             + '&sort_by=date&content-type=application/json';
@@ -94,18 +106,7 @@ public with sharing class AdzunaFeed {
 
     @TestVisible
     private static Boolean fetchedRecently() {
-        Datetime cutoff = Datetime.now().addHours(-MIN_HOURS_BETWEEN_FETCHES);
-        for (Integration_Log__c entry : [
-            SELECT Message__c FROM Integration_Log__c
-            WHERE Source__c = 'Other' AND CreatedDate > :cutoff
-            WITH USER_MODE
-            LIMIT 100
-        ]) {
-            if (entry.Message__c != null && entry.Message__c.startsWith(LOG_PREFIX)) {
-                return true;
-            }
-        }
-        return false;
+        return FeedOpeningSaver.fetchedWithin(RUN_KEY, MIN_HOURS_BETWEEN_FETCHES);
     }
 
     @TestVisible
@@ -313,9 +314,6 @@ public with sharing class AdzunaFeed {
     }
 
     private static void write(String level, String message) {
-        Database.insert(
-            new Integration_Log__c(Source__c = 'Other', Level__c = level, Message__c = message.left(250)),
-            false, AccessLevel.USER_MODE
-        );
+        FeedOpeningSaver.log(level, message, RUN_KEY);
     }
 }

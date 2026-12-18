@@ -14,6 +14,8 @@ public with sharing class RemotiveFeed {
     @TestVisible private static final Integer MAX_JOBS = 50;
     @TestVisible private static final Integer MIN_HOURS_BETWEEN_FETCHES = 6;
     @TestVisible private static final String LOG_PREFIX = 'Remotive fetch: ';
+    // Written to Correlation_Id__c so the "already fetched?" guard can query for it directly.
+    @TestVisible private static final String RUN_KEY = 'feedrun:remotive';
 
     public class Summary {
         public Boolean fetched = false;
@@ -83,18 +85,7 @@ public with sharing class RemotiveFeed {
 
     @TestVisible
     private static Boolean fetchedRecently() {
-        Datetime cutoff = Datetime.now().addHours(-MIN_HOURS_BETWEEN_FETCHES);
-        for (Integration_Log__c entry : [
-            SELECT Message__c FROM Integration_Log__c
-            WHERE Source__c = 'Other' AND CreatedDate > :cutoff
-            WITH USER_MODE
-            LIMIT 100
-        ]) {
-            if (entry.Message__c != null && entry.Message__c.startsWith(LOG_PREFIX)) {
-                return true;
-            }
-        }
-        return false;
+        return FeedOpeningSaver.fetchedWithin(RUN_KEY, MIN_HOURS_BETWEEN_FETCHES);
     }
 
     @TestVisible
@@ -262,9 +253,6 @@ public with sharing class RemotiveFeed {
     }
 
     private static void write(String level, String message) {
-        Database.insert(
-            new Integration_Log__c(Source__c = 'Other', Level__c = level, Message__c = message.left(250)),
-            false, AccessLevel.USER_MODE
-        );
+        FeedOpeningSaver.log(level, message, RUN_KEY);
     }
 }

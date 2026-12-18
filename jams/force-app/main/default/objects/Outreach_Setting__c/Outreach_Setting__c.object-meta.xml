@@ -4,5 +4,5 @@
     <description>Switches for hiring manager outreach. Everything is off until you turn it on in Setup.</description>
     <enableFeeds>false</enableFeeds>
     <label>Outreach Setting</label>
-    <visibility>Public</visibility>
+    <visibility>Protected</visibility>
 </CustomObject>

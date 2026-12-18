@@ -14,6 +14,8 @@ public with sharing class OpsCenterController {
         JobFeedScheduler.JOB_NAME, ReplyCheckScheduler.JOB_NAME, FollowUpScheduler.JOB_NAME, RetryScheduler.JOB_NAME
     };
     private static final Integer LIST_LIMIT = 20;
+    @TestVisible
+    private static Integer STUCK_APPROVED_MINUTES = 15;
 
     public class Job {
         @AuraEnabled public String name;
@@ -62,6 +64,8 @@ public with sharing class OpsCenterController {
         @AuraEnabled public Integer sentLast24h = 0;
         @AuraEnabled public Integer draftsWaiting = 0;
         @AuraEnabled public Integer needsReview = 0;
+        // Approved but still unsent after a grace period: the queued job never ran.
+        @AuraEnabled public Integer stuckApproved = 0;
         @AuraEnabled public Integer failedLast7d = 0;
         @AuraEnabled public Integer errorsLast24h = 0;
         @AuraEnabled public Integer warningsLast24h = 0;
@@ -98,6 +102,15 @@ public with sharing class OpsCenterController {
         o.needsReview = [
             SELECT COUNT() FROM Communication_Log__c
             WHERE Direction__c = 'Outbound' AND Status__c = 'Needs Review' WITH USER_MODE
+        ];
+        // An Approved log is meant to be sent within seconds by a queued job. One still sitting
+        // here after the grace period means that job never ran: nothing was sent, nothing was
+        // logged, and until now nothing on this page said so.
+        Datetime stuckBefore = now.addMinutes(-STUCK_APPROVED_MINUTES);
+        o.stuckApproved = [
+            SELECT COUNT() FROM Communication_Log__c
+            WHERE Direction__c = 'Outbound' AND Status__c = 'Approved' AND CreatedDate <= :stuckBefore
+            WITH USER_MODE
         ];
         o.failedLast7d = [
             SELECT COUNT() FROM Communication_Log__c
@@ -160,7 +173,9 @@ public with sharing class OpsCenterController {
             SELECT Id, Job_Application__c, Job_Application__r.Name, Status__c, Subject__c, Error_Message__c, CreatedDate
             FROM Communication_Log__c
             WHERE Direction__c = 'Outbound'
-              AND (Status__c = 'Needs Review' OR (Status__c = 'Failed' AND CreatedDate >= :monthAgo))
+              AND (Status__c = 'Needs Review'
+                   OR (Status__c = 'Approved' AND CreatedDate <= :stuckBefore)
+                   OR (Status__c = 'Failed' AND CreatedDate >= :monthAgo))
             WITH USER_MODE
             ORDER BY CreatedDate DESC
             LIMIT :LIST_LIMIT
@@ -172,7 +187,11 @@ public with sharing class OpsCenterController {
             a.status = log.Status__c;
             a.subject = log.Subject__c;
             a.error = log.Error_Message__c == null ? null : log.Error_Message__c.abbreviate(300);
-            a.canResolve = log.Status__c == 'Needs Review';
+            // A stuck Approved email can be resolved the same way: check Gmail, then say.
+            a.canResolve = log.Status__c == 'Needs Review' || log.Status__c == 'Approved';
+            if (log.Status__c == 'Approved') {
+                a.error = 'Approved but never sent: the queued job did not run. Check the Gmail Sent folder, then mark it.';
+            }
             a.createdAt = log.CreatedDate;
             o.attention.add(a);
         }
@@ -230,6 +249,19 @@ public with sharing class OpsCenterController {
         }
         String recipient = testRecipient(mailbox.email);
 
+        // Re-read under a lock and re-check the status. Without this the only thing stopping a
+        // second approval of the same draft (two tabs, a stale page, a direct Apex call) was the
+        // browser's disabled button, and two queued SendJobs can both see 'Approved' and both send.
+        // loadOutbound() already proved this user can see the record in user mode; FOR UPDATE
+        // only takes the row lock.
+        Communication_Log__c locked = [
+            SELECT Id, Status__c FROM Communication_Log__c WHERE Id = :draft.Id FOR UPDATE
+        ];
+        if (locked.Status__c != 'Draft') {
+            result.message = 'This draft was already approved. Nothing new was sent.';
+            return result;
+        }
+
         Communication_Log__c change = new Communication_Log__c(
             Id = draft.Id,
             Status__c = 'Approved',
@@ -268,8 +300,11 @@ public with sharing class OpsCenterController {
     private static ActionResult resolve(Id logId, String status, String note) {
         ActionResult result = new ActionResult();
         Communication_Log__c log = loadOutbound(logId);
-        if (log.Status__c != 'Needs Review') {
-            result.message = 'Only an email that Needs Review can be resolved here. This one is ' + log.Status__c + '.';
+        Boolean stuck = log.Status__c == 'Approved'
+            && log.CreatedDate <= Datetime.now().addMinutes(-STUCK_APPROVED_MINUTES);
+        if (log.Status__c != 'Needs Review' && !stuck) {
+            result.message = 'Only an email that Needs Review, or one stuck as Approved, can be resolved here. This one is '
+                + log.Status__c + '.';
             return result;
         }
         Communication_Log__c change = new Communication_Log__c(
@@ -309,7 +344,8 @@ public with sharing class OpsCenterController {
             throw fail('Choose an email first.');
         }
         List<Communication_Log__c> rows = [
-            SELECT Id, Direction__c, Status__c, Subject__c, Body__c, To_Email__c, Sent_At__c, Error_Message__c
+            SELECT Id, Direction__c, Status__c, Subject__c, Body__c, To_Email__c, Sent_At__c,
+                   Error_Message__c, CreatedDate
             FROM Communication_Log__c
             WHERE Id = :logId
             WITH USER_MODE

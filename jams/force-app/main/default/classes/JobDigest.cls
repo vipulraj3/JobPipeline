@@ -14,6 +14,9 @@ public with sharing class JobDigest {
     @TestVisible private static final String SENT_PREFIX = 'Job digest sent: ';
     @TestVisible private static final String UNCLEAR_PREFIX = 'Job digest unclear: ';
     @TestVisible private static final String FAILED_PREFIX = 'Job digest failed: ';
+    // Marks a digest whose outcome was sent-or-unknown. A clear failure is NOT marked, so it
+    // can be attempted again; anything unclear blocks a resend until a person looks.
+    @TestVisible private static final String DONE_KEY = 'digest:done';
     private static final String SEND_ENDPOINT = 'callout:Gmail_API/gmail/v1/users/me/messages/send';
 
     public class Summary {
@@ -132,20 +135,9 @@ public with sharing class JobDigest {
     }
 
     @TestVisible
+    // Gates an actual email, so this must fail CLOSED. One targeted query, no paging.
     private static Boolean sentRecently() {
-        Datetime cutoff = Datetime.now().addHours(-MIN_HOURS_BETWEEN_DIGESTS);
-        for (Integration_Log__c entry : [
-            SELECT Message__c FROM Integration_Log__c
-            WHERE Source__c = 'Other' AND CreatedDate > :cutoff
-            WITH USER_MODE
-            LIMIT 100
-        ]) {
-            if (entry.Message__c != null
-                && (entry.Message__c.startsWith(SENT_PREFIX) || entry.Message__c.startsWith(UNCLEAR_PREFIX))) {
-                return true;
-            }
-        }
-        return false;
+        return FeedOpeningSaver.fetchedWithin(DONE_KEY, MIN_HOURS_BETWEEN_DIGESTS);
     }
 
     private static void markIncluded(List<Id> ids) {
@@ -157,9 +149,8 @@ public with sharing class JobDigest {
     }
 
     private static void write(String level, String message) {
-        Database.insert(
-            new Integration_Log__c(Source__c = 'Other', Level__c = level, Message__c = message.left(250)),
-            false, AccessLevel.USER_MODE
-        );
+        // Only a sent or unclear outcome marks the digest done.
+        String runKey = (message.startsWith(SENT_PREFIX) || message.startsWith(UNCLEAR_PREFIX)) ? DONE_KEY : null;
+        FeedOpeningSaver.log(level, message, runKey);
     }
 }

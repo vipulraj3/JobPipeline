@@ -22,7 +22,10 @@ private class RecruiterCsvImporterTest {
         Assert.areEqual(3, r.problems.size());
         Recruiter__c neha = [SELECT Email__c, Email_Verified__c, Email_Source__c, Company__r.Name FROM Recruiter__c WHERE Name = 'Neha Sharma'];
         Assert.areEqual('neha@infosys.example.com', neha.Email__c);
-        Assert.isTrue(neha.Email_Verified__c);
+        // An import must NOT grant verification. Email_Verified__c is the only gate between
+        // outreach and a real person's inbox, and a format regex is not verification.
+        Assert.isFalse(neha.Email_Verified__c, 'Imported managers start unverified.');
+        Assert.isTrue(r.message.contains('not verified yet'), r.message);
         Assert.areEqual('Other', neha.Email_Source__c);
         Assert.areEqual('Infosys Limited', neha.Company__r.Name);
         Assert.areEqual(1, [SELECT COUNT() FROM Recruiter__c WHERE Name = 'Rao, Arjun']);

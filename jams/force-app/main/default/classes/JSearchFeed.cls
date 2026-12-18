@@ -15,27 +15,30 @@ public with sharing class JSearchFeed {
     @TestVisible private static final Integer MAX_JOBS = 50;
     @TestVisible private static final Integer MIN_HOURS_BETWEEN_FETCHES = 20;
     @TestVisible private static final String LOG_PREFIX = 'JSearch fetch: ';
+    @TestVisible private static final String RUN_KEY = 'feedrun:jsearch';
     @TestVisible private static final String SOURCE = 'JSearch';
     private static final String CREDIT = 'Source: JSearch by OpenWeb Ninja (Google for Jobs).';
 
     public static FeedOpeningSaver.Summary run() {
         FeedOpeningSaver.Summary s = new FeedOpeningSaver.Summary();
-        Job_Feed_Key__c keys = Job_Feed_Key__c.getInstance();
-        String key = keys == null ? null : keys.JSearch_Key__c;
-        if (String.isBlank(key)) {
-            s.message = 'The JSearch key is not set yet. Enter it in Setup under Custom Settings, Job Feed Keys. Nothing was fetched.';
+        // No key is read here. JSearch authenticates with a header, so the value lives in the
+        // JAMS_JSearch external credential and the platform injects it at callout time; Apex
+        // never holds it. JamsCredentials.jsearchKey() stays only as a configuration check.
+        if (!namedCredentialReady()) {
+            s.message = 'The JSearch key is not set yet. Add the ApiKey parameter to the '
+                + 'JAMS_JSearch external credential in Setup. Nothing was fetched.';
             return s;
         }
-        if (FeedOpeningSaver.fetchedWithin(LOG_PREFIX, MIN_HOURS_BETWEEN_FETCHES)) {
+        if (FeedOpeningSaver.fetchedWithin(RUN_KEY, MIN_HOURS_BETWEEN_FETCHES)) {
             s.message = 'JSearch was already fetched in the last ' + MIN_HOURS_BETWEEN_FETCHES + ' hours. Nothing was fetched.';
             return s;
         }
 
         HttpResponse res;
         try {
-            res = send(key.trim());
+            res = send();
         } catch (Exception e) {
-            FeedOpeningSaver.log('Warning', LOG_PREFIX + 'could not reach JSearch (' + e.getTypeName() + ').');
+            FeedOpeningSaver.logRun('Warning', RUN_KEY, LOG_PREFIX + 'could not reach JSearch (' + e.getTypeName() + ').');
             s.message = 'Could not reach JSearch. Nothing was saved.';
             return s;
         }
@@ -43,7 +46,7 @@ public with sharing class JSearchFeed {
         if (code != 200) {
             String advice = (code == 401 || code == 403) ? ' Check the JSearch key in Setup.'
                 : (code == 429 ? ' The monthly request limit may be used up.' : '');
-            FeedOpeningSaver.log('Warning', LOG_PREFIX + 'JSearch answered with status ' + code + '.' + advice);
+            FeedOpeningSaver.logRun('Warning', RUN_KEY, LOG_PREFIX + 'JSearch answered with status ' + code + '.' + advice);
             s.message = 'JSearch answered with status ' + code + '.' + advice + ' Nothing was saved.';
             return s;
         }
@@ -55,18 +58,31 @@ public with sharing class JSearchFeed {
 
         s.message = s.created + ' new opening(s) saved from JSearch, ' + s.duplicates
             + ' already known, ' + s.invalid + ' skipped. They are marked Verification Pending.';
-        FeedOpeningSaver.log('Info', LOG_PREFIX + s.message);
+        FeedOpeningSaver.logRun('Info', RUN_KEY, LOG_PREFIX + s.message);
         return s;
     }
 
     @TestVisible
-    private static HttpResponse send(String key) {
+    private static Boolean credentialMissingOverride = false;
+
+    /** True when the JAMS_JSearch named credential exists in this org. */
+    private static Boolean namedCredentialReady() {
+        if (credentialMissingOverride) {
+            return false;
+        }
+        return ![SELECT Id FROM NamedCredential WHERE DeveloperName = 'JAMS_JSearch'].isEmpty();
+    }
+
+    @TestVisible
+    private static HttpResponse send() {
         HttpRequest req = new HttpRequest();
-        req.setEndpoint(BASE
+        req.setEndpoint('callout:JAMS_JSearch/jsearch/search-v2'
             + '?query=' + EncodingUtil.urlEncode(QUERY, 'UTF-8')
             + '&country=in&date_posted=week');
         req.setMethod('GET');
-        req.setHeader('x-api-key', key);
+        // Resolved by the platform from the external credential; the literal below is a merge
+        // field, not the key, so neither the key nor this class ever sees the secret.
+        req.setHeader('x-api-key', '{!$Credential.JAMS_JSearch.ApiKey}');
         req.setHeader('Accept', 'application/json');
         req.setTimeout(30000);
         return new Http().send(req);

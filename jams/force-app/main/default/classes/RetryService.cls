@@ -44,7 +44,8 @@ public with sharing class RetryService {
         return new Integration_Log__c(
             Source__c = source,
             Level__c = 'Error',
-            Message__c = message == null ? null : message.left(250),
+            Message__c = FeedOpeningSaver.redact(message) == null
+                ? null : FeedOpeningSaver.redact(message).left(250),
             Correlation_Id__c = retryKey,
             Retry_Count__c = done,
             Next_Retry_At__c = delay == null ? null : Datetime.now().addMinutes(delay)

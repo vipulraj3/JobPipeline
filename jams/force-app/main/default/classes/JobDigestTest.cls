@@ -110,7 +110,9 @@ private class JobDigestTest {
     @IsTest
     static void aSecondDigestWithinTheWindowIsRefused() {
         opening('High', 95, 'Open');
-        insert new Integration_Log__c(Source__c = 'Other', Level__c = 'Info', Message__c = JobDigest.SENT_PREFIX + 'earlier');
+        insert new Integration_Log__c(
+            Source__c = 'Other', Level__c = 'Info',
+            Message__c = JobDigest.SENT_PREFIX + 'earlier', Correlation_Id__c = JobDigest.DONE_KEY);
 
         Test.startTest();
         JobDigest.Summary s = JobDigest.sendNow();

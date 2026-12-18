@@ -1,8 +1,12 @@
 /**
  * Imports hiring managers from CSV text with the columns name, email and company (any order,
- * any extra columns ignored). Each valid row becomes a Recruiter marked verified, source "Other",
- * linked to an existing company with the same name (Ltd/Pvt/India ignored) or a new one.
+ * any extra columns ignored). Each valid row becomes a Recruiter with source "Other", linked to an
+ * existing company with the same name (Ltd/Pvt/India ignored) or a new one.
  * Addresses already in JAMS are skipped. It sends nothing.
+ *
+ * Imported managers are NOT verified. Outreach only emails a recruiter whose Email Verified box is
+ * ticked, and ticking it is a deliberate per-record act: checking that the address is real and that
+ * contacting this person is appropriate. The importer cannot do either, so it must not claim to.
  */
 public with sharing class RecruiterCsvImporter {
 
@@ -155,7 +159,10 @@ public with sharing class RecruiterCsvImporter {
             }
             recruiters.add(new Recruiter__c(
                 Name = row.name.left(80), Email__c = row.email, Company__c = companyId,
-                Email_Verified__c = true, Email_Source__c = 'Other'
+                // NOT verified. Email_Verified__c is the only gate between outreach and a real
+                // person's inbox; a format regex is not verification. Tick it per record once
+                // you have actually confirmed the address.
+                Email_Verified__c = false, Email_Source__c = 'Other'
             ));
             pending.add(row);
         }
@@ -168,8 +175,14 @@ public with sharing class RecruiterCsvImporter {
                 addProblem(r, 'Row ' + pending[i].line + ': ' + results[i].getErrors()[0].getMessage());
             }
         }
-        r.message = summary(r);
+        r.message = summary(r) + verifyReminder(r);
         return r;
+    }
+
+    @TestVisible
+    private static String verifyReminder(Result r) {
+        return r.created == 0 ? '' :
+            ' They are not verified yet: tick "Email Verified" on each one you have checked before outreach can email it.';
     }
 
     private static String summary(Result r) {

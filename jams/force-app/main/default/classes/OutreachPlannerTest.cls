@@ -331,6 +331,49 @@ private class OutreachPlannerTest {
     }
 
     @IsTest
+    static void aFailedSendIsLoggedAndDoesNotStrandTheBatch() {
+        Recruiter__c r = manager('Neha Sharma', 'neha@infosys.example.com', 'Infosys');
+        Job_Opening__c o = opening('Salesforce Developer', 'Infosys Also', 80);
+        Job_Application__c app = new Job_Application__c(
+            Job_Opening__c = o.Id, Recruiter__c = r.Id, Channel__c = 'Email',
+            Status__c = 'Draft Prepared', Outreach__c = true
+        );
+        insert app;
+        Communication_Log__c log = new Communication_Log__c(
+            Job_Application__c = app.Id, Direction__c = 'Outbound', Type__c = OutreachPlanner.INITIAL,
+            Status__c = 'Approved', Subject__c = 's', Body__c = 'b',
+            To_Email__c = 'test@example.com', Test_Mode__c = true,
+            Idempotency_Key__c = 'sendjob:' + app.Id
+        );
+        insert log;
+
+        OutreachSendJob.forceFailure = true;
+        Test.startTest();
+        new OutreachSendJob(new List<Id>{ log.Id, log.Id }).execute(null);
+        Test.stopTest();
+        OutreachSendJob.forceFailure = false;
+
+        List<Integration_Log__c> logged = [
+            SELECT Message__c, Level__c, Correlation_Id__c FROM Integration_Log__c
+            WHERE Source__c = 'Gmail Send' AND Level__c = 'Error'
+        ];
+        Assert.areEqual(1, logged.size(), 'The failure is recorded against its own log id.');
+        Assert.isTrue(logged[0].Message__c.contains('simulated send failure'), logged[0].Message__c);
+        Assert.areEqual(String.valueOf(log.Id), logged[0].Correlation_Id__c);
+        // The email was never sent, so it must not be left claiming otherwise.
+        Assert.areEqual('Approved', [SELECT Status__c FROM Communication_Log__c WHERE Id = :log.Id].Status__c);
+    }
+
+    @IsTest
+    static void anEmptyBatchDoesNothing() {
+        Test.startTest();
+        new OutreachSendJob(null).execute(null);
+        new OutreachSendJob(new List<Id>()).execute(null);
+        Test.stopTest();
+        Assert.areEqual(0, [SELECT COUNT() FROM Integration_Log__c]);
+    }
+
+    @IsTest
     static void theSendJobSendsTheFirstAndKeepsTheRest() {
         switches(true, true, true, 10);
         Communication_Log__c log = approvedLog(false);

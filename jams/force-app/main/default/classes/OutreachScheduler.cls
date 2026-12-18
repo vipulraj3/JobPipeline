@@ -18,7 +18,8 @@ public with sharing class OutreachScheduler implements Schedulable {
         } catch (Exception e) {
             Database.insert(new Integration_Log__c(
                 Source__c = 'Gmail Send', Level__c = 'Error',
-                Message__c = 'Outreach run failed: ' + e.getTypeName()
+                Message__c = ('Outreach run failed: ' + e.getTypeName() + ': ' + e.getMessage()
+                    + ' (line ' + e.getLineNumber() + ')').left(250)
             ), false, AccessLevel.USER_MODE);
         }
     }

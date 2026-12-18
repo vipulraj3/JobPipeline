@@ -14,10 +14,13 @@ public with sharing class MimeMessageBuilder {
     }
 
     private static final String CRLF = '\r\n';
-    private static final Integer MAX_SUBJECT_LENGTH = 200;
-    // 1 MB. Base64 and base64url encoding multiply the size, and Apex memory is limited.
+    // Matches Communication_Log__c.Subject__c (255). They disagreed before, so a 201-255
+    // character subject passed planning and the database and then failed at send time.
+    public static final Integer MAX_SUBJECT_LENGTH = 255;
+    // 512 KB. build() chains ~6 copies of the encoded string (base64 -> wrap -> concat -> blob
+    // -> base64 -> 3x replace); at the old 1 MB cap that approached the 12 MB async heap limit.
     @TestVisible
-    private static Integer maxAttachmentBytes = 1024 * 1024;
+    private static Integer maxAttachmentBytes = 512 * 1024;
     private static final Pattern PDF_NAME_PATTERN =
         Pattern.compile('^[A-Za-z0-9._ \\-]{1,100}\\.[Pp][Dd][Ff]$');
     private static final Pattern EMAIL_PATTERN =
@@ -111,7 +114,8 @@ public with sharing class MimeMessageBuilder {
             throw new MimeException('The attachment is empty.');
         }
         if (content.size() > maxAttachmentBytes) {
-            throw new MimeException('The attachment is larger than 1 MB.');
+            throw new MimeException('The attachment is larger than '
+                + (maxAttachmentBytes >= 1024 ? (maxAttachmentBytes / 1024) + ' KB' : maxAttachmentBytes + ' bytes') + '.');
         }
     }
 

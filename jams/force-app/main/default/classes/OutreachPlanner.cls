@@ -275,19 +275,49 @@ public with sharing class OutreachPlanner {
 
         List<Database.SaveResult> saved = Database.insert(picks, false, AccessLevel.USER_MODE);
         List<Job_Application__c> unusable = new List<Job_Application__c>();
+        List<Id> newAppIds = new List<Id>();
         for (Integer i = 0; i < saved.size(); i++) {
             if (!saved[i].isSuccess()) {
                 s.skipped++;
                 continue;
             }
-            Id appId = saved[i].getId();
-            EmailComposer.Preview p = EmailComposer.preview(appId, INITIAL);
-            if (!p.ready || p.subject.length() > 255) {
+            newAppIds.add(saved[i].getId());
+        }
+
+        // One query for every new application instead of two per application inside the loop.
+        // At the old shape a full run reached ~80 of the 100 SOQL queries a transaction allows.
+        Map<Id, Job_Application__c> loaded = new Map<Id, Job_Application__c>([
+            SELECT Id, Resume_Version__c, Company__r.Name, Job_Opening__r.Name,
+                   Recruiter__c, Recruiter__r.Name, Recruiter__r.Email__c,
+                   Recruiter__r.Email_Verified__c, Recruiter__r.Opt_Out__c
+            FROM Job_Application__c WHERE Id IN :newAppIds WITH USER_MODE
+        ]);
+        Email_Template__c initialTemplate = newestTemplate(INITIAL);
+        for (Id appId : newAppIds) {
+            Job_Application__c app = loaded.get(appId);
+            String subject;
+            String body;
+            if (app == null || EmailComposer.recruiterProblem(app) != null) {
                 s.skipped++;
                 unusable.add(new Job_Application__c(Id = appId));
                 continue;
             }
-            logs.add(outbound(appId, INITIAL, p.subject, p.body, p.recipient, real, testTo, 'outreach:' + appId + ':initial'));
+            try {
+                Map<String, String> values = EmailComposer.valuesFor(app);
+                subject = TemplateRenderer.renderSubject(initialTemplate.Subject__c, values);
+                body = TemplateRenderer.render(initialTemplate.Body__c, values);
+            } catch (TemplateRenderer.TemplateException e) {
+                s.skipped++;
+                unusable.add(new Job_Application__c(Id = appId));
+                continue;
+            }
+            if (subject.length() > 255) {
+                s.skipped++;
+                unusable.add(new Job_Application__c(Id = appId));
+                continue;
+            }
+            logs.add(outbound(appId, INITIAL, subject, body, app.Recruiter__r.Email__c,
+                real, testTo, 'outreach:' + appId + ':initial'));
         }
         if (!unusable.isEmpty()) {
             Database.delete(unusable, false, AccessLevel.USER_MODE);
@@ -313,17 +343,46 @@ public with sharing class OutreachPlanner {
     }
 
     /** The newest default resume that has a usable PDF, or null. */
+    /**
+     * The newest default resume that has a usable PDF, or null.
+     *
+     * Checks metadata only. The old form called ResumeFileService.load() in a loop, which pulled
+     * up to ten full VersionData blobs into heap just to decide which one to use.
+     */
     @TestVisible
     private static Id defaultResumeId() {
-        for (Resume_Version__c r : [
+        List<Resume_Version__c> defaults = [
             SELECT Id FROM Resume_Version__c WHERE Is_Default__c = true
             WITH USER_MODE ORDER BY LastModifiedDate DESC LIMIT 10
+        ];
+        if (defaults.isEmpty()) {
+            return null;
+        }
+        Set<Id> resumeIds = new Map<Id, Resume_Version__c>(defaults).keySet();
+        Map<Id, Id> documentToResume = new Map<Id, Id>();
+        for (ContentDocumentLink link : [
+            SELECT ContentDocumentId, LinkedEntityId FROM ContentDocumentLink
+            WHERE LinkedEntityId IN :resumeIds WITH USER_MODE
         ]) {
-            try {
-                ResumeFileService.load(r.Id);
+            documentToResume.put(link.ContentDocumentId, link.LinkedEntityId);
+        }
+        if (documentToResume.isEmpty()) {
+            return null;
+        }
+        Set<Id> usable = new Set<Id>();
+        for (ContentVersion cv : [
+            SELECT ContentDocumentId, FileExtension, ContentSize FROM ContentVersion
+            WHERE ContentDocumentId IN :documentToResume.keySet() AND IsLatest = true
+            WITH USER_MODE
+        ]) {
+            if (cv.FileExtension != null && cv.FileExtension.toLowerCase() == 'pdf'
+                && cv.ContentSize != null && cv.ContentSize > 0) {
+                usable.add(documentToResume.get(cv.ContentDocumentId));
+            }
+        }
+        for (Resume_Version__c r : defaults) {
+            if (usable.contains(r.Id)) {
                 return r.Id;
-            } catch (ResumeFileService.ResumeException e) {
-                continue;
             }
         }
         return null;

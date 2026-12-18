@@ -12,18 +12,18 @@ public with sharing class JoobleFeed {
     @TestVisible private static final Integer MAX_JOBS = 50;
     @TestVisible private static final Integer MIN_HOURS_BETWEEN_FETCHES = 20;
     @TestVisible private static final String LOG_PREFIX = 'Jooble fetch: ';
+    @TestVisible private static final String RUN_KEY = 'feedrun:jooble';
     @TestVisible private static final String SOURCE = 'Jooble';
     private static final String CREDIT = 'Source: Jooble (https://in.jooble.org).';
 
     public static FeedOpeningSaver.Summary run() {
         FeedOpeningSaver.Summary s = new FeedOpeningSaver.Summary();
-        Job_Feed_Key__c keys = Job_Feed_Key__c.getInstance();
-        String key = keys == null ? null : keys.Jooble_Key__c;
+        String key = JamsCredentials.joobleKey();
         if (String.isBlank(key)) {
-            s.message = 'The Jooble key is not set yet. Enter it in Setup under Custom Settings, Job Feed Keys. Nothing was fetched.';
+            s.message = 'The Jooble key is not set yet. Enter it on the JAMS Credential record named Default. Nothing was fetched.';
             return s;
         }
-        if (FeedOpeningSaver.fetchedWithin(LOG_PREFIX, MIN_HOURS_BETWEEN_FETCHES)) {
+        if (FeedOpeningSaver.fetchedWithin(RUN_KEY, MIN_HOURS_BETWEEN_FETCHES)) {
             s.message = 'Jooble was already fetched in the last ' + MIN_HOURS_BETWEEN_FETCHES + ' hours. Nothing was fetched.';
             return s;
         }
@@ -32,14 +32,14 @@ public with sharing class JoobleFeed {
         try {
             res = send(key.trim());
         } catch (Exception e) {
-            FeedOpeningSaver.log('Warning', LOG_PREFIX + 'could not reach Jooble (' + e.getTypeName() + ').');
+            FeedOpeningSaver.logRun('Warning', RUN_KEY, LOG_PREFIX + 'could not reach Jooble (' + e.getTypeName() + ').');
             s.message = 'Could not reach Jooble. Nothing was saved.';
             return s;
         }
         Integer code = res.getStatusCode();
         if (code != 200) {
             String advice = (code == 401 || code == 403 || code == 404) ? ' Check the Jooble key in Setup.' : '';
-            FeedOpeningSaver.log('Warning', LOG_PREFIX + 'Jooble answered with status ' + code + '.' + advice);
+            FeedOpeningSaver.logRun('Warning', RUN_KEY, LOG_PREFIX + 'Jooble answered with status ' + code + '.' + advice);
             s.message = 'Jooble answered with status ' + code + '.' + advice + ' Nothing was saved.';
             return s;
         }
@@ -51,7 +51,7 @@ public with sharing class JoobleFeed {
 
         s.message = s.created + ' new opening(s) saved from Jooble, ' + s.duplicates
             + ' already known, ' + s.invalid + ' skipped. They are marked Verification Pending.';
-        FeedOpeningSaver.log('Info', LOG_PREFIX + s.message);
+        FeedOpeningSaver.logRun('Info', RUN_KEY, LOG_PREFIX + s.message);
         return s;
     }
 

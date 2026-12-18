@@ -9,6 +9,9 @@ private class OutreachControllerTest {
         Assert.areEqual(1, imported.created);
 
         Recruiter__c r = [SELECT Id, Company__c FROM Recruiter__c];
+        // Import leaves managers unverified, so do the step a person would do before outreach
+        // can email anyone. ov.managers counts verified managers only.
+        update new Recruiter__c(Id = r.Id, Email_Verified__c = true);
         Job_Opening__c o = new Job_Opening__c(Name = 'Salesforce Developer', Company__c = r.Company__c, Location__c = 'Pune');
         insert o;
         Job_Application__c app = new Job_Application__c(

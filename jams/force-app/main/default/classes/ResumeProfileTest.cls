@@ -8,7 +8,9 @@ private class ResumeProfileTest {
     @IsTest
     static void resumeSkillsAddThreeEachUpToFifteen() {
         ResumeProfile.Fit two = ResumeProfile.evaluate('We need SOQL and Flow Builder skills.');
-        Assert.areEqual(new List<String>{ 'SOQL/SOSL', 'Flows' }, two.have);
+        // Labels come back sorted. Apex does not guarantee Map.keySet() order, so asserting the
+        // old incidental order was asserting undefined behaviour; ResumeProfile now sorts.
+        Assert.areEqual(new List<String>{ 'Flows', 'SOQL/SOSL' }, two.have);
         Assert.areEqual(6, two.points);
 
         ResumeProfile.Fit many = ResumeProfile.evaluate(

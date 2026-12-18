@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Adzuna_App_Id__c</fullName>
+    <description>Adzuna&apos;s public application identifier. Not a secret, so it stays plain text and remains searchable.</description>
+    <externalId>false</externalId>
+    <label>Adzuna App Id</label>
+    <length>100</length>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

@@ -37,7 +37,7 @@ public with sharing class GmailThreadReader {
         req.setEndpoint('callout:Gmail_API/gmail/v1/users/me/threads/' + threadId
             + '?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Message-ID');
         req.setMethod('GET');
-        req.setTimeout(20000);
+        req.setTimeout(10000);
 
         HttpResponse res;
         try {
