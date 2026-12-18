@@ -1,10 +1,14 @@
 # JAMS: Job Application Management System
 
-A personal Salesforce app that finds Salesforce jobs, scores them, tracks applications, drafts
-recruiter emails from templates, sends them through Gmail, notices replies, plans follow-ups and
-tracks interviews and referrals. Built for one user in the `jams-dev` org.
+I built this to run my own Salesforce job hunt inside Salesforce. It pulls openings from four job
+APIs, scores each one against my resume, and tracks what happens next: the email I sent, whether
+anyone replied, when to follow up, and how the interviews went.
 
-**Safety:** read this before switching anything on.
+It runs in a single org, `jams-dev`, for a single user. Nothing here is multi-tenant.
+
+## Before you switch anything on
+
+Two things in here send email, and they are not guarded the same way.
 
 - **Recruiter email** (drafts, follow-ups, the digest) is test-mode only. Every message goes to the
   test recipient (JAMS Test Setting) or your own mailbox, never to a recruiter.
@@ -12,10 +16,11 @@ tracks interviews and referrals. Built for one user in the `jams-dev` org.
   three switches: `Automation Enabled`, `Outreach Enabled`, and `Send To Real Hiring Managers`.
   With the third on, emails go to the hiring manager. **JAMS test mode does not gate this path** —
   see [ADR 0001](docs/adr/0001-test-mode-only-sending.md).
-- Outreach only emails a recruiter whose `Email Verified` box you have ticked yourself. The CSV
-  importer deliberately creates managers unverified: it can check an address's format, not whether
-  it is real or whether contacting that person is appropriate.
-- All automation is off until you switch it on.
+- Outreach will only email a recruiter whose `Email Verified` box you ticked yourself. CSV import
+  leaves that box clear on purpose. All it can tell is that an address is shaped like an address —
+  not that someone reads it, and not that they would want to hear from you.
+
+Everything else stays off until you turn it on.
 
 ## What's in the app
 
@@ -31,8 +36,16 @@ tracks interviews and referrals. Built for one user in the `jams-dev` org.
 | Job Application page | Email composer, interview timeline, reply suggestions |
 | Reports / Dashboards | JAMS Reports folder (8 reports) and the JAMS Overview dashboard |
 
-Background jobs (all off by default): daily job search (Remotive, Adzuna, then a digest to your own
-mailbox), reply check every 4 hours, daily follow-up planner (drafts only), hourly retry runner.
+Five background jobs sit behind all of this. Deploying the code does not start any of them; you
+schedule each one yourself.
+
+| Job | When | What it does |
+|---|---|---|
+| Daily job search | 08:30 | Remotive, Adzuna, Jooble, JSearch in turn, then a digest to your own mailbox |
+| Reply check | every 4 hours | Reads Gmail threads and records replies |
+| Follow-up planner | daily | Writes follow-up drafts; sends nothing |
+| Hiring manager outreach | weekdays 10:30 | The only job that can email someone else |
+| Retry runner | hourly | Re-runs failed reads only, never a send |
 
 ## Repository layout
 
@@ -44,12 +57,12 @@ docs/                     Architecture, operations, activation checklist, ADRs, 
 
 ## Deploy
 
-`~/JobPipeline/deploy.sh --dry-run` validates and runs every JAMS test class without changing the
-org; `~/JobPipeline/deploy.sh` deploys. The script discovers test classes itself, pins Node >= 22
-(the Salesforce CLI needs it), and **exits non-zero on any failure** — an earlier version printed
-errors and still exited 0, so a green run meant nothing.
+`~/JobPipeline/deploy.sh --dry-run` validates and runs every test class without touching the org.
+Drop the flag to deploy for real. It finds the test classes itself, picks a Node it can actually
+run on, and exits non-zero the moment anything fails — a deploy error, one failing test, or a class
+under 75% coverage.
 
-Requires Node >= 22 and `@salesforce/cli` >= 2.162. Run `npm ci` in `jams/` for the LWC tooling.
+You need Node 22 or newer and Salesforce CLI 2.162+. Run `npm ci` in `jams/` for the LWC tooling.
 
 ## Try it with demo data
 
@@ -62,8 +75,8 @@ sf apex run --file scripts/apex/jams-demo-cleanup.apex -o jams-dev | grep JAMSDE
 Demo data is anonymised: invented names starting "ZZ JAMS Demo" and `example.com` addresses only.
 CI fails the build if a real personal address appears in a tracked file.
 
-`scripts/apex/jams-e2e-prepare.apex` needs your own address set at the top of the file before it
-will run; it deliberately ships blank.
+`scripts/apex/jams-e2e-prepare.apex` ships with a blank recipient. Put your own address at the top
+or it refuses to run.
 
 ## Where the keys live
 
@@ -74,9 +87,9 @@ will run; it deliberately ships blank.
 | Adzuna App Key, Jooble | `JAMS Credential` record `Default`, Encrypted Text | yes — their APIs need the key in the URL |
 | Adzuna App Id | same record, plain text (a public identifier, not a secret) | yes |
 
-The old `Adzuna Credential` and `Job Feed Keys` custom settings are no longer read by any code and
-can be deleted in Setup. They held the keys in plain text, which is why they were replaced: a
-custom setting cannot hold an Encrypted Text field at all.
+The old `Adzuna Credential` and `Job Feed Keys` custom settings are dead now and safe to delete in
+Setup. Don't move the keys back into a custom setting: a custom setting cannot hold an Encrypted
+Text field, which is the whole reason they live on a record instead.
 
 ## Docs
 
